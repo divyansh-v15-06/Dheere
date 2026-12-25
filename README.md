@@ -1,3 +1,5 @@
+![धीरे, Dheere: one sentence climbs five steps from Hindi to English, with a student and his dog walking up](docs/banner.png)
+
 # Dheere
 
 **The same textbook, first in Hindi, then slowly in English.**

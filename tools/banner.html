@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<!-- The README banner. Open at 1280 x 480 and take a screenshot to make docs/banner.png again. -->
+<html lang="hi"><meta charset="utf-8"><title>Dheere banner</title>
+<style>
+@font-face{font-family:Book;src:url(../static/fonts/tiro-devanagari-hindi-devanagari-400-normal.woff2);unicode-range:U+0900-097F,U+200C-200D,U+20B9,U+25CC,U+A8E0-A8FF;font-display:swap}
+@font-face{font-family:Book;src:url(../static/fonts/tiro-devanagari-hindi-latin-400-normal.woff2);unicode-range:U+0000-00FF,U+2010-2027;font-display:swap}
+@font-face{font-family:Ui;src:url(../static/fonts/mukta-devanagari-400-normal.woff2);unicode-range:U+0900-097F,U+200C-200D;font-display:swap}
+@font-face{font-family:Ui;src:url(../static/fonts/mukta-latin-400-normal.woff2);unicode-range:U+0000-00FF,U+2010-2027;font-display:swap}
+@font-face{font-family:Ui;font-weight:600;src:url(../static/fonts/mukta-devanagari-600-normal.woff2);unicode-range:U+0900-097F,U+200C-200D;font-display:swap}
+@font-face{font-family:Ui;font-weight:600;src:url(../static/fonts/mukta-latin-600-normal.woff2);unicode-range:U+0000-00FF,U+2010-2027;font-display:swap}
+@font-face{font-family:Pencil;src:url(../static/fonts/kalam-devanagari-400-normal.woff2);unicode-range:U+0900-097F,U+200C-200D;font-display:swap}
+@font-face{font-family:Pencil;src:url(../static/fonts/kalam-latin-400-normal.woff2);unicode-range:U+0000-00FF;font-display:swap}
+.ravi :is(.pant,.slv,.skinl){fill:none;stroke-linecap:round}
+.ravi .pant{stroke:#2a3f7a;stroke-width:15}.ravi .shoe{fill:#2a1a10}.ravi .bag{fill:#d8481c}.ravi .strap{fill:none;stroke:#d8481c;stroke-width:5}
+.ravi .shirt{fill:#fff;stroke:#c3cfe6;stroke-width:1.500}.ravi .slv{stroke:#e3eaf6;stroke-width:15}.ravi .skinl{stroke:#c98d5e;stroke-width:10}.ravi .skin{fill:#c98d5e}.ravi .hair{fill:#1d1712}
+.ravi .leg-b,.ravi .arm-b{filter:brightness(.82)}
+.face{opacity:0;transition:opacity .15s}.face circle{fill:#1d1712}.face path{fill:none;stroke:#1d1712;stroke-width:2.800;stroke-linecap:round}.face .wht{fill:#fff}.face .grin{fill:#7c1830}.face .tear{fill:#9fd0ea;stroke:none}
+.ravi:not([data-mood]) .happy,[data-mood=happy] .happy,[data-mood=lost] .lost,[data-mood=sad] .sad{opacity:1}
+.head{transform-origin:59px 76px;transition:transform .35s}[data-mood=sad] .head{transform:rotate(13deg)}[data-mood=lost] .head{transform:rotate(-7deg)}
+.dog path{fill:none;stroke:#b5773f;stroke-width:7;stroke-linecap:round}.dog .dbody{fill:#c98a4e;stroke:none}.dog .ear{fill:#7a4a2a;stroke:none}.dog circle{fill:#1d1712}.dog .d1{filter:brightness(.8)}
+.tail{transform-origin:16px 28px}
+html,body{margin:0;padding:0;width:1280px;height:480px;overflow:hidden;background:none}
+.b{position:relative;width:1280px;height:480px;overflow:hidden;background:linear-gradient(90deg,transparent 45px,#e2748f 45px 47px,transparent 47px),repeating-linear-gradient(#fbfcff 0 35px,#cfe0f3 35px 36px)}
+.hole{position:absolute;left:14px;width:16px;height:16px;border-radius:50%;background:#d5dff0;box-shadow:inset 1px 2px 2px #9fb2d3}
+.sun{position:absolute;right:46px;top:112px;width:150px;height:150px;border-radius:50%;background:#f4c93b}
+h1{position:absolute;left:78px;top:24px;margin:0;font:400 124px/1.25 Book,serif;color:#1a3fb8}
+h1 small{font-size:58px;margin-left:22px}
+.tag{position:absolute;left:82px;top:186px;margin:0;font:400 25px/36px Ui,sans-serif;color:#26314f}
+.lvl{position:absolute;width:237px;height:320px;background:repeating-linear-gradient(transparent 0 35px,#e6dfc6 35px 36px) 0 35px,#fffdf6;border-left:1.500px solid #d9c98f;box-sizing:border-box}
+.lvl i{display:block;height:20px;background:repeating-linear-gradient(90deg,#2a2208 0 1.500px,transparent 1.500px 11.750px) 0 0/100% 8px no-repeat,#f4c93b;border-bottom:4px solid #dba616}
+.lvl p{margin:0;padding-top:24px;width:236px;text-align:center;font:400 18.500px/30px Ui,sans-serif;color:#1a3fb8;white-space:nowrap}
+.lvl b{font-weight:600;color:#1d2333}rt{ruby-align:center;white-space:nowrap;font:400 13px Pencil,cursive;color:#1a3fb8}
+.who{position:absolute}.who svg{display:block;width:100%;overflow:visible}
+</style>
+<div class="b"><span class="hole" style="top:62px"></span><span class="hole" style="top:232px"></span><span class="hole" style="top:402px"></span>
+<div class="sun"></div>
+<h1>धीरे<small>Dheere</small></h1><p class="tag">वही किताब। पहले हिंदी में, फिर धीरे-धीरे English में।</p>
+<div class="lvl" style="left:62px;top:388px"><i></i><p>प्रतिरोध बढ़ता है।</p></div><div class="lvl" style="left:298px;top:345px"><i></i><p><b>Resistance</b> बढ़ता है।</p></div><div class="lvl" style="left:534px;top:302px"><i></i><p><b>Resistance increase</b> होता है।</p></div><div class="lvl" style="left:770px;top:259px"><i></i><p><b>Resistance <ruby>increases<rt>बढ़ता है</rt></ruby>.</b></p></div><div class="lvl" style="left:1006px;width:300px;top:216px"><i></i><p><b>The resistance increases.</b></p></div>
+<div class="who dog" id="d" style="width:84px;left:676px"><svg viewBox="0 0 90 60" aria-hidden="true"><path class="tail" d="M16 28Q4 22 6 10"/><g class="d1"><path d="M24 36V56"/><path d="M58 36V56"/></g><path class="dbody" d="M14 30q0-9 12-9h32q10 0 10 10t-10 11H24q-10 0-10-12z"/><g class="d2"><path d="M30 36V56"/><path d="M63 36V56"/></g><path class="dbody" d="M56 26q-2-18 12-18 9 0 11 8l8 3q1 9-10 9l-8 6z"/><path class="ear" d="M60 9q-8 4-5 16 8 0 9-13z"/><circle cx="72" cy="16" r="2"/><circle cx="86" cy="20" r="2.4"/></svg></div><div class="who hero" id="r" style="width:118px;left:826px;margin:0"><svg class="ravi" data-mood="happy" viewBox="0 0 120 200" aria-hidden="true">
+        <g class="arm-b" transform="rotate(-24 57 90)"><path class="slv" d="M57 90V106"/><path class="skinl" d="M57 108V128"/></g>
+        <g class="leg-b" transform="rotate(20 57 126)"><path class="pant" d="M57 126V158"/><g class="shin"><path class="pant" d="M57 158V186"/><path class="shoe" d="M49 184h15q12 2 12 11H49z"/></g></g>
+        <rect class="bag" x="24" y="82" width="26" height="44" rx="9"/>
+        <g class="leg-f" transform="rotate(-20 57 126)"><path class="pant" d="M57 126V158"/><g class="shin"><path class="pant" d="M57 158V186"/><path class="shoe" d="M49 184h15q12 2 12 11H49z"/></g></g>
+        <path class="shirt" d="M40 88q3-10 17-10t18 10l2 46H39z"/><path class="strap" d="M47 80q-6 22 1 42"/>
+        <g class="head"><path class="skin" d="M52 66h14v16q-7 6-14 0z"/><circle class="skin" cx="61" cy="46" r="28"/><circle class="skin" cx="36" cy="52" r="6"/>
+          <path class="hair" d="M33 47C28 14 54 6 74 14q18 6 16 24-12 2-22-8-8 10-26 8l-3 11z"/><path class="hair" d="M58 14q2-10 12-9-5 3-4 9z"/>
+          <g class="face happy"><circle cx="66" cy="47" r="3.4"/><circle cx="82" cy="47" r="3.4"/><path d="M62 39q4-3 8 0M78 39q4-3 7 0"/><path class="grin" d="M65 57q9 12 18 0z"/></g>
+          <g class="face lost"><circle class="wht" cx="65" cy="47" r="7"/><circle class="wht" cx="82" cy="47" r="7"/><circle cx="67" cy="44" r="2.8"/><circle cx="84" cy="44" r="2.8"/><path d="M58 37l12-3M78 32l9 5"/><path d="M66 62q4-5 8 0t8 0"/></g>
+          <g class="face sad"><path d="M61 48q5 4 9 0M78 48q4 4 8 0"/><path d="M60 41l9-4M80 37l8 4"/><path d="M67 64q7-7 14 0"/><path class="tear" d="M84 53q5 7 0 9-5-2 0-9z"/></g>
+        </g>
+        <g class="arm-f" transform="rotate(20 57 90)"><path class="slv" d="M57 90V108"/><g class="fore" transform="rotate(-22 57 109)"><path class="skinl" d="M57 110V130"/><circle class="skin" cx="57" cy="132" r="6"/></g></g>
+      </svg></div>
+</div>
+<script>/* stand on the step, whatever the drawing's height */
+for (const [id, top, k] of [["d", 297, 56 / 60], ["r", 259, 1]]) { const e = document.getElementById(id), s = e.firstElementChild, r = e.getBoundingClientRect(), v = s.viewBox.baseVal, z = r.width / v.width; let low = 0; s.querySelectorAll("path,ellipse,rect,circle").forEach(p => { if (getComputedStyle(p).opacity !== "0") low = Math.max(low, p.getBoundingClientRect().bottom - r.top); }); e.style.bottom = "auto"; e.style.top = top + 2 - low + "px"; }
+</script></html>
