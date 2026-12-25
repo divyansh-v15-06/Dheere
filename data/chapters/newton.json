@@ -1,0 +1,1076 @@
+{
+ "id": "newton",
+ "title": "Newton's Laws of Motion",
+ "title_hi": "न्यूटन के गति के नियम",
+ "source": "en",
+ "credit": {
+  "book": "FHSST Physics (Wikibooks)",
+  "url": "https://en.wikibooks.org/wiki/FHSST_Physics/Forces/Newton%27s_Laws_of_Motion",
+  "licence": "CC BY-SA 4.0"
+ },
+ "paragraphs": [
+  [
+   {
+    "heading": "Newton's Laws of Motion"
+   }
+  ],
+  [
+   {
+    "levels": [
+     "हमारे motion के मौजूदा नियम Sir Isaac Newton ने खोजे थे।",
+     "हमारे motion के मौजूदा law Sir Isaac Newton ने discover किए।",
+     "Our current laws of motion were {discovered|खोजा गया} by Sir Isaac Newton.",
+     "Our current laws of motion were discovered by Sir Isaac Newton.",
+     "Our current laws of motion were discovered by Sir Isaac Newton."
+    ],
+    "scores": {
+     "l1": 0.976923406124115,
+     "l2": 0.9667589664459229,
+     "l3": 0.9756132960319519
+    }
+   },
+   {
+    "levels": [
+     "कहा जाता है कि सिर पर एक सेब गिरने के बाद Sir Isaac Newton ने motion और gravitation की प्रकृति के बारे में सोचना शुरू किया।",
+     "कहा जाता है कि सिर पर एक apple गिरने के बाद Sir Isaac Newton ने motion और gravitation की nature के बारे में सोचना start किया।",
+     "It is {said|कहा जाता है} that Sir Isaac Newton started to think about the {nature|प्रकृति} of motion and {gravitation|गुरुत्वाकर्षण} after being {struck|चोट लगी} on the {head|सिर} by a {falling|गिरती} apple.",
+     "It is said that Sir Isaac Newton started to think about the nature of motion and gravitation after being struck on the head by a falling apple.",
+     "It is said that Sir Isaac Newton started to think about the nature of motion and gravitation after being struck on the head by a falling apple."
+    ],
+    "scores": {
+     "l1": 0.9630080461502075,
+     "l2": 0.9623245596885681,
+     "l3": 0.9768999814987183
+    }
+   }
+  ],
+  [
+   {
+    "levels": [
+     "Newton ने motion को समझाने वाले 3 नियम खोजे:",
+     "Newton ने motion को describe करने वाले 3 laws discover किए:",
+     "Newton {discovered|खोजे} 3 laws that {describe|समझाते हैं} motion:",
+     "Newton discovered 3 laws that describe motion:",
+     "Newton discovered 3 laws describing motion:"
+    ],
+    "scores": {
+     "l1": 0.9749655071645975,
+     "l2": 0.9689760804176331,
+     "l3": 0.9643974900245667
+    }
+   }
+  ],
+  [
+   {
+    "heading": "First Law"
+   }
+  ],
+  [
+   {
+    "levels": [
+     "Newton's first law असल में यह कहता है कि किसी चीज़ को चलाने या रोकने के लिए उस पर force लगाना पड़ता है।",
+     "Newton's first law basically यह कहता है कि किसी object को move कराने या stop करने के लिए उस पर force apply करना पड़ता है।",
+     "Newton's first law says that a force has to be {applied|लगाया} to an object to make it move or to make it stop.",
+     "Newton's first law says that a force has to be applied to an object to make it move or to make it stop.",
+     "Newton's first law basically says that a force has to be applied to an object to make it move or to make it stop."
+    ],
+    "scores": {
+     "l1": 0.9673717617988586,
+     "l2": 0.974474310874939,
+     "l3": 0.9659854769706726
+    }
+   },
+   {
+    "levels": [
+     "इस बात का पहला हिस्सा तो बिल्कुल समझ में आता है।",
+     "इस statement का पहला part तो बिल्कुल समझ में आता है।",
+     "The first part of that statement {definitely|निश्चित रूप से} makes sense.",
+     "The first part of that statement definitely makes sense.",
+     "The first part of that statement definitely makes sense."
+    ],
+    "scores": {
+     "l1": 0.9550051279366016,
+     "l2": 0.031162021681666374,
+     "l3": 0.9621170163154602
+    }
+   },
+   {
+    "levels": [
+     "मैं किसी चीज़ को सिर्फ़ तभी चला सकता हूँ, जब कोई चीज़ उसे धक्का दे।",
+     "मैं किसी चीज़ को सिर्फ़ तभी move करा सकता हूँ, जब कोई चीज़ उसे push दे।",
+     "The only way I can make something move is to have something give it a push.",
+     "The only way I can make something move is to have something give it a push.",
+     "The only way I can make something move is to have something give it a push."
+    ],
+    "scores": {
+     "l1": 0.8040629774332047,
+     "l3": 0.9730573110282421
+    }
+   },
+   {
+    "levels": [
+     "उस बात का दूसरा हिस्सा सीधे सच मान लेना शायद उतना आसान नहीं है।",
+     "उस statement का दूसरा part सीधे fact मान लेना शायद उतना easy नहीं है।",
+     "The second part of that statement might not be quite as easy to just take as {fact|तथ्य}.",
+     "The second part of that statement might not be quite as easy to just take as fact.",
+     "The second part of that statement might not be quite as easy to just take as fact."
+    ],
+    "scores": {
+     "l1": 0.8374642580747604,
+     "l3": 0.9610797762870789
+    }
+   },
+   {
+    "levels": [
+     "हम सबने देखा है कि जब कोई धक्का नहीं दे रहा होता, तब चीज़ें धीमी पड़ जाती हैं।",
+     "हम सबने देखा है कि जब कोई push नहीं कर रहा होता, तब objects slow down हो जाते हैं।",
+     "We've all {witnessed|देखा है} objects slow down when nobody is {pushing|धकेलना} them.",
+     "We've all witnessed objects slow down when nobody is pushing them.",
+     "We've all witnessed objects slow down when nobody is pushing them."
+    ],
+    "scores": {
+     "l1": 0.9594168029725552,
+     "l2": 0.97087562084198,
+     "l3": 0.9755616784095764
+    }
+   },
+   {
+    "levels": [
+     "तो फिर हम यह कैसे कह सकते हैं कि किसी चीज़ का motion रोकने का अकेला तरीका force है?",
+     "तो फिर हम यह कैसे कह सकते हैं कि किसी object का motion stop करने का अकेला तरीका force है?",
+     "How then can we say that the only way to stop an object's motion is with a force?",
+     "How then can we say that the only way to stop an object's motion is with a force?",
+     "How then can we say that the only way to stop an object's motion is with a force?"
+    ],
+    "scores": {
+     "l1": 0.9534873366355896,
+     "l2": 0.9615377187728882,
+     "l3": 0.9695826768875122
+    }
+   },
+   {
+    "levels": [
+     "जवाब यह है कि कुछ forces ऐसे होते हैं जो हमें हमेशा नहीं दिखते।",
+     "Answer यह है कि कुछ forces ऐसे होते हैं जो हमें always नहीं दिखते।",
+     "The answer is that there are forces that we don't always see.",
+     "The answer is that there are forces that we don't always see.",
+     "The answer is that there are forces that we don't always see."
+    ],
+    "scores": {
+     "l1": 0.9634401798248291,
+     "l3": 0.97572335973382
+    }
+   },
+   {
+    "levels": [
+     "ज़्यादातर समय, जो force हमें नहीं दिखता, वह friction का force होता है।",
+     "ज़्यादातर time, जो force हमें नहीं दिखता, वह friction का force होता है।",
+     "Most of the time, the force that we don't see is the force of friction.",
+     "Most of the time, the force that we don't see is the force of friction.",
+     "Most of the time, the force that we don't see is the force of friction."
+    ],
+    "scores": {
+     "l1": 0.9698054790496826,
+     "l3": 0.9792712330818176
+    }
+   }
+  ],
+  [
+   {
+    "levels": [
+     "जब दो चीज़ें एक-दूसरे से सटकर सरकती हैं, तब उनके motion का विरोध करने वाला force friction है।",
+     "जब दो चीज़ें एक-दूसरे से सटकर slide करती हैं, तब उनके motion को resist करने वाला force friction है।",
+     "Friction is the force that {resists|विरोध करता है} motion when two things slide past each other.",
+     "Friction is the force that resists motion when two things slide past each other.",
+     "Friction is the force that resists motion when two things are sliding past one another."
+    ],
+    "scores": {
+     "l1": 0.9654834866523743,
+     "l2": 0.9744116067886353,
+     "l3": 0.9567524194717407
+    }
+   },
+   {
+    "levels": [
+     "friction क्या है, यह समझने के लिए sandpaper के बारे में सोचो।",
+     "Friction क्या है, यह understand करने के लिए sandpaper के बारे में सोचो।",
+     "To understand what friction is, think about sandpaper.",
+     "To understand what friction is, think about sandpaper.",
+     "To understand what friction is, think about sandpaper."
+    ],
+    "scores": {
+     "l1": 0.976259708404541,
+     "l2": 0.026515379548072815,
+     "l3": 0.9732363224029541
+    }
+   },
+   {
+    "levels": [
+     "अगर तुम sandpaper के 2 टुकड़ों को आपस में रगड़ो, तो उन्हें सरकाना मुश्किल होगा।",
+     "अगर तुम sandpaper के 2 pieces को आपस में rub करो, तो उन्हें slide कराना hard होगा।",
+     "If you try to {rub|रगड़ना} 2 pieces of sandpaper together, they will not slide easily.",
+     "If you try to rub 2 pieces of sandpaper together, they will not slide easily.",
+     "If you try to rub 2 pieces of sandpaper together, it will be hard to get them to slide."
+    ],
+    "scores": {
+     "l1": 0.9733719229698181,
+     "l2": 0.8900742530822754,
+     "l3": 0.9720816612243652
+    }
+   },
+   {
+    "levels": [
+     "यही बात सभी चीज़ों के बीच कुछ हद तक होती है।",
+     "यही phenomenon सभी objects के बीच कुछ हद तक होता है।",
+     "This same {phenomenon|घटना} happens between all {objects|वस्तुओं} to some degree.",
+     "This same phenomenon happens between all objects to some degree.",
+     "This same phenomenon happens between all objects to some degree."
+    ],
+    "scores": {
+     "l1": 0.9657631516456604,
+     "l2": 0.9758196473121643,
+     "l3": 0.9654178023338318
+    }
+   },
+   {
+    "levels": [
+     "यही frictional force चीज़ों को धीमा करता है या उन्हें रोक देता है।",
+     "यही frictional force objects को slow करता है या उनका motion stop कर देता है।",
+     "This frictional force is what slows {objects|वस्तुओं} down or stops their motion.",
+     "This frictional force is what slows objects down or stops their motion.",
+     "This frictional force is what slows objects down or stops their motion."
+    ],
+    "scores": {
+     "l1": 0.9752755165100098,
+     "l2": 0.9750441312789917,
+     "l3": 0.9674410820007324
+    }
+   }
+  ],
+  [
+   {
+    "heading": "Second Law"
+   }
+  ],
+  [
+   {
+    "levels": [
+     "परिभाषा: समय के साथ momentum बदलने की दर, लगाए गए force के proportional होती है, और यह बदलाव force की दिशा में होता है।",
+     "Definition: समय के साथ momentum में change की rate, applied force के proportional होती है, और यह change force की direction में होता है।",
+     "Definition: The time {rate|दर} of change in momentum is proportional to the applied force and takes place in the direction of the force.",
+     "Definition: The time rate of change in momentum is proportional to the applied force and takes place in the direction of the force.",
+     "Definition: The time rate of change in momentum is proportional to the applied force and takes place in the direction of the force."
+    ],
+    "scores": {
+     "l1": 0.954846516251564,
+     "l2": 0.956598162651062,
+     "l3": 0.9750496745109558
+    }
+   }
+  ],
+  [
+   {
+    "levels": [
+     "इस बात को नीचे दिए गए आसान रूप में लिखा जाता है (measurement system ऐसी चुनी गई है कि constant of proportionality 1 रहे)।",
+     "इस law को following basic form में represent किया जाता है (system of measurement ऐसी चुनी गई है कि constant of proportionality 1 रहे)।",
+     "The {law|नियम} is shown in the {following|नीचे} basic {form|रूप}, (the system of {measurement|माप} is chosen so that constant of {proportionality|अनुपात} is 1):",
+     "The law is shown in the following basic form, (the system of measurement is chosen so that constant of proportionality is 1):",
+     "The law is represented in the following basic form (the system of measurement is chosen such that constant of proportionality is 1):"
+    ],
+    "scores": {
+     "l1": 0.9690921846777201,
+     "l3": 0.9729832038283348,
+     "l2": 0.9602051973342896
+    }
+   }
+  ],
+  [
+   {
+    "formula": "F = d(mv)/dt"
+   }
+  ],
+  [
+   {
+    "levels": [
+     "Mass और velocity का product, यानी mv, को momentum कहते हैं।",
+     "Mass और velocity का product, यानी mv, को momentum कहते हैं।",
+     "The product of mass and velocity i.e. mv is called the momentum.",
+     "The product of mass and velocity i.e. mv is called the momentum.",
+     "The product of mass and velocity i.e. mv is called the momentum."
+    ],
+    "scores": {
+     "l1": 0.97712242603302,
+     "l2": 0.9724511243402958,
+     "l3": 0.9772103428840637
+    }
+   },
+   {
+    "levels": [
+     "तो किसी particle पर net force, समय के साथ उसके momentum में change के rate के बराबर होता है।",
+     "इसलिए एक particle पर लगने वाला net force, समय के साथ उसके momentum में होने वाले change की rate के equal होता है।",
+     "The net force on a particle is therefore equal to the {rate|दर} of {change|बदलाव} of momentum of the particle with time.",
+     "The net force on a particle is therefore equal to the rate of change of momentum of the particle with time.",
+     "The net force on a particle is, thus, equal to rate change of momentum of the particle with time."
+    ],
+    "scores": {
+     "l1": 0.9787565469741821,
+     "l2": 0.9699841849505901,
+     "l3": 0.9765961170196533
+    }
+   },
+   {
+    "levels": [
+     "आमतौर पर जिस चीज़ की बात हो रही है उसका mass constant रहता है, इसलिए उसे derivative के बाहर निकाला जा सकता है।",
+     "आमतौर पर जिस चीज़ की बात हो रही है उसका mass constant रहता है, इसलिए उसे derivative के बाहर निकाला जा सकता है।",
+     "Generally mass of the object under consideration is constant and thus can be taken out of the derivative:",
+     "Generally mass of the object under consideration is constant and thus can be taken out of the derivative:",
+     "Generally mass of the object under consideration is constant and thus can be taken out of the derivative:"
+    ],
+    "scores": {
+     "l1": 0.9759711492806673,
+     "l2": 0.9705031234771013,
+     "l3": 0.9763547778129578
+    }
+   }
+  ],
+  [
+   {
+    "formula": "F = m (d v)/dt"
+   },
+   {
+    "formula": "F = m a"
+   }
+  ],
+  [
+   {
+    "levels": [
+     "अगर mass constant रहे, तो F = ma",
+     "Constant mass के लिए F = ma",
+     "For {constant|स्थिर} mass, F = ma.",
+     "For constant mass, F = ma.",
+     "For constant mass, F = ma"
+    ],
+    "scores": {
+     "l1": 0.9720654487609863,
+     "l2": 0.9424794279038906,
+     "l3": 0.9753060340881348
+    }
+   }
+  ],
+  [
+   {
+    "levels": [
+     "Force, mass और acceleration के गुणा के बराबर होता है।",
+     "Force, mass और acceleration के गुणा के equal होता है।",
+     "Force is equal to mass times acceleration.",
+     "Force is equal to mass times acceleration.",
+     "Force is equal to mass times acceleration."
+    ],
+    "scores": {
+     "l1": 0.9674181938171387,
+     "l2": 0.9739061594009399,
+     "l3": 0.9736599326133728
+    }
+   },
+   {
+    "levels": [
+     "Newton's second law of motion का यह रूप यह मानकर चलता है कि body का mass समय के साथ नहीं बदलता, और इसलिए यह law का general mathematical form नहीं दिखा पाता।",
+     "Newton's second law of motion का यह form यह assume करता है कि body का mass समय के साथ change नहीं होता, और इसलिए यह law का general mathematical form represent नहीं करता।",
+     "This {version|रूप} of Newton's Second Law of Motion {assumes|मानता है} that the mass of the body does not change with time, and as such, does not represent a general {mathematical|गणितीय} form of the Law.",
+     "This version of Newton's Second Law of Motion assumes that the mass of the body does not change with time, and as such, does not represent a general mathematical form of the Law.",
+     "This version of Newton's Second Law of Motion assumes that the mass of the body does not change with time, and as such, does not represent a general mathematical form of the Law."
+    ],
+    "scores": {
+     "l1": 0.9748589992523193,
+     "l2": 0.973378598690033,
+     "l3": 0.974057674407959
+    }
+   },
+   {
+    "levels": [
+     "इस वजह से, यह equation, उदाहरण के लिए, rocket के motion पर लागू नहीं की जा सकती, क्योंकि rocket समय बीतने के साथ अपना mass खोता जाता है (जो mass कम हुआ वो rocket के पीछे से बाहर निकल जाता है)।",
+     "इसलिए यह equation, example के लिए, rocket के motion पर apply नहीं की जा सकती, क्योंकि समय के साथ rocket अपना mass lose करता है (यह mass rocket के पीछे से बाहर निकल जाता है)।",
+     "As a {result|परिणाम}, this {equation|समीकरण} cannot, for example, be {applied|लागू} to the motion of a rocket, which loses its mass (the lost mass is ejected at the {rear|पीछे} of the rocket) with the passage of time.",
+     "As a result, this equation cannot, for example, be applied to the motion of a rocket, which loses its mass (the lost mass is ejected at the rear of the rocket) with the passage of time.",
+     "Consequently, this equation cannot, for example, be applied to the motion of a rocket, which loses its mass (the lost mass is ejected at the rear of the rocket) with the passage of time."
+    ],
+    "scores": {
+     "l1": 0.9745446015149355,
+     "l2": 0.9721561670303345,
+     "l3": 0.9756597280502319
+    }
+   }
+  ],
+  [
+   {
+    "levels": [
+     "यह बात समझ में आती है कि acceleration की direction resultant force की दिशा में ही होती है।",
+     "यह बात समझ में आती है कि acceleration की direction resultant force की direction में ही होती है।",
+     "It makes sense that the direction of the acceleration is in the direction of the {resultant force|परिणामी बल}.",
+     "It makes sense that the direction of the acceleration is in the direction of the resultant force.",
+     "It makes sense that the direction of the acceleration is in the direction of the resultant force."
+    ],
+    "scores": {
+     "l1": 0.9590177536010742,
+     "l2": 0.9714803770184517,
+     "l3": 0.9708531498908997
+    }
+   },
+   {
+    "levels": [
+     "अगर तुम किसी चीज़ को खुद से दूर धक्का देते हो तो वह तुम्हारी तरफ नहीं हिलती, जब तक कि उस चीज़ पर तुम्हारी ओर लगने वाला कोई दूसरा force काम न कर रहा हो!",
+     "अगर तुम किसी चीज़ को खुद से दूर push करते हो, तो वह तुम्हारी तरफ़ move नहीं करती, जब तक कि उस object पर तुम्हारी तरफ़ कोई दूसरा force act न कर रहा हो!",
+     "If you push something {away|दूर} from you it does not move toward you unless of course there is another force acting on the object toward you!",
+     "If you push something away from you it does not move toward you unless of course there is another force acting on the object toward you!",
+     "If you push something away from you it doesn't move toward you unless of course there is another force acting on the object towards you!"
+    ],
+    "scores": {
+     "l1": 0.9711145460605621,
+     "l3": 0.9747599959373474,
+     "l2": 0.9726807400584221
+    }
+   }
+  ],
+  [
+   {
+    "heading": "Worked Example 16 Newton's Second Law"
+   }
+  ],
+  [
+   {
+    "levels": [
+     "सवाल: 10 kg mass वाले एक block का acceleration 2 m·s⁻² है।",
+     "Question: 10 kg mass वाला एक block 2 m·s⁻² से accelerate हो रहा है।",
+     "Question: A block of mass 10 kg is accelerating at 2 m·s⁻².",
+     "Question: A block of mass 10 kg is accelerating at 2 m·s⁻².",
+     "Question: A block of mass 10 kg is accelerating at 2 m·s⁻²."
+    ],
+    "scores": {
+     "l3": 0.9744267463684082,
+     "l1": 0.9707322344183922,
+     "l2": 0.970801591873169
+    }
+   },
+   {
+    "levels": [
+     "Block पर लग रहे net force का magnitude कितना है?",
+     "Block पर act कर रहे net force का magnitude कितना है?",
+     "What is the {magnitude|परिमाण} of the net force acting on the block?",
+     "What is the magnitude of the net force acting on the block?",
+     "What is the magnitude of the net force acting on the block?"
+    ],
+    "scores": {
+     "l3": 0.9711513519287109,
+     "l1": 0.6631510853767395,
+     "l2": 0.02410626783967018
+    }
+   }
+  ],
+  [
+   {
+    "heading": "Answer"
+   }
+  ],
+  [
+   {
+    "heading": "Step 1"
+   }
+  ],
+  [
+   {
+    "levels": [
+     "Block का mass और acceleration, दोनों सही units में दिए हुए हैं।",
+     "Block का mass और acceleration, दोनों सही units में दिए हुए हैं।",
+     "We are given: the block's mass, the block's acceleration in right {units|इकाइयां}.",
+     "We are given: the block's mass, the block's acceleration in right units.",
+     "We are given: the block's mass, the block's acceleration all in the correct units."
+    ],
+    "scores": {
+     "l1": 0.9754745382815599,
+     "l2": 0.9681166596710682,
+     "l3": 0.9775851368904114
+    }
+   }
+  ],
+  [
+   {
+    "heading": "Step 2"
+   }
+  ],
+  [
+   {
+    "levels": [
+     "Block पर लगाए गए force का magnitude पता लगाने के लिए कहा गया है।",
+     "Block पर applied force का magnitude पता लगाने के लिए कहा गया है।",
+     "We are asked to find the size of the force put on the block.",
+     "We are asked to find the size of the force put on the block.",
+     "We are asked to find the magnitude of the force applied to the block."
+    ],
+    "scores": {
+     "l1": 0.9749519228935242,
+     "l2": 0.9751918315887451,
+     "l3": 0.9718218743801117
+    }
+   },
+   {
+    "levels": [
+     "Newton's second law हमें बताता है कि किसी object के लिए acceleration और force के बीच क्या संबंध है।",
+     "Newton's second law हमें बताता है कि किसी object के लिए acceleration और force के बीच क्या relation है।",
+     "Newton's Second Law tells us the link between acceleration and force for an object.",
+     "Newton's Second Law tells us the link between acceleration and force for an object.",
+     "Newton's Second Law tells us the relationship between acceleration and force for an object."
+    ],
+    "scores": {
+     "l1": 0.97505784034729,
+     "l2": 0.024174923077225685,
+     "l3": 0.9762571807950735
+    }
+   },
+   {
+    "levels": [
+     "चूँकि हमसे सिर्फ magnitude पूछा गया है, इसलिए vectors की दिशाओं की चिंता करने की ज़रूरत नहीं है।",
+     "चूँकि हमसे सिर्फ magnitude पूछा गया है, इसलिए vectors की direction की चिंता नहीं करनी है।",
+     "Since we are only asked for the magnitude we do not need to worry about the directions of the vectors:",
+     "Since we are only asked for the magnitude we do not need to worry about the directions of the vectors:",
+     "Since we are only asked for the magnitude we do not need to worry about the directions of the vectors:"
+    ],
+    "scores": {
+     "l1": 0.9757930170744658,
+     "l2": 0.9760115537792444,
+     "l3": 0.9733822345733643
+    }
+   }
+  ],
+  [
+   {
+    "formula": "F_Net = ma"
+   },
+   {
+    "formula": "= 10 kg × 2 m·s⁻²"
+   },
+   {
+    "formula": "= 20 N"
+   }
+  ],
+  [
+   {
+    "levels": [
+     "इसलिए box पर 20 N का net force लग रहा होगा।",
+     "इसलिए box पर 20 N का net force act कर रहा होगा।",
+     "Thus, there must be a net force of 20 N acting on the box.",
+     "Thus, there must be a net force of 20 N acting on the box.",
+     "Thus, there must be a net force of 20 N acting on the box."
+    ],
+    "scores": {
+     "l1": 0.9706703424453735,
+     "l2": 0.9738552570343018,
+     "l3": 0.9738785624504089
+    }
+   }
+  ],
+  [
+   {
+    "heading": "Worked Example 17 Newton's Second Law 2"
+   }
+  ],
+  [
+   {
+    "levels": [
+     "सवाल: 100 mg mass वाला एक block बिना friction वाली सपाट सतह पर रखा है, और उस पर positive x-direction में 12 N का force लगाया जाता है।",
+     "Question: 100 mg mass वाला एक block frictionless flat surface पर रखा है, और उस पर positive x-direction में 12 N का force apply किया जाता है।",
+     "Question: A 12 N force is put in the {positive|धनात्मक} x-direction on a block of mass 100 mg lying on a frictionless flat surface.",
+     "Question: A 12 N force is put in the positive x-direction on a block of mass 100 mg lying on a frictionless flat surface.",
+     "Question: A 12 N force is applied in the positive x-direction to a block of mass 100 mg resting on a frictionless flat surface."
+    ],
+    "scores": {
+     "l1": 0.9770491644740105,
+     "l2": 0.9698059558868408,
+     "l3": 0.9750203490257263
+    }
+   },
+   {
+    "levels": [
+     "इससे block का acceleration कितना होगा?",
+     "Block का resulting acceleration कितना होगा?",
+     "What is the resulting acceleration of the block?",
+     "What is the resulting acceleration of the block?",
+     "What is the resulting acceleration of the block?"
+    ],
+    "scores": {
+     "l1": 0.9491564035415649,
+     "l2": 0.9647893309593201,
+     "l3": 0.9690910577774048
+    }
+   }
+  ],
+  [
+   {
+    "heading": "Answer"
+   }
+  ],
+  [
+   {
+    "heading": "Step 1"
+   }
+  ],
+  [
+   {
+    "levels": [
+     "हमें block का mass और उस पर लगाया गया force दिया है, पर mass सही units में नहीं है।",
+     "हमें block का mass और applied force दिया है, लेकिन mass correct units में नहीं है।",
+     "We are {given|दिया गया है}: the block's mass, the applied force but the mass is not in the right {units|इकाइयाँ}.",
+     "We are given: the block's mass, the applied force but the mass is not in the right units.",
+     "We are given: the block's mass, the applied force but the mass is not in the correct units."
+    ],
+    "scores": {
+     "l1": 0.9745897650718689,
+     "l2": 0.973894476890564,
+     "l3": 0.9759640097618103
+    }
+   }
+  ],
+  [
+   {
+    "heading": "Step 2"
+   }
+  ],
+  [
+   {
+    "levels": [
+     "चलो, पहले mass को सही unit में बदलते हैं:",
+     "चलो, पहले mass को convert करते हैं:",
+     "Let us begin by converting the mass:",
+     "Let us begin by converting the mass:",
+     "Let us begin by converting the mass:"
+    ],
+    "scores": {
+     "l1": 0.9624638557434082,
+     "l2": 0.942250669002533,
+     "l3": 0.9698479771614075
+    }
+   }
+  ],
+  [
+   {
+    "formula": "100 mg = 100 × 10⁻³ g = 0.1 g"
+   },
+   {
+    "formula": "1000 g = 1 kg"
+   },
+   {
+    "formula": "1 = 1kg × 1/1000g"
+   },
+   {
+    "formula": "= 1kg/1000g"
+   },
+   {
+    "formula": "0.1g = 0.1g × 1"
+   },
+   {
+    "formula": "= 0.1g × 1kg/1000g"
+   },
+   {
+    "formula": "= 0.0001 kg"
+   }
+  ],
+  [
+   {
+    "heading": "Step 3"
+   }
+  ],
+  [
+   {
+    "levels": [
+     "हम जानते हैं कि net force लगने से acceleration होता है।",
+     "हम जानते हैं कि net force का result acceleration होता है।",
+     "We know that a {net|कुल} force causes acceleration.",
+     "We know that a net force causes acceleration.",
+     "We know that net force results in acceleration."
+    ],
+    "scores": {
+     "l1": 0.9732299838215113,
+     "l2": 0.9581558108329773,
+     "l3": 0.9545005299150944
+    }
+   },
+   {
+    "levels": [
+     "यहाँ friction नहीं है, इसलिए लगाया गया force ही block पर resultant या net force है (पहले वाला example देखो, जिसमें block को table की सतह पर धक्का दिया गया था)।",
+     "यहाँ friction नहीं है, इसलिए applied force ही block पर resultant या net force है (पहले वाला example देखो, जिसमें block को table की surface पर push किया गया था)।",
+     "Since there is no friction, the {applied|लगाया गया} force is the {resultant|कुल} or {net|कुल} force on the block (look at the earlier example of the block pushed on the table surface).",
+     "Since there is no friction, the applied force is the resultant or net force on the block (look at the earlier example of the block pushed on the table surface).",
+     "Since there is no friction the applied force is the resultant or net force on the block (refer to the earlier example of the block pushed on the surface of the table)."
+    ],
+    "scores": {
+     "l1": 0.973782317712903,
+     "l3": 0.9736770987510681,
+     "l2": 0.9669891111552715
+    }
+   },
+   {
+    "levels": [
+     "फिर Newton's Second Law के हिसाब से block इसी force की दिशा में accelerate होगा।",
+     "फिर Newton's Second Law के according block इसी force की direction में accelerate होगा।",
+     "The block will then speed up in the direction of this force according to Newton's Second Law.",
+     "The block will then speed up in the direction of this force according to Newton's Second Law.",
+     "The block will then accelerate in the direction of this force according to Newton's Second Law."
+    ],
+    "scores": {
+     "l1": 0.9666550643742085,
+     "l3": 0.9224588871002197,
+     "l2": 0.9656205177307129
+    }
+   }
+  ],
+  [
+   {
+    "heading": "Step 4"
+   }
+  ],
+  [
+   {
+    "levels": [
+     "acceleration का magnitude निकालने के लिए",
+     "acceleration का magnitude निकालने के लिए",
+     "To find the {size|परिमाण} of the acceleration:",
+     "To find the size of the acceleration:",
+     "To determine the magnitude of the acceleration:"
+    ],
+    "scores": {
+     "l1": 0.9711025357246399,
+     "l2": 0.9522872567176819,
+     "l3": 0.9369296059012413
+    }
+   }
+  ],
+  [
+   {
+    "formula": "F_Res = ma"
+   },
+   {
+    "formula": "12 N = (0.0001 kg)a"
+   },
+   {
+    "formula": "a = (12 N)/0.0001kg"
+   },
+   {
+    "formula": "= 120000 N/kg"
+   },
+   {
+    "formula": "= 120000 (kg·m)/(s²·kg)"
+   },
+   {
+    "formula": "= 120000 m/s²"
+   },
+   {
+    "formula": "= 1.2 × 10⁵ m·s⁻²"
+   }
+  ],
+  [
+   {
+    "levels": [
+     "Newton's Second Law से पता चलता है कि acceleration की दिशा वही होती है जो resultant force की दिशा है।",
+     "Newton's Second Law से पता चलता है कि acceleration की direction वही होती है जो resultant force की direction है।",
+     "From Newton's Second Law, the direction of the acceleration is the same as that of the {resultant|कुल} force.",
+     "From Newton's Second Law, the direction of the acceleration is the same as that of the resultant force.",
+     "From Newton's Second Law the direction of the acceleration is the same as that of the resultant force."
+    ],
+    "scores": {
+     "l1": 0.9603472165763378,
+     "l2": 0.9668833017349243,
+     "l3": 0.962340772151947
+    }
+   },
+   {
+    "levels": [
+     "तो आखिर में नतीजा यह है कि positive x-direction में block का acceleration 1.2 ×10⁵ m·s⁻² है।",
+     "तो final result यह है कि block positive x-direction में 1.2 ×10⁵ m·s⁻² से accelerate होता है।",
+     "The {final|आखिरी} result is that the block accelerates at 1.2 ×10⁵ m·s⁻² in the positive x-direction.",
+     "The final result is that the block accelerates at 1.2 ×10⁵ m·s⁻² in the positive x-direction.",
+     "The final result is then that the block accelerates at 1.2 ×10⁵  m ·s⁻² in the positive x-direction."
+    ],
+    "scores": {
+     "l1": 0.9732879400253296,
+     "l2": 0.972806990146637,
+     "l3": 0.97430020570755
+    }
+   }
+  ],
+  [
+   {
+    "heading": "Weight and Mass"
+   }
+  ],
+  [
+   {
+    "levels": [
+     "तुमने लोगों को यह कहते सुना होगा कि मेरा वज़न 60 kg है।",
+     "तुमने people को यह कहते सुना होगा कि मेरा weight 60 kg है।",
+     "You must have heard people saying My weight is 60 kg.",
+     "You must have heard people saying My weight is 60 kg.",
+     "You must have heard people saying My weight is 60 kg."
+    ],
+    "scores": {
+     "l1": 0.9694066680967808,
+     "l2": 0.9178807139396667,
+     "l3": 0.9702517986297607
+    }
+   },
+   {
+    "levels": [
+     "यह बात सही है, पर physicists को इसे समझने में अक्सर दिक्कत होती है, क्योंकि kilograms में तो mass मापा जाता है।",
+     "यह बात actually correct है, पर physicists को इसे समझने में अक्सर difficulty होती है, क्योंकि kilograms में तो mass measure होता है।",
+     "This is {actually|वास्तव में} right, but physicists {often|अक्सर} find it hard to understand, because it is mass that is {measured|मापा जाता है} in kilograms.",
+     "This is actually right, but physicists often find it hard to understand, because it is mass that is measured in kilograms.",
+     "This is actually correct, though physicists often have difficulty understanding it because it is mass that is measured in kilograms."
+    ],
+    "scores": {
+     "l1": 0.9729390144348145,
+     "l2": 0.9711781740188599,
+     "l3": 0.892615556716919
+    }
+   },
+   {
+    "levels": [
+     "Mechanics में weight शब्द का मतलब इससे अलग है: वहाँ weight वह gravity का force है जो पृथ्वी किसी mass वाली चीज़ पर लगाती है:",
+     "Mechanics में weight word का meaning इससे different है: वहाँ weight वह gravity का force है जो earth किसी mass वाले object पर लगाती है:",
+     "This is a {different|अलग} meaning of the word weight from the one used in mechanics, where weight is the force of gravity exerted by the earth on an object with mass:",
+     "This is a different meaning of the word weight from the one used in mechanics, where weight is the force of gravity exerted by the earth on an object with mass:",
+     "This is a different meaning of the word weight from the one used in mechanics, where weight is the force of gravity exerted by the earth on an object with mass:"
+    ],
+    "scores": {
+     "l1": 0.968155026435852,
+     "l2": 0.9551131725311279,
+     "l3": 0.9729366302490234
+    }
+   }
+  ],
+  [
+   {
+    "formula": "F_weight = mg"
+   }
+  ],
+  [
+   {
+    "levels": [
+     "इसीलिए weight को newtons में मापा जाता है।",
+     "इसीलिए weight को newtons में measure किया जाता है।",
+     "As such, weight is measured in newtons.",
+     "As such, weight is measured in newtons.",
+     "As such, weight is measured in newtons."
+    ],
+    "scores": {
+     "l1": 0.9722161255776882,
+     "l2": 0.973527729511261,
+     "l3": 0.9730013012886047
+    }
+   }
+  ],
+  [
+   {
+    "levels": [
+     "अगर तुम इस equation को Newton's Second Law से मिलाओगे, तो देखोगे कि यह बिल्कुल वैसी ही है, बस उसमें a की जगह g आ गया है।",
+     "अगर तुम इस equation को Newton's Second Law से compare करोगे, तो देखोगे कि यह exactly वैसी ही है, बस a की जगह g आ गया है।",
+     "If you {compare|तुलना} this {equation|समीकरण} to Newton's Second Law, you will see that it looks the same with the a {replaced|बदलकर} by g.",
+     "If you compare this equation to Newton's Second Law, you will see that it looks the same with the a replaced by g.",
+     "If you compare this equation to Newton's Second Law you will see that it looks exactly the same with the a replaced by g."
+    ],
+    "scores": {
+     "l1": 0.9707467555999756,
+     "l2": 0.9704427868127823,
+     "l3": 0.9700312614440918
+    }
+   },
+   {
+    "levels": [
+     "तो जब किसी चीज़ पर सिर्फ़ weight ही लग रहा हो और कोई दूसरा force न हो, तब उसका acceleration g होता है।",
+     "तो जब किसी object पर act करने वाला अकेला force weight हो, तब उस object का acceleration g होता है।",
+     "Thus, when weight is the only force acting on an object, the object has an acceleration g.",
+     "Thus, when weight is the only force acting on an object, the object has an acceleration g.",
+     "Thus, when weight is the only force acting on an object, the object has an acceleration g."
+    ],
+    "scores": {
+     "l1": 0.975970970466733,
+     "l2": 0.9715226255357265,
+     "l3": 0.9762645959854126
+    }
+   },
+   {
+    "levels": [
+     "ऐसी चीज़ के लिए कहते हैं कि वह free fall में है।",
+     "ऐसे object के लिए कहते हैं कि वह free fall में है।",
+     "Such an object is said to be in {free fall|मुक्त पतन}.",
+     "Such an object is said to be in free fall.",
+     "Such an object is said to be in free fall."
+    ],
+    "scores": {
+     "l1": 0.9766424894332886,
+     "l2": 0.9722068514674902,
+     "l3": 0.9723023772239685
+    }
+   },
+   {
+    "levels": [
+     "g का मान सभी चीज़ों के लिए एक ही होता है (यानी यह चीज़ के mass पर निर्भर नहीं करता):",
+     "g की value सभी objects के लिए same होती है (यानी यह object के mass पर depend नहीं करती):",
+     "The {value|मान} for g is the same for all objects (i.e. it is {independent of|पर निर्भर नहीं} the mass of the object):",
+     "The value for g is the same for all objects (i.e. it is independent of the mass of the object):",
+     "The value for g is the same for all objects (i.e. it is independent of the mass of the object):"
+    ],
+    "scores": {
+     "l1": 0.9761096239089966,
+     "l2": 0.9762217402458191,
+     "l3": 0.9751140475273132
+    }
+   }
+  ],
+  [
+   {
+    "formula": "g = 9.8m·s⁻² ≈ 10m·s⁻²"
+   }
+  ]
+ ],
+ "glossary": {
+  "discovered": "खोजा गया",
+  "gravitation": "गुरुत्वाकर्षण",
+  "said": "कहा जाता है",
+  "nature": "प्रकृति",
+  "struck": "धक्का लगा",
+  "head": "सिर",
+  "falling": "गिरती",
+  "describing": "वर्णन",
+  "applied to": "लगाया गया",
+  "applied": "लगाया",
+  "definitely": "निश्चित रूप से",
+  "fact": "तथ्य",
+  "witnessed": "देखा",
+  "pushing": "धकेलना",
+  "resist": "विरोध करना",
+  "rub": "रगड़ना",
+  "phenomenon": "घटना",
+  "objects": "वस्तुओं",
+  "proportional": "आनुपातिक",
+  "applied force": "लगाया गया बल",
+  "takes place": "होती है",
+  "rate": "दर",
+  "represented": "दिखाया गया",
+  "law": "नियम",
+  "following": "नीचे",
+  "form": "रूप",
+  "measurement": "माप",
+  "proportionality": "अनुपात",
+  "particle": "कण",
+  "change": "बदलाव",
+  "constant": "स्थिर",
+  "general mathematical form": "सामान्य गणितीय रूप",
+  "version": "रूप",
+  "assumes": "मानता है",
+  "mathematical": "गणितीय",
+  "result": "परिणाम",
+  "equation": "समीकरण",
+  "rear": "पीछे",
+  "resultant": "कुल",
+  "resultant force": "परिणामी बल",
+  "away": "दूर",
+  "accelerating": "रफ़्तार बदल रहा",
+  "magnitude": "परिमाण",
+  "acting": "लग रहा",
+  "units": "इकाइयां",
+  "vectors": "सदिश",
+  "net force": "कुल बल",
+  "acting on": "पर लग रहा",
+  "frictionless": "घर्षणरहित",
+  "positive": "धनात्मक",
+  "resulting": "इससे मिला",
+  "given": "दिया गया है",
+  "net": "कुल",
+  "accelerate": "त्वरित",
+  "determine": "पता लगाना",
+  "size": "मात्रा",
+  "Newton's": "न्यूटन के",
+  "Law": "नियम",
+  "direction": "दिशा",
+  "accelerates at": "त्वरण से",
+  "final": "अंतिम",
+  "accelerates": "की रफ़्तार बदलती है",
+  "physicists": "भौतिक विज्ञानी",
+  "actually": "वास्तव में",
+  "often": "अक्सर",
+  "kilograms": "किलोग्राम",
+  "different": "अलग",
+  "measured": "मापा",
+  "compare": "तुलना",
+  "replaced": "बदलकर",
+  "free fall": "मुक्त पतन",
+  "independent of": "पर निर्भर नहीं",
+  "value": "मान",
+  "independent": "स्वतंत्र"
+ },
+ "terms": [],
+ "check": [
+  "discovered",
+  "definitely",
+  "objects",
+  "mathematical",
+  "magnitude",
+  "acting",
+  "accelerate",
+  "different"
+ ],
+ "recall": [
+  {
+   "text": "Our current laws of motion were ___ by Sir Isaac Newton.",
+   "word": "discovered",
+   "options": [
+    "खोजा गया",
+    "गुरुत्वाकर्षण",
+    "वर्णन"
+   ],
+   "answer": 0
+  },
+  {
+   "text": "If you try to ___ 2 pieces of sandpaper together, it will be hard to get them to slide.",
+   "word": "rub",
+   "options": [
+    "घटना",
+    "रगड़ना",
+    "वस्तुओं"
+   ],
+   "answer": 1
+  },
+  {
+   "text": "Consequently, this ___ cannot, for example, be applied to the motion of a rocket, which loses its mass (the lost mass is ejected at the rear of the rocket) with the passage of time.",
+   "word": "equation",
+   "options": [
+    "परिणामी बल",
+    "पर लग रहा",
+    "समीकरण"
+   ],
+   "answer": 2
+  },
+  {
+   "text": "Since we are only asked for the magnitude we do not need to worry about the directions of the ___:",
+   "word": "vectors",
+   "options": [
+    "सदिश",
+    "लग रहा",
+    "घर्षणरहित"
+   ],
+   "answer": 0
+  },
+  {
+   "text": "From Newton's Second Law the ___ of the acceleration is the same as that of the resultant force.",
+   "word": "direction",
+   "options": [
+    "त्वरण से",
+    "दिशा",
+    "भौतिक विज्ञानी"
+   ],
+   "answer": 1
+  }
+ ],
+ "question": {
+  "en": "Why do objects slow down when nobody is pushing them, according to the passage?",
+  "hi": "Passage के अनुसार, जब कोई push नहीं कर रहा होता तो objects धीमे क्यों हो जाते हैं?"
+ }
+}

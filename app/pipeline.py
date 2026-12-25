@@ -14,36 +14,203 @@ OUT = Path("data/chapters")
 THRESHOLD = 0.8  # tune this on sentences you have marked by hand
 
 
+GREEK = {"mu": "μ", "Delta": "Δ", "Sigma": "Σ", "sum": "Σ", "theta": "θ", "rho": "ρ", "lambda": "λ", "Omega": "Ω", "omega": "ω",
+         "alpha": "α", "beta": "β", "pi": "π", "times": "×", "cdot": "·", "propto": "∝", "approx": "≈", "circ": "°", "to": "→", "rightarrow": "→"}
+MARK = re.compile(r"^(?:[•▪◦*+-]|\(?\d{1,2}[.)]|\(?[a-zA-Z][.)]|\([ivx]+\))\s+(?=\S)")
+
+
+UP, DOWN = str.maketrans("-0123456789", "⁻⁰¹²³⁴⁵⁶⁷⁸⁹"), str.maketrans("0123456789", "₀₁₂₃₄₅₆₇₈₉")
+LETTERS = str.maketrans("ₐₑₕᵢⱼₖₗₘₙₒₚᵣₛₜᵤᵥₓ", "aehijklmnoprstuvx")
+
+
+def readable(x: str) -> str:
+    """One LaTeX formula -> what a student would write in a notebook."""
+    x = re.sub(r"\\(" + "|".join(sorted(GREEK, key=len, reverse=True)) + r")(?![A-Za-z])\s*", lambda g: GREEK[g[1]], x)
+    x = re.sub(r"\\(?:text|mathrm|mathbf|mathit|operatorname)\s*\{([^{}]*)\}", r"\1", x)
+    x = re.sub(r"\\vec\s*(?:\{\s*(\w+)\s*\}|(\w))", lambda v: v[1] or v[2], x)  # many phones cannot draw the arrow
+    x = re.sub(r"\^\s*(?:\{\s*([-−]?\d+)\s*\}|(\d))", lambda n: (n[1] or n[2]).replace("−", "-").translate(UP), x)
+    x = re.sub(r"_\s*(?:\{\s*(\d+)\s*\}|(\d))", lambda n: (n[1] or n[2]).translate(DOWN), x)
+    x = re.sub(r"_\s*\{\s*(\w+)\s*\}", r"_\1", x)
+    part = lambda s: f"({s.strip()})" if re.search(r"[\s·×+]", s.strip()) else s.strip()
+    for _ in range(3):  # a fraction can sit inside a fraction
+        x = re.sub(r"\\d?frac\s*\{([^{}]*)\}\s*\{([^{}]*)\}", lambda f: f" {part(f[1])}/{part(f[2])}", x)
+    x = re.sub(r"\\(?:begin|end)\s*\{\w+\*?\}|\\[,;:! ]|\\q?quad|\\left|\\right|[{}&$]", " ", x)
+    return re.sub(r"\s+", " ", re.sub(r"\s*([·×=≈])\s*", lambda o: o[1] if o[1] == "·" else f" {o[1]} ", x)).strip()
+
+
+def plain_math(s: str) -> str:
+    s = re.sub(r"\$\$(.+?)\$\$|\$(.+?)\$", lambda m: readable(m[1] or m[2]), s, flags=re.S)
+    return re.sub(r"\^(-?\d+)", lambda n: n[1].translate(UP), s).translate(LETTERS).replace("\u20d7", "")
+
+
+def equations(block: str) -> list[str] | None:
+    """The lines of a displayed equation, or None when the block is ordinary writing."""
+    if "\\" not in block and not re.fullmatch(r"\$+[^$]+\$+[,.]?", block.strip()):
+        return None
+    lines = [readable(l) for l in re.split(r"\$\$|\\\\", block)]
+    lines = [l for l in lines if l]
+    return lines if lines and all(len(re.findall(r"[A-Za-z]{3,}", l)) <= 3 for l in lines) else None
+
+
 def split_paragraphs(text: str) -> list[list[str]]:
-    paras = []
+    """Text or Document AI Markdown -> paragraphs of sentences. A heading is a paragraph of its own: ["# Friction"]."""
+    paras, picture, listing, joined = [], False, False, False
     for block in re.split(r"\n\s*\n", text):
-        block = " ".join(l.strip() for l in block.splitlines() if l.strip())
-        if len(block.split()) < 3 or block.startswith(("#", "|", "!", "<")):
-            continue  # headings, tables and images are skipped in this version
-        block = re.sub(r"\b(e\.g|i\.e|Fig|Eq|Dr|vs|etc)\.", lambda m: m[0].replace(".", "\u0001"), block)
-        parts = re.split(r"(?<=[.!?])\s+(?=[A-Z])|(?<=।)\s+", block)
-        paras.append([p.replace("\u0001", ".") for p in parts])
+        lines = [l.strip() for l in block.splitlines() if l.strip()]
+        block = " ".join(lines)
+        if block.startswith("!["):
+            picture = True  # Document AI describes the picture next, in *italics*: not the book's words
+            continue
+        if picture:
+            if picture == "open" or re.match(r"\*[^*\s]", block):
+                picture = True if re.search(r"[^*\s]\*$", block) else "open"
+                continue
+            picture = False
+        if not block or block.startswith(("|", "<")) or re.fullmatch(r"[-*_ ]{3,}|[\d\W_]+", block) and "=" not in block:
+            continue  # tables, page breaks and page numbers
+        if h := re.fullmatch(r"#+\s+(.+)|\*\*([^*]+)\*\*", block):
+            head = "# " + plain_math((h[1] or h[2]).strip(" *:"))
+            if not paras or paras[-1] != [head]:
+                paras.append([head])
+            listing = False
+            continue
+        if label := re.fullmatch(r"\*{0,2}((?:Step|Example|Exercise|चरण|उदाहरण) ?\d+|Answer|Solution|Question|हल|उत्तर|प्रश्न)\s*[:.]?\*{0,2}", block):
+            paras.append(["# " + label[1]])
+            listing = False
+            continue
+        if maths := equations(block):
+            if not paras or paras[-1] != maths:
+                paras.append(maths)
+            listing = False
+            continue
+        items = MARK.match(lines[0])
+        parts = []
+        for piece in (lines if items else [block]):
+            clean = plain_math(re.sub(r"(?<!\w)(\*\*|\*|__|_)(?=\S)(.+?)(?<=\S)\1(?!\w)", r"\2", MARK.sub("", piece)))
+            if items and parts and not MARK.match(piece):
+                parts[-1] += " " + clean  # a list item that runs over two lines
+            else:
+                parts.append(clean)
+        if not items and len(parts[0].split()) < 3 and "=" not in parts[0]:
+            continue
+        sentences = []
+        for part in parts:
+            part = re.sub(r"\b(e\.g|i\.e|Fig|Eq|Dr|vs|etc)\.", lambda m: m[0].replace(".", "\u0001"), part)
+            for s in re.split(r"(?:(?<=[.!?])|(?<=[.!?][)\"”]))\s+(?=[A-Z(\"“])|(?<=।)\s+", part):
+                s = s.replace("\u0001", ".").strip()
+                if sentences and len(s.split()) < 3 and not items and "=" not in s:
+                    sentences[-1] += " " + s  # "Why?" means nothing alone
+                elif s:
+                    sentences.append(s)
+        if items and paras and not paras[-1][0].startswith("# ") and not re.search(r"[.!?।]$", paras[-1][-1]) and all(
+                len(s.split()) < 9 and not re.search(r"[.!?।]$", s) for s in sentences):
+            paras[-1][-1] = paras[-1][-1].rstrip(" :") + (", " if joined else ": ") + ", ".join(s.rstrip(",;") for s in sentences)
+            listing, joined = False, True
+            continue
+        joined = False
+        last = paras[-1] if paras and not paras[-1][0].startswith("# ") else None
+        if last and not re.search(r"[.!?:।…\"”)]$", last[-1]) and not is_formula(last[-1]) and re.match(r"[a-z+\-−\d]", sentences[0]) and not items and not listing and not is_formula(sentences[0]):
+            last[-1] += " " + sentences[0]  # the sentence was cut by a column or a page
+            last += sentences[1:]
+        elif last and items and listing:
+            last += sentences
+        else:
+            paras.append(sentences)
+        listing = bool(items)
+    while paras and paras[-1][0].startswith("# "):
+        paras.pop()
     return paras
 
 
 def is_formula(s: str) -> bool:
-    return "=" in s and len(re.findall(r"[A-Za-z]{3,}", s)) <= 2
+    return any(c in s for c in "=≈∝") and len(re.findall(r"[A-Za-z]{3,}", s)) <= 2 and not re.search(r"[\u0900-\u097F]{3,}", s)
 
 
-def rewrite(original: str, hindi: bool = False) -> dict:
-    """Five levels for one sentence. Each level must pass its checks or it is replaced.
+def fixed(s: str) -> dict | None:
+    """Headings and formulas are shown as they are."""
+    if s.startswith("# "):
+        return {"heading": s[2:]}
+    return {"formula": s.rstrip(" ,.")} if is_formula(s) else None
 
-    English book: l1, l2, l3, l3 without meanings, the book's sentence.
-    Hindi book:   the book's sentence, l1, l2, l3, the same sentence in textbook English.
+
+def rewrite_paragraph(book: list[str]) -> list[dict]:
+    """English book: five levels for every sentence of one paragraph.
+
+    First natural Hindi for the whole paragraph, then the same Hindi with more English in it, then simple English.
+    Each line must pass its checks. Lines that fail are asked for again; good ones are kept.
     """
-    if is_formula(original):
-        return {"formula": original}
-    keys = ("l1", "l2", "l3", "en") if hindi else ("l1", "l2", "l3")
-    first = ask = f"Sentence:\n{original}"
+    lines = {n: s for n, s in enumerate(book, 1) if not fixed(s)}
+    good, stiff, scores, bad = ({n: {} for n in lines} for _ in range(4))
+    try:
+        words = sarvam.chat_json(prompts.HARD_WORDS, " ".join(lines.values())).get("words") if lines else []
+    except ValueError:
+        words = []
+    for _ in range(3):
+        fresh = {n: {} for n in lines}
+        for key, prompt in (("l1", prompts.HINDI), ("l2", prompts.MIXED), ("l3", prompts.SIMPLE)):
+            todo = [n for n in lines if key not in good[n]]
+            if not todo:
+                continue
+            ask = []
+            for n in todo:
+                hindi = good[n].get("l1") or fresh[n].get("l1")
+                ask.append(f"{n}. {lines[n]}" + (f" => {hindi}" if key == "l2" and hindi else "")
+                           + (f"\n   Your last try had a problem: {'; '.join(bad[n][key])}" if key in bad[n] else ""))
+            text = "\n".join(ask)
+            if len(todo) < len(lines):
+                text = f"The whole paragraph, only so you understand it:\n{' '.join(book)}\n\nRewrite only these lines:\n{text}"
+            try:
+                reply = sarvam.chat_json(prompt, text, effort="medium" if key == "l1" else "low")
+            except (ValueError, TypeError):
+                continue
+            for n in todo:
+                if isinstance(v := reply.get(str(n)), str):
+                    fresh[n][key] = checks.tidy_gloss(v) if key == "l3" else v.split("=>")[-1].strip()
+        for n, v in fresh.items():
+            bad[n] = {k: ["no reply for this line"] for k in ("l1", "l2", "l3") if k not in good[n] and k not in v}
+            bad[n] |= {k: p for k, s in v.items() if (p := checks.problems(lines[n], s) + checks.language_problems(s, k == "l3"))}
+            plain = {k: checks.strip_gloss(s) for k, s in v.items() if k not in bad[n]}
+            judged = sarvam.same_meaning(lines[n], plain) if plain else {}
+            for k in plain:
+                scores[n][k] = judged[k]
+                soft = checks.bookish(v[k]) if k != "l3" else []
+                soft += checks.lazy_hindi(lines[n], v[k]) if k == "l1" else []
+                if k == "l2" and checks.too_alike(v[k], good[n].get("l1") or v.get("l1", "")):
+                    soft.append("this is almost the same as the Hindi version; use more of the book's English study words")
+                if k == "l2" and checks.drifted(good[n].get("l1") or v.get("l1") or v[k], v[k]):
+                    soft.append("this became a different sentence; keep the Hindi version and only change some words")
+                if judged[k] < THRESHOLD:
+                    bad[n][k] = [f"meaning changed, something was added, or the grammar is broken ({judged[k]:.2f})"]
+                elif soft:
+                    bad[n][k], stiff[n][k] = soft, v[k]
+                else:
+                    good[n][k] = v[k]
+        if all(len(g) == 3 for g in good.values()):
+            break
+    out = []
+    for n, s in enumerate(book, 1):
+        if f := fixed(s):
+            out.append(f)
+            continue
+        have = stiff[n] | good[n]
+        l1 = have.get("l1") or have.get("l2") or s  # a student who needs Hindi should not meet English here
+        l3 = have.get("l3", s)
+        flags = {k: p for k, p in bad[n].items() if k not in have}
+        out.append({"levels": [l1, have.get("l2") or l1, l3, checks.strip_gloss(l3), s], "scores": scores[n],
+                    "words": pairs(checks.tidy_words(words), "word", s)} | ({"flags": flags} if flags else {}))
+    return out
+
+
+def rewrite_hindi(original: str, before: str = "") -> dict:
+    """Hindi book: its own sentence, two steps with more English, simple English, then textbook English."""
+    if f := fixed(original):
+        return f
+    keys = ("l1", "l2", "l3", "en")
+    first = ask = (f"The line before it, only so you know what it refers to. Do not rewrite it:\n{before}\n\n" if before else "") + f"Sentence:\n{original}"
     good, stiff, scores, bad, extra = {}, {}, {}, {}, {}
     for _ in range(3):
         try:
-            r = sarvam.chat_json(prompts.FROM_HINDI if hindi else prompts.REWRITE, ask)
+            r = sarvam.chat_json(prompts.FROM_HINDI, ask)
             v = {k: str(r[k]) for k in keys if k not in good}
             v |= {k: checks.tidy_gloss(v[k]) for k in ("l3", "en") if k in v}
         except (KeyError, ValueError, TypeError):
@@ -71,19 +238,12 @@ def rewrite(original: str, hindi: bool = False) -> dict:
     bad = {k: p for k, p in bad.items() if k not in good}
     if not good:
         return {"levels": [original] * 5, "words": [], "flags": bad or {"all": ["no usable reply"]}}
-    if hindi:
-        en = good.get("en") or checks.strip_gloss(good.get("l3", original))
-        l1 = good.get("l1", original)
-        levels = [original, l1, good.get("l2", l1), good.get("l3", en), en]
-    else:
-        en = original
-        l1, l2, l3 = (good.get(k, original) for k in keys)
-        levels = [l1, l2, l3, checks.strip_gloss(l3), original]
-    out = {"levels": levels, "scores": scores, "words": pairs(extra.get("words"), "word", en)}
-    if hindi:
-        out["terms"] = [t for t in pairs(extra.get("terms"), "hi", original, "en")
-                        if re.search(r"[\u0900-\u097F]", t["hi"])
-                        and str(t["en"]).lower().removesuffix("s") in en.lower()]  # the name this page really uses
+    en = good.get("en") or checks.strip_gloss(good.get("l3", original))
+    l1 = good.get("l1", original)
+    out = {"levels": [original, l1, good.get("l2", l1), good.get("l3", en), en], "scores": scores,
+           "words": pairs(extra.get("words"), "word", en),
+           "terms": [t for t in pairs(extra.get("terms"), "hi", original, "en") if re.search(r"[\u0900-\u097F]", t["hi"])
+                     and str(t["en"]).lower().removesuffix("s") in en.lower()]}  # the name this page really uses
     return out | ({"flags": bad} if bad else {})
 
 
@@ -156,27 +316,52 @@ def one_each(terms: dict) -> list[dict]:
 
 
 def practice(sentences: list[dict], glossary: dict) -> tuple[list, list]:
-    """Word check and recall quiz, made in plain code from hard words that are in the last level."""
+    """Word check and recall quiz, made in plain code: one hard word a line, from all over the chapter."""
     lines = [s["levels"][4] for s in sentences if "levels" in s]
-    words = [(w, hi) for w, hi in glossary.items()
-             if len(hi) < 22 and any(re.search(rf"\b{re.escape(w)}\b", l) for l in lines)]
-    meanings, recall = list(dict.fromkeys(hi for _, hi in words)), []
-    for i, (w, hi) in enumerate(words[:5]):
+    has = lambda w, l: re.search(rf"\b{re.escape(w)}\b", l)
+    useful = {w: hi for w, hi in glossary.items() if len(hi) < 22 and len(w.split()) < 3 and any(has(w, l) for l in lines)}
+    found, used = [], set()
+    for l in lines:
+        here = [w for w in useful if has(w, l) and useful[w] not in used and not w.endswith("'s")]
+        if here:
+            w = max(here, key=len)  # longer words are usually the harder ones
+            used.add(useful[w])
+            found.append((w, useful[w], l))
+    spread = lambda n: [found[i * len(found) // n] for i in range(n)] if len(found) > n else found
+    meanings, recall = [hi for _, hi, _ in found] + [hi for hi in dict.fromkeys(useful.values()) if hi not in used], []
+    for i, (w, hi, l) in enumerate(spread(5)):
         k = meanings.index(hi)
-        wrong = [m for m in meanings[k + 1:] + meanings[:k]][:2]
+        wrong = (meanings[k + 1:] + meanings[:k])[:2]
         if len(wrong) == 2:
-            line = next(l for l in lines if re.search(rf"\b{re.escape(w)}\b", l))
-            options = wrong[:i % 3] + [hi] + wrong[i % 3:]
-            recall.append({"text": re.sub(rf"\b{re.escape(w)}\b", "___", line, count=1), "word": w,
-                           "options": options, "answer": i % 3})
-    return [w for w, _ in words[:8]], recall
+            recall.append({"text": re.sub(rf"\b{re.escape(w)}\b", "___", l, count=1), "word": w,
+                           "options": wrong[:i % 3] + [hi] + wrong[i % 3:], "answer": i % 3})
+    return [w for w, _, _ in spread(8)], recall
 
 
-def build(text: str, id: str, title: str, hindi: bool = False, title_hi: str | None = None) -> dict:
+def correct(chapter: dict, fixes: dict) -> int:
+    """Put the saved corrections over the generated lines: {"book's sentence": {"1": "...", "2": "..."}}."""
+    done = 0
+    for s in (s for p in chapter["paragraphs"] for s in p if s.get("levels") and s["levels"][0 if chapter["source"] == "hi" else 4] in fixes):
+        for level, line in fixes[s["levels"][0 if chapter["source"] == "hi" else 4]].items():
+            s["levels"][int(level) - 1] = line
+            s.get("flags", {}).pop(f"l{level}", None)
+            done += 1
+        if not s.get("flags"):
+            s.pop("flags", None)
+        if chapter["source"] == "en":
+            s["levels"][3] = checks.strip_gloss(s["levels"][2])
+    return done
+
+
+def build(text: str, id: str, title: str, hindi: bool = False, title_hi: str | None = None, credit: dict | None = None) -> dict:
     paras = split_paragraphs(text)
-    flat = [s for p in paras for s in p]
-    with ThreadPoolExecutor(4) as pool:
-        done = iter(list(pool.map(lambda s: rewrite(s, hindi), flat)))
+    with ThreadPoolExecutor(6) as pool:
+        if hindi:
+            flat = [s for p in paras for s in p]
+            done = iter(list(pool.map(lambda s, b: rewrite_hindi(s, "" if fixed(b) else b), flat, ["# ", *flat])))
+        else:
+            parts = [p[i:i + 8] for p in paras for i in range(0, len(p), 8)]
+            done = (s for part in list(pool.map(rewrite_paragraph, parts)) for s in part)
     out, glossary, terms = [], {}, {}
     for p in paras:
         out.append([next(done) for _ in p])
@@ -190,8 +375,8 @@ def build(text: str, id: str, title: str, hindi: bool = False, title_hi: str | N
     sentences = [s for p in out for s in p]
     glossary = drop_invented(glossary, out)
     check, recall = practice(sentences, glossary)
-    passage = " ".join(s.get("formula") or s["levels"][4] for s in sentences)
-    return {"id": id, "title": title, **({"title_hi": title_hi} if title_hi else {}), "source": "hi" if hindi else "en",
+    passage = " ".join(s.get("formula") or s["levels"][4] for s in sentences if "heading" not in s)
+    return {"id": id, "title": title, **({"title_hi": title_hi} if title_hi else {}), "source": "hi" if hindi else "en", **({"credit": credit} if credit else {}),
             "paragraphs": out, "glossary": glossary, "terms": one_each(terms),
             "check": check, "recall": recall, "question": ask_question(passage)}
 
@@ -200,16 +385,27 @@ if __name__ == "__main__":
     a = argparse.ArgumentParser()
     a.add_argument("path", type=Path); a.add_argument("--id", required=True)
     a.add_argument("--title", required=True); a.add_argument("--pages")
-    a.add_argument("--title-hi"); a.add_argument("--hindi", action="store_true", help="the book is in Hindi")
+    a.add_argument("--extract", type=Path, help="only save the text that was read, so a person can correct it first")
+    a.add_argument("--title-hi"); a.add_argument("--credit", nargs=3, metavar=("BOOK", "URL", "LICENCE"), help="shown under the page")
+    a.add_argument("--hindi", action="store_true", help="the book is in Hindi")
     a = a.parse_args()
     if not re.fullmatch(r"[a-z0-9-]+", a.id):
         raise SystemExit("--id may use only a-z, 0-9 and -")
     if not sarvam.live():
         raise SystemExit("Add SARVAM_API_KEY to .env first")
-    chapter = build(read(a.path, a.pages, "hi-IN" if a.hindi else "en-IN"), a.id, a.title, a.hindi, a.title_hi)
+    if a.extract:
+        a.extract.parent.mkdir(parents=True, exist_ok=True)
+        text = re.sub(r"data:image/[^)]*", "", read(a.path, a.pages, "hi-IN" if a.hindi else "en-IN"))
+        a.extract.write_text(text, encoding="utf-8")
+        raise SystemExit(f"Saved {a.extract}. Correct it, then run the pipeline on that file.")
+    chapter = build(read(a.path, a.pages, "hi-IN" if a.hindi else "en-IN"), a.id, a.title, a.hindi, a.title_hi,
+                    dict(zip(("book", "url", "licence"), a.credit)) if a.credit else None)
+    fixes = Path("data/corrections") / f"{a.id}.json"
+    if fixes.exists():
+        print(correct(chapter, json.loads(fixes.read_text(encoding="utf-8"))), "lines replaced from data/corrections")
     OUT.mkdir(parents=True, exist_ok=True)
     (OUT / f"{a.id}.json").write_text(json.dumps(chapter, ensure_ascii=False, indent=1), encoding="utf-8")
-    sents = [s for p in chapter["paragraphs"] for s in p]
+    sents = [s for p in chapter["paragraphs"] for s in p if "levels" in s]
     flagged = [s for s in sents if "flags" in s]
     print(f"{len(sents)} sentences, {len(flagged)} with a level replaced by the original")
     for s in flagged:

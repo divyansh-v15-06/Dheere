@@ -53,6 +53,7 @@ button,textarea,input{font:inherit;color:inherit}
 .recall.review{margin:0;padding:1.2rem clamp(1rem,4vw,3rem) 2rem}
 .hi{color:var(--ink)}
 .formula{font:400 1.7rem/var(--line) Book,serif;text-align:center;font-style:italic}
+.formula sub{font-size:.62em;line-height:0}
 .w{all:unset;cursor:pointer;color:inherit;text-decoration:underline dotted 1.5px;text-underline-offset:.28em;text-decoration-color:#8fa6cf}
 .w:hover{background:#e6eefb}
 .w:focus-visible{outline:3px solid var(--ink);outline-offset:2px;border-radius:3px}
@@ -275,3 +276,6 @@ body:has(#welcome:not([hidden])) #openCheck{display:none}
 .story .leg.doing li{background:repeating-linear-gradient(135deg,#f3c83b59 0 7px,#fff8df 7px 14px);box-shadow:none;outline:1.5px solid #c79a14;outline-offset:-1.5px}
 .story .leg.later li{background:var(--paper);box-shadow:none;outline:1.5px dashed #8a95a9;outline-offset:-1.5px;color:var(--soft)}
 @media(max-width:760px){.span{grid-template-columns:1fr;gap:var(--line)}.leg{padding:0}.story .leg li{min-height:0}}
+.subhead{font:400 1.6rem/var(--line) Book,serif;color:var(--ink);margin:0}
+.para:has(>.subhead){margin-bottom:0}
+.credit{color:var(--soft);line-height:1.6;max-width:46rem;padding-bottom:var(--line)}.credit a{color:var(--ink)}

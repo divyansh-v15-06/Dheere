@@ -45,8 +45,31 @@ def problems(original: str, version: str) -> list[str]:
 _DEV = re.compile(r"[\u0900-\u097F]")
 _BOOKISH = re.compile(r"(?<![\u0900-\u0963])(?:सदैव|तथा|एवं|अतः|उत्पन्न|परिवर्तित|परिमाण|समानुपाती)(?![\u0900-\u0963])")
 # Joining words need no meaning, and "body" in physics is not शरीर.
-NO_GLOSS = set("a an the of and or to in on at is are was it its by for from when that this body bodies".split())
+NO_GLOSS = set("a an the of and or to in on at is are was it its by for from when that this body bodies "
+               "not here there see give do don't things thing says some think try understand make get two "
+               "first second only stop stops answer asked tells find begin forces "
+               "force motion mass weight friction energy speed velocity acceleration momentum current resistance newton newtons block box".split())
 _EN_GRAMMAR = re.compile(r"\b(?:the|is|are|was|at|and|but|unless|if|when|because|with)\b", re.I)
+
+
+# Words whose science meaning is not their everyday meaning. A model often picks the wrong one.
+MEANINGS = {"law": "नियम", "laws": "नियम", "rate": "दर", "positive": "धनात्मक", "negative": "ऋणात्मक", "magnitude": "परिमाण", "constant": "स्थिर",
+            "net": "कुल", "resultant": "कुल", "product": "गुणनफल", "direction": "दिशा", "acting on": "पर लग रहा",
+            "acts on": "पर लगता है", "acting": "लग रहा", "independent of": "पर निर्भर नहीं", "form": "रूप", "version": "रूप", "uniform": "एक समान",
+            "body": "वस्तु", "work": "कार्य", "power": "शक्ति", "field": "क्षेत्र", "charge": "आवेश", "medium": "माध्यम", "relationship": "संबंध",
+            "accelerates": "की रफ़्तार बदलती है", "accelerating": "रफ़्तार बदल रहा", "represented": "दिखाया गया", "resulting": "इससे मिला"}
+
+
+def tidy_words(words) -> list[dict]:
+    """The hard-word list, with science meanings put right and unhelpful entries removed."""
+    out = []
+    for w in words if isinstance(words, list) else []:
+        if not isinstance(w, dict) or not w.get("word") or not w.get("hi"):
+            continue
+        word, hi = str(w["word"]).strip(), str(w["hi"]).strip("।. ")
+        if len(word) > 2 and word.split()[0].lower() not in NO_GLOSS and not word.endswith("'s") and not re.search(r"[A-Za-z.{}\d]", hi):
+            out.append({"word": word, "hi": MEANINGS.get(word.lower(), hi)})
+    return out
 
 
 def tidy_gloss(text: str) -> str:
@@ -54,13 +77,16 @@ def tidy_gloss(text: str) -> str:
     def fix(m):
         word, hi = m[1].strip(), m[2].strip()
         end = "." if hi.endswith(("।", ".")) else ""
-        hi = hi.rstrip("।. ")
-        return (word if word.lower() in NO_GLOSS or not hi or re.search(r"\d", word) else f"{{{word}|{hi}}}") + end
-    return GLOSS.sub(fix, text).replace("।", ".")
+        hi = hi.strip("।. ")
+        hi = MEANINGS.get(word.lower(), hi)
+        return (word if word.split()[0].lower() in NO_GLOSS or len(word) < 3 or not hi or re.search(r"\d", word) or re.search(r"[A-Za-z.{}]", hi) else f"{{{word}|{hi}}}") + end
+    return re.sub(r"(\{[^{}]*\})\}+", r"\1", GLOSS.sub(fix, re.sub(r"\}{2,}", "}", text))).replace("।", ".")
 
 
 def language_problems(version: str, english: bool) -> list[str]:
     """A level must be in its own language. Prism only judges meaning, so it does not see this."""
+    if odd := re.findall(r"[\u0600-\u06FF\u0980-\u0DFF\u0E00-\u0E7F\u3040-\u30FF\u4E00-\u9FFF]+", version):
+        return [f"letters from another script: {' '.join(odd)}. Use only Devanagari and Latin"]
     if english:
         out = ["Hindi outside {word|मतलब}; write this level in English only"] if _DEV.search(strip_gloss(version)) else []
         if any(_DEV.search(w) or not _DEV.search(hi) for w, hi in GLOSS.findall(version)):
@@ -87,5 +113,27 @@ def bookish(version: str) -> list[str]:
     return out
 
 
+def drifted(a: str, b: str) -> bool:
+    """Level 2 should be level 1 with some words changed, not a new sentence."""
+    return SequenceMatcher(None, a.split(), b.split()).ratio() < 0.35
+
+
 def too_alike(a: str, b: str) -> bool:
     return SequenceMatcher(None, a.split(), b.split()).ratio() > 0.9
+
+
+_EVERYDAY = re.compile(r"\b(?:statement|part|sense|make|makes|made|stop|move|push|pull|thing|things|something|easy|hard|time|same|always|"
+                       r"never|only|way|away|towards?|difficulty|correct|find|apply|applied|discover(?:ed)?|happens?|try|look|think|people|"
+                       r"take|give|put|get|very|more|less|because|basically|actually|generally|answer|question|begin|start)\b(?!-)", re.I)
+_TERMS = {"बल": "force", "घर्षण": "friction", "त्वरण": "acceleration", "संवेग": "momentum", "द्रव्यमान": "mass", "वेग": "velocity", "कण": "particle",
+          "प्रतिरोध": "resistance", "चालक": "conductor", "धारा": "current", "विभवांतर": "potential difference", "ऊर्जा": "energy", "ताप": "temperature"}
+
+
+def lazy_hindi(original: str, version: str) -> list[str]:
+    """Level 1 is Hindi with science terms in English: not half English, and not textbook Hindi either."""
+    out = []
+    if easy := sorted({w.lower() for w in _EVERYDAY.findall(version)}):
+        out.append(f"say these everyday words in Hindi: {', '.join(easy)}")
+    if terms := [en for hi, en in _TERMS.items() if en in original.lower() and re.search(rf"(?<![\u0900-\u0963]){hi}(?![\u0900-\u0963])", version)]:
+        out.append(f"write these science terms in English letters: {', '.join(terms)}")
+    return out

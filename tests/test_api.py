@@ -53,3 +53,13 @@ def test_site_opens_with_the_story_and_links_to_the_reader(monkeypatch):
     home = c.get("/").text
     assert "Science आती थी" in home and "read.html?chapter=gharshan" in home
     assert 'id="page"' in c.get("/read.html").text
+
+
+def test_every_published_line_passes_the_checks():
+    import json
+    from app import checks
+    c = json.loads(open("data/chapters/newton.json", encoding="utf-8").read())
+    assert c["credit"]["licence"] == "CC BY-SA 4.0"
+    for s in (s for p in c["paragraphs"] for s in p if "levels" in s):
+        for i, level in enumerate(s["levels"][:3]):
+            assert not checks.problems(s["levels"][4], level) + checks.language_problems(level, i == 2), level

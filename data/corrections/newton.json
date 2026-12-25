@@ -1,0 +1,174 @@
+{
+ "It is said that Sir Isaac Newton started to think about the nature of motion and gravitation after being struck on the head by a falling apple.": {
+  "1": "कहा जाता है कि सिर पर एक सेब गिरने के बाद Sir Isaac Newton ने motion और gravitation की प्रकृति के बारे में सोचना शुरू किया।",
+  "2": "कहा जाता है कि सिर पर एक apple गिरने के बाद Sir Isaac Newton ने motion और gravitation की nature के बारे में सोचना start किया।",
+  "3": "It is {said|कहा जाता है} that Sir Isaac Newton started to think about the {nature|प्रकृति} of motion and {gravitation|गुरुत्वाकर्षण} after being {struck|चोट लगी} on the {head|सिर} by a {falling|गिरती} apple."
+ },
+ "Newton discovered 3 laws describing motion:": {
+  "1": "Newton ने motion को समझाने वाले 3 नियम खोजे:",
+  "2": "Newton ने motion को describe करने वाले 3 laws discover किए:",
+  "3": "Newton {discovered|खोजे} 3 laws that {describe|समझाते हैं} motion:"
+ },
+ "Newton's first law basically says that a force has to be applied to an object to make it move or to make it stop.": {
+  "1": "Newton's first law असल में यह कहता है कि किसी चीज़ को चलाने या रोकने के लिए उस पर force लगाना पड़ता है।",
+  "2": "Newton's first law basically यह कहता है कि किसी object को move कराने या stop करने के लिए उस पर force apply करना पड़ता है।"
+ },
+ "The first part of that statement definitely makes sense.": {
+  "2": "इस statement का पहला part तो बिल्कुल समझ में आता है।"
+ },
+ "The only way I can make something move is to have something give it a push.": {
+  "1": "मैं किसी चीज़ को सिर्फ़ तभी चला सकता हूँ, जब कोई चीज़ उसे धक्का दे।",
+  "2": "मैं किसी चीज़ को सिर्फ़ तभी move करा सकता हूँ, जब कोई चीज़ उसे push दे।"
+ },
+ "The second part of that statement might not be quite as easy to just take as fact.": {
+  "1": "उस बात का दूसरा हिस्सा सीधे सच मान लेना शायद उतना आसान नहीं है।",
+  "2": "उस statement का दूसरा part सीधे fact मान लेना शायद उतना easy नहीं है।"
+ },
+ "We've all witnessed objects slow down when nobody is pushing them.": {
+  "1": "हम सबने देखा है कि जब कोई धक्का नहीं दे रहा होता, तब चीज़ें धीमी पड़ जाती हैं।",
+  "2": "हम सबने देखा है कि जब कोई push नहीं कर रहा होता, तब objects slow down हो जाते हैं।"
+ },
+ "How then can we say that the only way to stop an object's motion is with a force?": {
+  "1": "तो फिर हम यह कैसे कह सकते हैं कि किसी चीज़ का motion रोकने का अकेला तरीका force है?",
+  "2": "तो फिर हम यह कैसे कह सकते हैं कि किसी object का motion stop करने का अकेला तरीका force है?"
+ },
+ "The answer is that there are forces that we don't always see.": {
+  "1": "जवाब यह है कि कुछ forces ऐसे होते हैं जो हमें हमेशा नहीं दिखते।",
+  "2": "Answer यह है कि कुछ forces ऐसे होते हैं जो हमें always नहीं दिखते।"
+ },
+ "Most of the time, the force that we don't see is the force of friction.": {
+  "1": "ज़्यादातर समय, जो force हमें नहीं दिखता, वह friction का force होता है।",
+  "2": "ज़्यादातर time, जो force हमें नहीं दिखता, वह friction का force होता है।"
+ },
+ "Friction is the force that resists motion when two things are sliding past one another.": {
+  "1": "जब दो चीज़ें एक-दूसरे से सटकर सरकती हैं, तब उनके motion का विरोध करने वाला force friction है।",
+  "2": "जब दो चीज़ें एक-दूसरे से सटकर slide करती हैं, तब उनके motion को resist करने वाला force friction है।",
+  "3": "Friction is the force that {resists|विरोध करता है} motion when two things slide past each other."
+ },
+ "To understand what friction is, think about sandpaper.": {
+  "2": "Friction क्या है, यह understand करने के लिए sandpaper के बारे में सोचो।"
+ },
+ "If you try to rub 2 pieces of sandpaper together, it will be hard to get them to slide.": {
+  "1": "अगर तुम sandpaper के 2 टुकड़ों को आपस में रगड़ो, तो उन्हें सरकाना मुश्किल होगा।",
+  "2": "अगर तुम sandpaper के 2 pieces को आपस में rub करो, तो उन्हें slide कराना hard होगा।"
+ },
+ "This same phenomenon happens between all objects to some degree.": {
+  "1": "यही बात सभी चीज़ों के बीच कुछ हद तक होती है।",
+  "2": "यही phenomenon सभी objects के बीच कुछ हद तक होता है।"
+ },
+ "This frictional force is what slows objects down or stops their motion.": {
+  "1": "यही frictional force चीज़ों को धीमा करता है या उन्हें रोक देता है।",
+  "2": "यही frictional force objects को slow करता है या उनका motion stop कर देता है।"
+ },
+ "Definition: The time rate of change in momentum is proportional to the applied force and takes place in the direction of the force.": {
+  "1": "परिभाषा: समय के साथ momentum बदलने की दर, लगाए गए force के proportional होती है, और यह बदलाव force की दिशा में होता है।",
+  "2": "Definition: समय के साथ momentum में change की rate, applied force के proportional होती है, और यह change force की direction में होता है।"
+ },
+ "The net force on a particle is, thus, equal to rate change of momentum of the particle with time.": {
+  "2": "इसलिए एक particle पर लगने वाला net force, समय के साथ उसके momentum में होने वाले change की rate के equal होता है।",
+  "3": "The net force on a particle is therefore equal to the {rate|दर} of {change|बदलाव} of momentum of the particle with time."
+ },
+ "Force is equal to mass times acceleration.": {
+  "1": "Force, mass और acceleration के गुणा के बराबर होता है।",
+  "2": "Force, mass और acceleration के गुणा के equal होता है।"
+ },
+ "Consequently, this equation cannot, for example, be applied to the motion of a rocket, which loses its mass (the lost mass is ejected at the rear of the rocket) with the passage of time.": {
+  "2": "इसलिए यह equation, example के लिए, rocket के motion पर apply नहीं की जा सकती, क्योंकि समय के साथ rocket अपना mass lose करता है (यह mass rocket के पीछे से बाहर निकल जाता है)।"
+ },
+ "If you push something away from you it doesn't move toward you unless of course there is another force acting on the object towards you!": {
+  "2": "अगर तुम किसी चीज़ को खुद से दूर push करते हो, तो वह तुम्हारी तरफ़ move नहीं करती, जब तक कि उस object पर तुम्हारी तरफ़ कोई दूसरा force act न कर रहा हो!"
+ },
+ "Question: A block of mass 10 kg is accelerating at 2 m·s⁻².": {
+  "1": "सवाल: 10 kg mass वाले एक block का acceleration 2 m·s⁻² है।",
+  "2": "Question: 10 kg mass वाला एक block 2 m·s⁻² से accelerate हो रहा है।",
+  "3": "Question: A block of mass 10 kg is accelerating at 2 m·s⁻²."
+ },
+ "What is the magnitude of the net force acting on the block?": {
+  "1": "Block पर लग रहे net force का magnitude कितना है?",
+  "2": "Block पर act कर रहे net force का magnitude कितना है?"
+ },
+ "Thus, there must be a net force of 20 N acting on the box.": {
+  "1": "इसलिए box पर 20 N का net force लग रहा होगा।",
+  "2": "इसलिए box पर 20 N का net force act कर रहा होगा।"
+ },
+ "Question: A 12 N force is applied in the positive x-direction to a block of mass 100 mg resting on a frictionless flat surface.": {
+  "1": "सवाल: 100 mg mass वाला एक block बिना friction वाली सपाट सतह पर रखा है, और उस पर positive x-direction में 12 N का force लगाया जाता है।",
+  "2": "Question: 100 mg mass वाला एक block frictionless flat surface पर रखा है, और उस पर positive x-direction में 12 N का force apply किया जाता है।"
+ },
+ "What is the resulting acceleration of the block?": {
+  "1": "इससे block का acceleration कितना होगा?",
+  "2": "Block का resulting acceleration कितना होगा?"
+ },
+ "We are given: the block's mass, the applied force but the mass is not in the correct units.": {
+  "1": "हमें block का mass और उस पर लगाया गया force दिया है, पर mass सही units में नहीं है।",
+  "2": "हमें block का mass और applied force दिया है, लेकिन mass correct units में नहीं है।"
+ },
+ "Let us begin by converting the mass:": {
+  "1": "चलो, पहले mass को सही unit में बदलते हैं:",
+  "2": "चलो, पहले mass को convert करते हैं:"
+ },
+ "We know that net force results in acceleration.": {
+  "1": "हम जानते हैं कि net force लगने से acceleration होता है।",
+  "2": "हम जानते हैं कि net force का result acceleration होता है।",
+  "3": "We know that a {net|कुल} force causes acceleration."
+ },
+ "Since there is no friction the applied force is the resultant or net force on the block (refer to the earlier example of the block pushed on the surface of the table).": {
+  "1": "यहाँ friction नहीं है, इसलिए लगाया गया force ही block पर resultant या net force है (पहले वाला example देखो, जिसमें block को table की सतह पर धक्का दिया गया था)।",
+  "2": "यहाँ friction नहीं है, इसलिए applied force ही block पर resultant या net force है (पहले वाला example देखो, जिसमें block को table की surface पर push किया गया था)।",
+  "3": "Since there is no friction, the {applied|लगाया गया} force is the {resultant|कुल} or {net|कुल} force on the block (look at the earlier example of the block pushed on the table surface)."
+ },
+ "The block will then accelerate in the direction of this force according to Newton's Second Law.": {
+  "1": "फिर Newton's Second Law के हिसाब से block इसी force की दिशा में accelerate होगा।",
+  "2": "फिर Newton's Second Law के according block इसी force की direction में accelerate होगा।"
+ },
+ "From Newton's Second Law the direction of the acceleration is the same as that of the resultant force.": {
+  "1": "Newton's Second Law से पता चलता है कि acceleration की दिशा वही होती है जो resultant force की दिशा है।",
+  "2": "Newton's Second Law से पता चलता है कि acceleration की direction वही होती है जो resultant force की direction है।",
+  "3": "From Newton's Second Law, the direction of the acceleration is the same as that of the {resultant|कुल} force."
+ },
+ "The final result is then that the block accelerates at 1.2 ×10⁵  m ·s⁻² in the positive x-direction.": {
+  "1": "तो आखिर में नतीजा यह है कि positive x-direction में block का acceleration 1.2 ×10⁵ m·s⁻² है।",
+  "2": "तो final result यह है कि block positive x-direction में 1.2 ×10⁵ m·s⁻² से accelerate होता है।",
+  "3": "The {final|आखिरी} result is that the block accelerates at 1.2 ×10⁵ m·s⁻² in the positive x-direction."
+ },
+ "You must have heard people saying My weight is 60 kg.": {
+  "1": "तुमने लोगों को यह कहते सुना होगा कि मेरा वज़न 60 kg है।",
+  "2": "तुमने people को यह कहते सुना होगा कि मेरा weight 60 kg है।"
+ },
+ "This is actually correct, though physicists often have difficulty understanding it because it is mass that is measured in kilograms.": {
+  "1": "यह बात सही है, पर physicists को इसे समझने में अक्सर दिक्कत होती है, क्योंकि kilograms में तो mass मापा जाता है।",
+  "2": "यह बात actually correct है, पर physicists को इसे समझने में अक्सर difficulty होती है, क्योंकि kilograms में तो mass measure होता है।",
+  "3": "This is {actually|वास्तव में} right, but physicists {often|अक्सर} find it hard to understand, because it is mass that is {measured|मापा जाता है} in kilograms."
+ },
+ "This is a different meaning of the word weight from the one used in mechanics, where weight is the force of gravity exerted by the earth on an object with mass:": {
+  "1": "Mechanics में weight शब्द का मतलब इससे अलग है: वहाँ weight वह gravity का force है जो पृथ्वी किसी mass वाली चीज़ पर लगाती है:",
+  "2": "Mechanics में weight word का meaning इससे different है: वहाँ weight वह gravity का force है जो earth किसी mass वाले object पर लगाती है:"
+ },
+ "As such, weight is measured in newtons.": {
+  "1": "इसीलिए weight को newtons में मापा जाता है।",
+  "2": "इसीलिए weight को newtons में measure किया जाता है।"
+ },
+ "If you compare this equation to Newton's Second Law you will see that it looks exactly the same with the a replaced by g.": {
+  "2": "अगर तुम इस equation को Newton's Second Law से compare करोगे, तो देखोगे कि यह exactly वैसी ही है, बस a की जगह g आ गया है।"
+ },
+ "Thus, when weight is the only force acting on an object, the object has an acceleration g.": {
+  "1": "तो जब किसी चीज़ पर सिर्फ़ weight ही लग रहा हो और कोई दूसरा force न हो, तब उसका acceleration g होता है।",
+  "2": "तो जब किसी object पर act करने वाला अकेला force weight हो, तब उस object का acceleration g होता है।"
+ },
+ "Such an object is said to be in free fall.": {
+  "1": "ऐसी चीज़ के लिए कहते हैं कि वह free fall में है।",
+  "2": "ऐसे object के लिए कहते हैं कि वह free fall में है।"
+ },
+ "The value for g is the same for all objects (i.e. it is independent of the mass of the object):": {
+  "1": "g का मान सभी चीज़ों के लिए एक ही होता है (यानी यह चीज़ के mass पर निर्भर नहीं करता):",
+  "2": "g की value सभी objects के लिए same होती है (यानी यह object के mass पर depend नहीं करती):",
+  "3": "The {value|मान} for g is the same for all objects (i.e. it is {independent of|पर निर्भर नहीं} the mass of the object):"
+ },
+ "For constant mass, F = ma": {
+  "1": "अगर mass constant रहे, तो F = ma",
+  "2": "Constant mass के लिए F = ma"
+ },
+ "To determine the magnitude of the acceleration:": {
+  "3": "To find the {size|परिमाण} of the acceleration:"
+ }
+}

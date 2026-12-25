@@ -324,7 +324,9 @@ const SPEAKER = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stro
   for (const p of chapter.paragraphs) {
     const para = el("div", "para"), group = { up: 0, done: false, lines: [], where: el("p", "where"), next: el("button", "btn quiet next") };
     for (const s of p) {
-      if (s.formula) { const f = el("p", "formula", s.formula); f.lang = "en"; para.append(f); continue; }
+      if (s.heading) { const h = el("h2", "subhead", s.heading); h.lang = /[\u0900-\u097F]/.test(s.heading) ? "hi" : "en"; para.append(h); continue; }
+      if (s.formula) { const f = el("p", "formula"); f.lang = "en";
+        s.formula.split(/_([A-Za-z0-9]+)/).forEach((t, i) => f.append(i % 2 ? el("sub", "", t) : t)); para.append(f); continue; }
       const box = el("div", "sent"), vers = s.levels.map(() => { return el("p", "ver"); });
       box.append(...vers);
       if (live) { const b = el("button", "say"); b.innerHTML = SPEAKER; b.dataset.i = sentences.length; b.setAttribute("aria-label", "यह line सुनो"); box.append(b); }
@@ -337,6 +339,10 @@ const SPEAKER = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stro
       const row = el("div", "step"); row.append(group.next, group.where); para.append(row); paras.push(group);
     }
     $("page").append(para);
+  }
+  if (chapter.credit) {
+    const c = el("p", "credit", "मूल पाठ: "), a = el("a", "", chapter.credit.book); a.href = chapter.credit.url;
+    c.append(a, `, ${chapter.credit.licence}. Dheere ने इसे अलग-अलग levels में दोबारा लिखा है। ये levels भी इसी licence पर हैं।`); $("page").append(c);
   }
   draw(); $("wordSay").hidden = !live;
   const start = Math.min(4, Math.max(0, +store.get("level", 0) || 0));

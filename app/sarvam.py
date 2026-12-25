@@ -1,5 +1,5 @@
 """The only file that talks to Sarvam. Every paid result is cached on disk."""
-import base64, hashlib, io, json, os, time, urllib.request, zipfile
+import base64, hashlib, io, json, os, threading, time, urllib.request, zipfile
 from functools import lru_cache
 from pathlib import Path
 
@@ -19,30 +19,50 @@ def client():
     return SarvamAI(api_subscription_key=os.environ["SARVAM_API_KEY"], timeout=90)
 
 
+GAP = 60 / 130  # the pay-as-you-go plan allows 150 requests a minute for each product
+_turn, _next = threading.Lock(), {}
+
+
+def patient(kind: str, make):
+    """Space the calls out, and wait when Sarvam says there were too many."""
+    from sarvamai.errors import TooManyRequestsError
+    for wait in (2, 5, 10, 20, 30, None):
+        with _turn:
+            start = max(time.monotonic(), _next.get(kind, 0.0))
+            _next[kind] = start + GAP
+        time.sleep(max(0.0, start - time.monotonic()))
+        try:
+            return make()
+        except TooManyRequestsError:
+            if wait is None:
+                raise
+            time.sleep(wait)
+
+
 def _cached(kind: str, key: bytes, make) -> bytes:
     path = CACHE / kind / hashlib.sha256(key).hexdigest()
     if path.exists():
         return path.read_bytes()
-    data = make()
+    data = patient(kind, make)
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_bytes(data)
     return data
 
 
-def chat_json(system: str, user: str, cache: bool = True) -> dict:
+def chat_json(system: str, user: str, cache: bool = True, effort: str = "low") -> dict:
     """Sarvam 105B, JSON reply."""
     def make():
         r = client().chat.completions(
             model="sarvam-105b",
             messages=[{"role": "system", "content": system}, {"role": "user", "content": user}],
-            temperature=0.2, reasoning_effort="low", max_tokens=4000,
+            temperature=0.2, reasoning_effort=effort, max_tokens=4000 if effort == "low" else 8000,
             response_format={"type": "json_object"},
         )
         text = r.choices[0].message.content or ""
         return json.dumps(json.loads(text[text.index("{"): text.rindex("}") + 1])).encode()
     if not cache:
-        return json.loads(make())
-    return json.loads(_cached("chat", (system + "\0" + user).encode(), make))
+        return json.loads(patient("chat", make))
+    return json.loads(_cached("chat", (system + "\0" + user + ("" if effort == "low" else "\0" + effort)).encode(), make))
 
 
 def same_meaning(original: str, versions: dict[str, str]) -> dict[str, float]:

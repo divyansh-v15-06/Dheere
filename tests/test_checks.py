@@ -1,5 +1,5 @@
 import json
-from app import pipeline, sarvam
+from app import checks, pipeline, sarvam
 from app.checks import language_problems, problems, strip_gloss, tidy_gloss
 
 
@@ -30,27 +30,49 @@ def test_split_keeps_abbreviations_together():
         ["See Fig. 2 for the circuit.", "The bulb glows."]]
 
 
-def test_bad_level_falls_back_to_original(monkeypatch):
-    good = {"l1": "इसमें 5 A बहता है।", "l2": "इसमें 50 A flow करता है।", "l3": "It {carries|ले जाता है} 5 A.", "words": []}
-    monkeypatch.setattr(sarvam, "chat_json", lambda *a, **k: good)
-    monkeypatch.setattr(sarvam, "same_meaning", lambda o, v: {k: 0.95 for k in v})
-    r = pipeline.rewrite("It carries 5 A.")
-    assert r["levels"] == [good["l1"], "It carries 5 A.", good["l3"], "It carries 5 A.", "It carries 5 A."]
+def book(monkeypatch, l1, l2, l3, words=(), score=0.95):
+    """Pretend Sarvam: one fixed reply for each level."""
+    from app import prompts
+    calls = []
+
+    def reply(system, user, **k):
+        calls.append(user)
+        return {prompts.HINDI: {"1": l1}, prompts.MIXED: {"1": l2}, prompts.SIMPLE: {"1": l3}, prompts.HARD_WORDS: {"words": list(words)}}.get(system, {})
+    monkeypatch.setattr(sarvam, "chat_json", reply)
+    monkeypatch.setattr(sarvam, "same_meaning", lambda o, v: {k: score.get(k, 0.95) if isinstance(score, dict) else score for k in v})
+    monkeypatch.setattr(sarvam, "answerable", lambda p, q: 0.95)
+    return calls
+
+
+def test_bad_level_is_replaced(monkeypatch):
+    book(monkeypatch, "इसमें 5 A बहता है।", "इसमें 50 A flow करता है।", "It {carries|ले जाता है} 5 A.")
+    [r] = pipeline.rewrite_paragraph(["It carries 5 A."])
+    assert r["levels"] == ["इसमें 5 A बहता है।"] * 2 + ["It {carries|ले जाता है} 5 A."] + ["It carries 5 A."] * 2
     assert "l2" in r["flags"]
 
 
-def test_low_prism_score_falls_back(monkeypatch):
-    good = {"l1": "यह गर्म है।", "l2": "यह hot है।", "l3": "It is hot.", "words": []}
-    monkeypatch.setattr(sarvam, "chat_json", lambda *a, **k: good)
-    monkeypatch.setattr(sarvam, "same_meaning", lambda o, v: {"l1": 0.4, "l2": 0.9, "l3": 0.9})
-    assert pipeline.rewrite("It is hot.")["levels"][0] == "It is hot."
+def test_hindi_reader_gets_level_two_before_english(monkeypatch):
+    book(monkeypatch, "यह गर्म है।", "यह hot है।", "It is hot.", score={"l1": 0.4})
+    assert pipeline.rewrite_paragraph(["It is hot."])[0]["levels"][0] == "यह hot है।"
+
+
+def test_only_the_failed_line_is_asked_again(monkeypatch):
+    calls = book(monkeypatch, "यह सदैव गर्म है।", "यह hot है।", "It is hot.")
+    out = pipeline.rewrite_paragraph(["It is always hot."])[0]
+    assert len(calls) == 6 and out["levels"][0] == "यह सदैव गर्म है।" and "flags" not in out  # stiff but correct: kept
+    assert "too bookish" in calls[-1]
 
 
 def test_incomplete_word_entries_are_dropped(monkeypatch):
-    good = {"l1": "यह गर्म है।", "l2": "यह hot है।", "l3": "It is hot.", "words": [{"hi": "गर्म"}, {"word": "hot", "hi": "गर्म"}]}
-    monkeypatch.setattr(sarvam, "chat_json", lambda *a, **k: good)
-    monkeypatch.setattr(sarvam, "same_meaning", lambda o, v: {k: 0.95 for k in v})
+    book(monkeypatch, "यह बहुत गर्म है।", "यह hot है।", "It is hot.", [{"hi": "गर्म"}, {"word": "hot", "hi": "गर्म"}])
     assert pipeline.build("It is very hot.", "x", "X")["glossary"] == {"hot": "गर्म"}
+
+
+def test_half_english_hindi_is_caught():
+    assert checks.lazy_hindi("The first part makes sense.", "उस statement का first part sense बनाता है।")
+    assert checks.lazy_hindi("A force acts on it.", "उस पर बल लगता है।")
+    assert not checks.lazy_hindi("A force acts on it.", "उस पर force लगता है।")
+    assert language_problems("यह phenomenon எல்லா objects में होता है।", False)
 
 
 def test_wrong_language_is_caught():
@@ -61,7 +83,7 @@ def test_wrong_language_is_caught():
 
 
 def test_useless_meanings_are_removed():
-    assert tidy_gloss("a measure {of|का} its {motion|गति।}") == "a measure of its {motion|गति}."
+    assert tidy_gloss("a measure {of|का} its {force|बल} and {rate|दर।}") == "a measure of its force and {rate|दर}."
 
 
 def test_hindi_book_goes_from_its_own_line_to_english(monkeypatch):
@@ -74,15 +96,6 @@ def test_hindi_book_goes_from_its_own_line_to_english(monkeypatch):
     c = pipeline.build("इस तार का प्रतिरोध बढ़ता है।", "x", "X", hindi=True)
     assert c["paragraphs"][0][0]["levels"] == ["इस तार का प्रतिरोध बढ़ता है।", r["l1"], r["l2"], r["l3"], r["en"]]
     assert c["terms"] == [{"hi": "प्रतिरोध", "en": "resistance"}]
-
-
-def test_stiff_line_is_retried_but_kept(monkeypatch):
-    calls = []
-    r = {"l1": "यह सदैव गर्म है।", "l2": "यह hot है।", "l3": "It is hot.", "words": []}
-    monkeypatch.setattr(sarvam, "chat_json", lambda *a, **k: calls.append(1) or r)
-    monkeypatch.setattr(sarvam, "same_meaning", lambda o, v: {k: 0.95 for k in v})
-    out = pipeline.rewrite("It is always hot.")
-    assert len(calls) == 3 and out["levels"][0] == r["l1"] and "flags" not in out
 
 
 def test_invented_hindi_meanings_are_dropped(monkeypatch):
@@ -101,3 +114,93 @@ def test_question_the_page_answers_is_preferred(monkeypatch):
     monkeypatch.setattr(sarvam, "chat_json", lambda *a, **k: next(asked))
     monkeypatch.setattr(sarvam, "answerable", lambda p, q: 0.7 if q == "Why?" else 0.95)
     assert pipeline.ask_question("page")["en"] == "What happens?"
+
+
+def test_textbook_markdown_becomes_clean_sentences():
+    page = """## Pushing a box
+
+## Pushing a box
+
+A floor pushes back on a sliding box. This push is *friction*. Why?
+
+![Image](data:image/jpeg;base64,AAAA)
+
+*The image shows a box on a floor.
+
+There is a red arrow on it.*
+
+*Figure 2.1 A box.*
+
+<table><tr><td>mass</td></tr></table>
+
+Meera pushes the box with a force of
+
+---
+
++20 N. (The sign shows the direction.) The equation is
+
+$f = \\mu N,$
+
+1. A heavy box is harder to push.
+
+2. A smooth floor makes it easier.
+
+12
+"""
+    assert pipeline.split_paragraphs(page) == [
+        ["# Pushing a box"],
+        ["A floor pushes back on a sliding box.", "This push is friction. Why?"],
+        ["Meera pushes the box with a force of +20 N.", "(The sign shows the direction.)", "The equation is"],
+        ["f = μN,"],
+        ["A heavy box is harder to push.", "A smooth floor makes it easier."]]
+    assert pipeline.fixed("# Pushing a box") == {"heading": "Pushing a box"}
+    assert pipeline.fixed("f = μN,") == {"formula": "f = μN"}
+
+
+def test_latex_becomes_notebook_maths():
+    assert pipeline.plain_math(r"$\vec{F} = \frac{m v}{t}$ and $10^{-3}$ m, 2 m·s^-2") == "F = (m v)/t and 10⁻³ m, 2 m·s⁻²"
+    block = r"\begin{aligned} F_{Net} &= ma \\ &= 10 \text{ kg} \times 2 \text{ m} \cdot \text{s}^{-2} \\ &= 20 \text{ N} \end{aligned}"
+    assert pipeline.split_paragraphs("*Step 2 :*\n\n" + block + "\n\n" + block + "\n\nThe box speeds up.") == [
+        ["# Step 2"], ["F_Net = ma", "= 10 kg × 2 m·s⁻²", "= 20 N"], ["The box speeds up."]]
+    assert pipeline.equations(r"= 12 \frac{\text{m}}{\text{s}^2} \\ = 12 \text{ m}\cdot\text{s}^{-2}") == ["= 12 m/s²", "= 12 m·s⁻²"]
+    assert pipeline.split_paragraphs("We are given\n\n- the mass\n\n- the force\n\nin the right units.") == [["We are given: the mass, the force in the right units."]]
+    assert pipeline.equations("A box costs $5 in the shop.") is None
+
+
+def test_too_many_requests_waits_and_tries_again(monkeypatch):
+    from app import sarvam
+    from sarvamai.errors import TooManyRequestsError
+    naps, tries = [], []
+    monkeypatch.setattr(sarvam.time, "sleep", naps.append)
+
+    def make():
+        tries.append(1)
+        if len(tries) < 3:
+            raise TooManyRequestsError(body={})
+        return b"ok"
+    assert sarvam.patient("test", make) == b"ok" and len(tries) == 3 and 2 in naps and 5 in naps
+
+
+def test_science_meanings_are_put_right():
+    assert tidy_gloss("The {law|कानून} gives the {rate|गति}.") == "The {law|नियम} gives the {rate|दर}."
+    assert checks.tidy_words([{"word": "positive", "hi": "अच्छा"}, {"word": "N", "hi": "न्यूटन"}, {"word": "of motion", "hi": "गति का"}, "x"]) == [
+        {"word": "positive", "hi": "धनात्मक"}]
+
+
+def test_level_two_loses_the_copied_question(monkeypatch):
+    book(monkeypatch, "यह बहुत गर्म है।", "It is very hot. => यह बहुत hot है।", "It is hot.")
+    assert pipeline.rewrite_paragraph(["It is very hot."])[0]["levels"][1] == "यह बहुत hot है।"
+
+
+def test_quiz_uses_the_whole_chapter():
+    lines = [f"{w} number {w}." for w in ("alpha", "bravo", "charlie", "delta", "foxtrot", "golf", "hotel")]
+    words = dict(zip(("alpha", "bravo", "charlie", "delta", "foxtrot", "golf", "hotel"), "कखगघचछज"))
+    check, recall = pipeline.practice([{"levels": [l] * 5} for l in lines], words)
+    assert len(recall) == 5 and recall[-1]["word"] in ("foxtrot", "golf", "hotel")
+    assert all(r["options"][r["answer"]] == words[r["word"]] and len(set(r["options"])) == 3 for r in recall)
+
+
+def test_a_persons_correction_wins():
+    c = {"source": "en", "paragraphs": [[{"heading": "H"}, {"levels": ["a", "b", "c", "c", "It moves."], "flags": {"l1": ["x"]}}]]}
+    assert pipeline.correct(c, {"It moves.": {"1": "वह चलती है।", "3": "It {moves|चलती है}."}}) == 2
+    assert c["paragraphs"][0][1] == {"levels": ["वह चलती है।", "b", "It {moves|चलती है}.", "It moves.", "It moves."]}

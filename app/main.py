@@ -82,7 +82,7 @@ def answer(request: Request, chapter: str = Form(), text: str = Form("", max_len
         said = call(sarvam.listen, data, "answer." + mime.split("/")[-1], mime).strip()
     if not said:
         raise HTTPException(422, "आवाज़ साफ़ नहीं आई। फिर से बोलो या लिख दो।")
-    passage = " ".join(s["formula"] if "formula" in s else s["levels"][4] for p in c["paragraphs"] for s in p)
+    passage = " ".join(s["formula"] if "formula" in s else s["levels"][4] for p in c["paragraphs"] for s in p if "heading" not in s)
     # Plain text on purpose: given JSON, the model repeats it back instead of answering.
     user = f"Question: {c['question']['en']}\nTextbook passage: {passage}\nThe student said: {said}"
     r = call(mark, user)
