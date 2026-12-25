@@ -42,6 +42,14 @@ def call(fn, *args):
         raise HTTPException(502, "Sarvam से जवाब नहीं आया। थोड़ी देर में फिर कोशिश करो।")
 
 
+def mark(user: str) -> dict:
+    for _ in range(2):
+        r = sarvam.chat_json(prompts.ANSWER, user, cache=False)
+        if "exam_english" in r:
+            return r
+    raise ValueError("the reply had no exam_english")
+
+
 @app.get("/api/health")
 def health():
     return {"live": sarvam.live()}
@@ -75,8 +83,9 @@ def answer(request: Request, chapter: str = Form(), text: str = Form("", max_len
     if not said:
         raise HTTPException(422, "आवाज़ साफ़ नहीं आई। फिर से बोलो या लिख दो।")
     passage = " ".join(s["formula"] if "formula" in s else s["levels"][4] for p in c["paragraphs"] for s in p)
-    user = json.dumps({"question": c["question"]["en"], "passage": passage, "student_said": said}, ensure_ascii=False)
-    r = call(lambda: sarvam.chat_json(prompts.ANSWER, user, cache=False))
+    # Plain text on purpose: given JSON, the model repeats it back instead of answering.
+    user = f"Question: {c['question']['en']}\nTextbook passage: {passage}\nThe student said: {said}"
+    r = call(mark, user)
     return {"said": said, "exam_english": str(r.get("exam_english", "")), "fix": str(r.get("fix", "")),
             "got": [str(x) for x in r.get("got", [])][:5], "missed": [str(x) for x in r.get("missed", [])][:5]}
 

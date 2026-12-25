@@ -38,3 +38,11 @@ def test_sarvam_failure_hides_details(monkeypatch):
     monkeypatch.setattr(sarvam, "speak", boom)
     r = c.post("/api/speak", data={"text": "hi", "lang": "hi-IN"})
     assert r.status_code == 502 and "secret" not in r.text
+
+
+def test_echoed_reply_is_an_error_not_a_blank_answer(monkeypatch):
+    c = setup(monkeypatch)
+    sent = []
+    monkeypatch.setattr(sarvam, "chat_json", lambda s, u, **k: sent.append(u) or {"question": "x", "student_said": "y"})
+    assert c.post("/api/answer", data={"chapter": "resistance", "text": "heat"}).status_code == 502
+    assert len(sent) == 2 and not sent[0].startswith("{")
