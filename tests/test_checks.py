@@ -231,3 +231,16 @@ def test_figure_references_and_false_nots():
     assert split_paragraphs("खिलाड़ी हाथ पीछे खींचता है (चित्र 4.3)। चित्र में बल (F) देखो।\n\nचित्र 4.3 बल संवेग पर निर्भर करता है ।") == [["खिलाड़ी हाथ पीछे खींचता है।", "चित्र में बल (F) देखो।"]]
     assert not checks.problems("किसी न किसी को ठोकर मारनी होती है।", "Someone has to kick it.")
     assert checks.problems("बल नहीं लगता है।", "A force acts.")
+
+
+def test_faults_found_in_a_real_class_10_book():
+    from app import checks
+    assert not checks.problems("four cells of 1.5 V", "1.5 V के 4 cells") and not checks.problems("use 2 cells", "दो cells लगाओ")
+    assert checks.problems("four cells", "5 cells") and checks.problems("1.5 V", "15 V") and checks.problems("use 4 cells", "cells लगाओ")
+    for bad in ("एक switch क्या do?", "In a torch, cells से current बहता है।", "हम say करते हैं कि यह current है।", "A switch एक link बनाता है।"):
+        assert checks.language_problems(bad, False), bad
+    assert not checks.language_problems("Bulb में 5 A current बहता है, और a की जगह g है।", False)
+    assert checks.bookish("Plot एक graph, और observe graph की nature") and not checks.bookish("एक graph plot करो।")
+    assert checks.tidy_gloss("the {potential difference|संभावित अंतर} is V") == "the {potential difference|विभवांतर} is V"
+    long = "The chemical reaction within the cell generates the potential difference between its two terminals that sets the electrons in motion"
+    assert checks.not_simpler(long, long) and not checks.not_simpler("We often see this.", "We often see this.")

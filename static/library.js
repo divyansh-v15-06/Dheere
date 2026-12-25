@@ -63,14 +63,14 @@ function ask(w) {
   $("name").value = w.title || ""; document.querySelector(`[name=lang][value=${w.lang || "hi"}]`).checked = true; $("add").showModal();
 }
 function showFiles() {
-  $("dropName").textContent = !files.length ? "PDF चुनो, या पन्नों की photo" : files.length === 1 ? files[0].name : `${files.length} photo`;
+  $("dropName").textContent = !files.length ? "PDF, zip या पन्नों की photo चुनो" : files.length === 1 ? files[0].name : `${files.length} ${files[0].type.startsWith("image/") ? "photo" : "PDF"}`;
   $("drop").classList.toggle("has", files.length > 0);
 }
 function take(list) {
-  const all = [...list], pdf = all.find(f => f.type === "application/pdf" || /\.pdf$/i.test(f.name));
-  files = pdf ? [pdf] : all.filter(f => f.type.startsWith("image/")).sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true })).slice(0, 12);
-  $("addError").textContent = files.length ? "" : "PDF या photo ही चल सकती है।"; showFiles();
-  if (pdf && !$("name").value) $("name").value = pdf.name.replace(/\.pdf$/i, "").replace(/[_-]+/g, " ").slice(0, 80);
+  const all = [...list], pdfs = all.filter(f => f.type === "application/pdf" || /\.pdf$/i.test(f.name)).slice(0, 40), pdf = all.find(f => /\.zip$/i.test(f.name)) || pdfs[0];
+  files = pdf ? (pdf === pdfs[0] ? pdfs : [pdf]) : all.filter(f => f.type.startsWith("image/")).sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true })).slice(0, 12);
+  $("addError").textContent = files.length ? "" : "PDF, zip या photo ही चल सकती है।"; showFiles();
+  if (files.length === 1 && pdf && !$("name").value) $("name").value = pdf.name.replace(/\.(pdf|zip)$/i, "").replace(/[_-]+/g, " ").slice(0, 80);
 }
 $("file").onchange = e => take(e.target.files);
 for (const t of ["dragover", "dragleave", "drop"]) $("drop").addEventListener(t, e => { e.preventDefault(); $("drop").classList.toggle("over", t === "dragover"); if (t === "drop") take(e.dataTransfer.files); });
@@ -84,7 +84,7 @@ async function small(photo) { // a phone photo is far bigger than the reader nee
 $("addForm").onsubmit = async e => {
   e.preventDefault();
   if (!files.length) { $("addError").textContent = "पहले PDF या photo चुनो।"; return; }
-  if (files[0].size > 60e6 && !files[0].type.startsWith("image/")) { $("addError").textContent = "60 MB से छोटी file डालो।"; return; }
+  if (!files[0].type.startsWith("image/") && files.reduce((n, f) => n + f.size, 0) > 120e6) { $("addError").textContent = "कुल 120 MB तक की files डालो।"; return; }
   const title = $("name").value.trim(), lang = document.querySelector("[name=lang]:checked").value, color = pick(title, CLOTH), target = want.from || slot, body = new FormData();
   $("addGo").disabled = true;
   try {
@@ -121,6 +121,8 @@ async function refresh() {
 }
 function drawBook() {
   $("bookTitle").textContent = book.title; $("bookMeta").textContent = `${book.pages} पन्ने`; document.title = `${book.title}: Dheere`;
+  const shelf = store.get("books", []);  // a book opened from its link belongs on this shelf too
+  if (!shelf.some(b => b.id === id)) store.set("books", [{ id, title: book.title, lang: book.lang, color: pick(book.title, CLOTH) }, ...shelf]);
   const looking = book.state === "looking", seen = store.get("read:" + id, {});
   $("bookStatus").classList.toggle("busy", looking);
   $("bookStatus").textContent = looking ? "किताब के chapters ढूँढ रहे हैं…" : book.sure ? "" : book.how === "whole"
@@ -157,7 +159,7 @@ function inside(c, level, done) {
   } else c.sections.forEach((s, k) => card(done.includes(k) ? "done" : k === next ? "next" : "", partUrl(k),
     `हिस्सा ${k + 1}`, s.title || `${s.lines} lines`, done.includes(k) ? "खोल चुके हो" : s.state === "ready" ? "तैयार है" : s.state === "making" ? "लिखा जा रहा है…" : `${s.lines} lines`));
   if (c.exercises) card("ex", `read.html?${new URLSearchParams({ book: id, c: c.key, s: "exercises" })}`, "अभ्यास", `${c.exercises} सवाल`, "पहले खुद जवाब दो");
-  box.append(row); const a = el("a", "pdf", "किताब का असली पन्ना देखो"); a.href = `${api}/pdf#page=${c.from}`; a.target = "_blank"; a.rel = "noopener"; box.append(a); return box;
+  box.append(row); const a = el("a", "pdf", "किताब का असली पन्ना देखो"); a.href = `${api}/${c.key}/pdf`; a.target = "_blank"; a.rel = "noopener"; box.append(a); return box;
 }
 async function begin(c) {
   c.state = "making"; drawBook();
@@ -174,7 +176,7 @@ function editRow(c = { title: "", from: "", to: "" }) {
 $("fix").onclick = () => {
   editing = true; const f = $("edit"); f.textContent = ""; f.hidden = false; $("chapters").hidden = true; $("tools").hidden = true;
   const rows = el("div"), more = el("button", "btn quiet small", "एक chapter जोड़ो"), a = el("a", "pdf", "PDF खोलकर पन्ने देखो"), err = el("p", "err"), row = el("div", "row"), ok = el("button", "btn", "ठीक है"), no = el("button", "btn quiet", "रहने दो");
-  book.chapters.forEach(c => rows.append(editRow(c))); more.type = no.type = "button"; a.href = `${api}/pdf`; a.target = "_blank"; a.rel = "noopener"; err.setAttribute("role", "alert");
+  book.chapters.forEach(c => rows.append(editRow(c))); more.type = no.type = "button"; a.href = `${api}/pdf`; a.target = "_blank"; a.rel = "noopener"; a.hidden = book.files > 1; err.setAttribute("role", "alert");
   more.onclick = () => { const r = editRow(); rows.append(r); r.firstChild.focus(); }; no.onclick = stopEdit; row.append(ok, no, more);
   f.append(el("p", "", "यहाँ PDF के पन्नों की गिनती लिखो, किताब पर छपा number नहीं।"), a, rows, err, row); rows.querySelector("input").focus();
   f.onsubmit = async e => {

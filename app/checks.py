@@ -18,6 +18,16 @@ def numbers(text: str) -> set[str]:
     return {n.replace(",", "") for n in re.findall(r"\d[\d,]*(?:\.\d+)?", text)}
 
 
+_WORDS = {str(n): re.compile(rf"(?<![\\w\u0900-\u097F])(?:{w})(?![\\w\u0900-\u097F])", re.I) for n, w in enumerate(
+    "one|एक two|दो three|तीन four|चार five|पाँच|पांच six|छह|छः seven|सात eight|आठ nine|नौ ten|दस".split(), 1)}
+
+
+def numbers_changed(a: str, b: str) -> bool:
+    """"four cells" and "4 cells" are the same number."""
+    x, y = numbers(a), numbers(b)
+    return any(not (n in _WORDS and _WORDS[n].search(b if n in x else a)) for n in x ^ y)
+
+
 def symbols(text: str) -> set[str]:
     return set(re.findall(r"[\u0370-\u03FF\u2126=×÷√∝²³°%₹]", text.replace("\u2126", "Ω")))
 
@@ -33,7 +43,7 @@ def problems(original: str, version: str) -> list[str]:
     out = []
     if not version.strip():
         return ["empty"]
-    if numbers(original) != numbers(version):
+    if numbers_changed(original, version):
         out.append(f"numbers changed: {sorted(numbers(original))} -> {sorted(numbers(version))}")
     missing = symbols(original) - symbols(version)
     if missing:
@@ -50,11 +60,13 @@ NO_GLOSS = set("a an the of and or to in on at is are was it its by for from whe
                "not here there see give do don't things thing says some think try understand make get two "
                "first second only stop stops answer asked tells find begin forces "
                "force motion mass weight friction energy speed velocity acceleration momentum current resistance newton newtons block box".split())
-_EN_GRAMMAR = re.compile(r"\b(?:the|is|are|was|at|and|but|unless|if|when|because|with)\b", re.I)
+_EN_GRAMMAR = re.compile(r"\b(?:the|is|are|was|at|and|but|unless|if|when|because|with|an|in|or|do|does|this|these|say|gives?|ab)\b|(?-i:\ba\b(?= [a-z]{3})|^A(?= [a-z]))", re.I)
 
 
 # Words whose science meaning is not their everyday meaning. A model often picks the wrong one.
-MEANINGS = {"law": "नियम", "laws": "नियम", "rate": "दर", "positive": "धनात्मक", "negative": "ऋणात्मक", "magnitude": "परिमाण", "constant": "स्थिर",
+MEANINGS = {"potential difference": "विभवांतर", "potential": "विभव", "electric current": "विद्युत धारा", "nichrome": "निक्रोम", "nichrome wire": "निक्रोम का तार", "terminals": "सिरे",
+            "constitutes": "बनाता है", "constitute": "बनाना", "flowing": "बहता हुआ", "flows": "बहता है", "regulate": "काबू में रखना", "ratio": "अनुपात", "inheritance": "वंशागति", "heredity": "आनुवंशिकता", "trait": "गुण", "traits": "गुण", "observe": "ध्यान से देखना",
+            "law": "नियम", "laws": "नियम", "rate": "दर", "positive": "धनात्मक", "negative": "ऋणात्मक", "magnitude": "परिमाण", "constant": "स्थिर",
             "net": "कुल", "resultant": "कुल", "product": "गुणनफल", "direction": "दिशा", "acting on": "पर लग रहा",
             "acts on": "पर लगता है", "acting": "लग रहा", "independent of": "पर निर्भर नहीं", "form": "रूप", "version": "रूप", "uniform": "एक समान",
             "body": "वस्तु", "work": "कार्य", "power": "शक्ति", "field": "क्षेत्र", "charge": "आवेश", "medium": "माध्यम", "relationship": "संबंध",
@@ -134,6 +146,8 @@ def bookish(version: str) -> list[str]:
     """Stiff words are worth another try, but not worth losing a correct line."""
     found = sorted(set(_BOOKISH.findall(version)))
     out = [f"too bookish, say it the way people speak: {', '.join(found)}"] if found else []
+    if re.search(r"[A-Za-z]{2,}\W*$", version):
+        out.append("a Hindi sentence ends with its Hindi verb, such as करो or होता है")
     if past := re.findall(r"\b[a-z]{3,}ed(?=\s+(?:हो|कर))", version):
         out.append(f"use the plain verb, not {', '.join(past)}")
     return out
@@ -142,6 +156,11 @@ def bookish(version: str) -> list[str]:
 def drifted(a: str, b: str) -> bool:
     """Level 2 should be level 1 with some words changed, not a new sentence."""
     return SequenceMatcher(None, a.split(), b.split()).ratio() < 0.35
+
+
+def not_simpler(original: str, version: str) -> bool:
+    """A long line that came back as it was has not become simple English."""
+    return len(original.split()) >= 16 and too_alike(original, strip_gloss(version))
 
 
 def too_alike(a: str, b: str) -> bool:

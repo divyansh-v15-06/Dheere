@@ -6,7 +6,7 @@
 
 Every book lives in its own folder, .library/<secret id>/, with its own cache, and is deleted after KEEP_DAYS.
 """
-import io, json, logging, re, secrets, shutil, threading, time
+import io, json, logging, re, secrets, shutil, threading, time, zipfile
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
@@ -15,7 +15,7 @@ from . import checks, pipeline, prompts, sarvam
 
 ROOT = Path(".library")
 KEEP_DAYS = 7
-MAX_PAGES, MAX_CHAPTER = 800, 45
+MAX_PAGES, MAX_CHAPTER, MAX_FILES, MAX_BYTES = 800, 45, 40, 120_000_000
 _pool, _jobs, _lock = ThreadPoolExecutor(3), {}, threading.RLock()
 FRONT = re.compile(r"^(?:cover|title page|contents|table of contents|index|preface|foreword|copyright|acknowledge?ments?|answers?.*|appendi.*|bibliography|"
                    r"glossary|विषय[- ]?सूची|आमुख|प्राक्कथन|प्रस्तावना|आवरण|आभार|उत्तर.*|उत्तरमाला|परिशिष्ट.*|अनुक्रमणिका|भारत का संविधान)$", re.I)
@@ -111,26 +111,56 @@ def photos_to_pdf(photos: list[bytes]) -> bytes:
     return out.getvalue()
 
 
-def add(pdf: bytes, title: str, lang: str) -> str:
+def unzip(data: bytes) -> list[tuple[str, bytes]]:
+    """The PDFs in a zip, such as NCERT's "download complete book". Only their contents are used, never their paths."""
+    try:
+        with zipfile.ZipFile(io.BytesIO(data)) as z:
+            found = [i for i in z.infolist() if i.filename.lower().endswith(".pdf") and not Path(i.filename).name.startswith(".")]
+            if len(found) > MAX_FILES or sum(i.file_size for i in found) > MAX_BYTES:
+                raise Problem(f"Zip में {MAX_FILES} से कम PDF और कुल {MAX_BYTES // 1_000_000} MB तक रखो।")
+            return [(Path(i.filename).name, z.read(i)) for i in found]
+    except (zipfile.BadZipFile, RuntimeError, NotImplementedError):
+        raise Problem("यह zip खुली नहीं। उसे खोलकर अंदर की PDF डालो।")
+
+
+def role(name: str) -> str:
+    """NCERT names its files like jesc101 (chapter 1), jesc1ps (the first pages) and jesc1an (answers)."""
+    stem = name.rsplit(".", 1)[0].lower()
+    if re.fullmatch(r"[a-z]{4}\d(?:ps|cc|fm)", stem) or re.search(r"prelim|contents|front", stem):
+        return "front"
+    return "back" if re.fullmatch(r"[a-z]{4}\d(?:an|a\d|gl|in|bm)", stem) or re.search(r"answer|appendix|glossary", stem) else "chapter"
+
+
+def add(files: list[tuple[str, bytes]], title: str, lang: str) -> str:
+    """One PDF, or one book that comes as many PDFs. They are kept apart, so reading a chapter never loads the whole book."""
     from pypdf import PdfReader
     sweep()
-    if b"%PDF-" not in pdf[:1024]:
-        raise Problem("यह PDF नहीं है। PDF या पन्नों की photo डालो।")
-    try:
-        book = PdfReader(io.BytesIO(pdf))
-        if book.is_encrypted and not book.decrypt(""):
-            raise Problem("इस PDF पर password है। बिना password वाली PDF डालो।")
-        pages = len(book.pages)
-    except Problem:
-        raise
-    except Exception:
-        raise Problem("यह PDF खुली नहीं। शायद file अधूरी है या locked है।")
-    if not 0 < pages <= MAX_PAGES:
+    order = {"front": 0, "chapter": 1, "back": 2}
+    natural = lambda name: [int(x) if x.isdigit() else x for x in re.split(r"(\d+)", name.lower())]
+    files = sorted(files, key=lambda f: (order[role(f[0])], natural(f[0]))) if len(files) > 1 else files
+    parts, at = [], 0
+    for name, pdf in files:
+        if b"%PDF-" not in pdf[:1024]:
+            raise Problem("यह PDF नहीं है। PDF या पन्नों की photo डालो।")
+        try:
+            book = PdfReader(io.BytesIO(pdf))
+            if book.is_encrypted and not book.decrypt(""):
+                raise Problem("इस PDF पर password है। बिना password वाली PDF डालो।")
+            pages = len(book.pages)
+        except Problem:
+            raise
+        except Exception:
+            raise Problem(f"{name[:60]} खुली नहीं। शायद file अधूरी है या locked है।")
+        if pages:
+            parts.append({"file": f"{len(parts)}.pdf", "from": at + 1, "to": at + pages, "role": role(name) if len(files) > 1 else "chapter", "data": pdf})
+            at += pages
+    if not 0 < at <= MAX_PAGES:
         raise Problem(f"{MAX_PAGES} पन्नों तक की किताब डालो।")
     id = secrets.token_hex(16)
     (ROOT / id).mkdir(parents=True)
-    (ROOT / id / "book.pdf").write_bytes(pdf)
-    write(ROOT / id / "book.json", {"id": id, "title": title, "lang": lang, "pages": pages, "made": time.time(), "chapters": None})
+    for p in parts:
+        (ROOT / id / p["file"]).write_bytes(p.pop("data"))
+    write(ROOT / id / "book.json", {"id": id, "title": title, "lang": lang, "pages": at, "files": parts, "made": time.time(), "chapters": None})
     start((id, "look"), look, id)
     return id
 
@@ -140,14 +170,19 @@ def look(id: str) -> None:
     here = folder(id)
     sarvam.use(here / "cache")
     try:
-        book, pdf = read(here / "book.json"), PdfReader(here / "book.pdf")
-        if pdf.is_encrypted:
-            pdf.decrypt("")
-        found, how, sure = from_bookmarks(pdf), "bookmarks", True
+        book = read(here / "book.json")
+        many = [p for p in book["files"] if p["role"] == "chapter"]
+        if len(many) > 1:
+            found, how, sure = from_files(here, book, many), "files", True
+        else:
+            pdf = PdfReader(here / (many or book["files"])[0]["file"])
+            if pdf.is_encrypted:
+                pdf.decrypt("")
+            found, how, sure = from_bookmarks(pdf), "bookmarks", True
         if not found:
             how = "contents"
             try:
-                found, sure = from_contents(pdf, here / "book.pdf", book["lang"])
+                found, sure = from_contents(pdf, here, book["lang"])
             except Exception:  # the book can still be opened; the student can type the chapters
                 logging.exception("contents page failed")
         if not found:
@@ -185,6 +220,41 @@ def from_bookmarks(pdf) -> list[dict]:
     return ranges(starts, len(pdf.pages)) if len(starts) <= 80 else []
 
 
+def page_texts(pdf, last: int) -> list[str]:
+    """The PDF's own text, page by page. A page that is too heavy to read counts as empty."""
+    out = []
+    for p in pdf.pages[:last]:
+        try:
+            out.append(p.extract_text() or "")
+        except Exception:
+            out.append("")
+    return out
+
+
+def from_files(here: Path, book: dict, many: list[dict]) -> list[dict]:
+    """A book of many PDFs: each file is a chapter, and the contents page in the first file names them."""
+    from pypdf import PdfReader
+    names = []
+    try:
+        for front in (p for p in book["files"] if p["role"] == "front"):
+            texts = page_texts(PdfReader(here / front["file"]), 30)
+            spots = [i for i, t in enumerate(texts) if looks_like_contents(t)][:4]
+            if spots:
+                names = [t for t, _ in chapters_in(contents_text(here, texts, spots, front["from"] - 1, book["lang"]))]
+    except Exception:  # the names also appear when a chapter is read
+        logging.exception("contents page failed")
+    if len(names) != len(many):
+        names = [f"Chapter {i}" for i in range(1, len(many) + 1)]
+    return [{"title": n, "from": p["from"], "to": p["to"]} for n, p in zip(names, many)]
+
+
+def contents_text(here: Path, texts: list[str], spots: list[int], before: int, lang: str) -> str:
+    """The PDF's own text is enough in English. Old Hindi fonts are unreadable, so those pages go to Document AI."""
+    if lang == "en" and all(len(texts[i]) > 40 for i in spots):
+        return "\n".join(texts[i] for i in spots)
+    return "\n".join(sarvam.read_pdf(cut(here, before + i + 1, before + i + 1), f"{lang}-IN") for i in spots)
+
+
 def looks_like_contents(text: str) -> bool:
     """Many lines that end in a number, and the numbers go up. True even when an old Hindi font makes the words unreadable."""
     n = [int(m[1]) for l in text.splitlines() if (m := re.search(r"\D\s*(\d{1,3})\s*$", l.strip()))]
@@ -202,10 +272,21 @@ def printed_offset(texts: list[str]) -> int | None:
     return best[0][0] if best and best[0][1] >= 3 else None
 
 
+def numbered_chapters(text: str) -> list[tuple[str, int]]:
+    """Lines such as "Chapter 9 Light 134" or "9. प्रकाश 134". Trusted only if the chapters count up without a gap."""
+    for start in (r"(?:chapter|अध्याय|unit|पाठ)\s*", ""):
+        rows = [m.groups() for l in text.splitlines() if (m := re.fullmatch(rf"[|#*\s]*{start}(\d{{1,2}})(?!\.\d)[\s.:|)–-]+(\D.*?)[\s.…_|]+(\d{{1,3}})[|*\s]*", l, re.I))]
+        numbers, pages = [int(n) for n, _, _ in rows], [int(p) for _, _, p in rows]
+        if len(rows) > 2 and numbers == list(range(numbers[0], numbers[0] + len(rows))) and pages == sorted(set(pages)):
+            return [(t.strip(" .|*"), int(p)) for _, t, p in rows]
+    return []
+
+
 def chapters_in(text: str) -> list[tuple[str, int]]:
-    """Sarvam picks the chapters out of a contents page. Kept only if the words and numbers really are on that page."""
+    """The chapters on a contents page. If plain code cannot read it, Sarvam does; its words and numbers must be on the page."""
     text = text.translate(str.maketrans("०१२३४५६७८९", "0123456789"))
-    out = []
+    if out := numbered_chapters(text):
+        return out
     for c in sarvam.chat_json(prompts.CONTENTS, "Contents page:\n" + text[:12000]).get("chapters") or []:
         try:
             title, page = re.sub(r"\s+", " ", str(c["title"])).strip(), int(c["page"])
@@ -217,18 +298,16 @@ def chapters_in(text: str) -> list[tuple[str, int]]:
     return out
 
 
-def from_contents(pdf, path: Path, lang: str) -> tuple[list[dict], bool]:
+def from_contents(pdf, here: Path, lang: str) -> tuple[list[dict], bool]:
     pages = len(pdf.pages)
-    texts = [p.extract_text() or "" for p in pdf.pages[:80]]
+    texts = page_texts(pdf, 80)
     typed = sum(map(len, texts)) > 40 * len(texts)
     spots = [i for i, t in enumerate(texts[:30]) if looks_like_contents(t)][:4]
     if not typed and pages > MAX_CHAPTER:
         spots = list(range(min(10, pages)))  # a scanned book: its contents page is near the front
     if not spots:
         return [], True
-    text = "\n".join(texts[i] for i in spots)
-    if lang == "hi" or not typed:
-        text = "\n".join(sarvam.read_pdf(cut(path, i + 1, i + 1), f"{lang}-IN") for i in spots) if len(spots) < 5 else sarvam.read_pdf(cut(path, 1, len(spots)), f"{lang}-IN")
+    text = contents_text(here, texts, spots, 0, lang) if len(spots) < 5 else sarvam.read_pdf(cut(here, 1, len(spots)), f"{lang}-IN")
     offset = printed_offset(texts)
     guess = offset if offset is not None else spots[-1] + 1
     starts = [(t, p + guess) for t, p in chapters_in(text) if 0 < p + guess <= pages]
@@ -261,13 +340,18 @@ def find(id: str, key: str) -> tuple[Path, dict, dict]:
 
 
 # ---------- one chapter ----------
-def cut(path: Path, first: int, last: int) -> bytes:
+def cut(here: Path, first: int, last: int) -> bytes:
+    """Pages of the book as a small PDF. Only the files that hold them are opened."""
     from pypdf import PdfReader, PdfWriter
-    pdf, w, buf = PdfReader(path), PdfWriter(), io.BytesIO()
-    if pdf.is_encrypted:
-        pdf.decrypt("")
-    for p in pdf.pages[first - 1:last]:
-        w.add_page(p)
+    w, buf = PdfWriter(), io.BytesIO()
+    for f in read(here / "book.json")["files"]:
+        if f["to"] < first or f["from"] > last:
+            continue
+        pdf = PdfReader(here / f["file"])
+        if pdf.is_encrypted:
+            pdf.decrypt("")
+        for p in pdf.pages[max(first - f["from"], 0):last - f["from"] + 1]:
+            w.add_page(p)
     w.write(buf)
     return buf.getvalue()
 
@@ -280,15 +364,40 @@ NUMBER = re.compile(r"^[*_#\s]*(?:(?:Q|प्रश्न|प्र)\s*\.?\s*)?(
 LABEL = re.compile(r"(?:उदाहरण|अभ्यास|अध्याय|चरण|चित्र|सारणी|प्रश्न|example|exercise|chapter|step|fig(?:ure)?|table|unit|question|activity|क्रियाकलाप)\W*", re.I)
 
 
+def without_pictures(text: str) -> str:
+    """Document AI describes each picture in its own words, in *italics* that can run over many blocks. That is not the book."""
+    out, state = [], ""
+    for block in re.split(r"\n\s*\n", text):
+        b = block.strip()
+        if b.startswith("!["):
+            state = "next"
+        elif state and re.match(r"#+ \d+\.\d", b):  # a numbered heading is always the book again
+            state = ""
+            out.append(block)
+        elif state == "next" and re.match(r"\*[^*\s]", b) or state == "open":
+            state = "" if re.search(r"[^*\s]\*$", b) else "open"
+        else:
+            state = ""
+            out.append(block)
+    return "\n\n".join(out)
+
+
 def clean(text: str) -> str:
     """Take away what is printed around the lesson: page headers, reprint notes, and the chapter's own list of topics."""
     head = lambda l: re.fullmatch(r"[#*\s]*(?:(\d{1,3})\s+(\D{3,50}?)|(\D{3,50}?)\s+(\d{1,3}))[*\s]*", l)
+    text = without_pictures(text)
+
+    def boxed(m):  # a box of questions that was read as a table
+        rows = [" ".join(re.sub(r"<[^>]+>", " ", c).strip() for c in re.findall(r"<t[dh][^>]*>(.*?)</t[dh]>", r, re.S)) for r in re.findall(r"<tr.*?</tr>", m[0], re.S)]
+        return "## " + "\n\n".join(rows) if rows and MAYBE_END.fullmatch(rows[0].strip()) else m[0]
+    text = re.sub(r"<table.*?</table>", boxed, re.sub(r"<no_text>|\[(?:[¹²³*]|\^\w+)\]:?|~(?=\S)", " ", text), flags=re.S)
+    alone = Counter(l.strip() for l in text.splitlines() if 0 < len(l.split()) < 10 and not re.search(r"[#=|।?.:<!*]|\d", l))
     seen = {}
     for m in filter(None, map(head, text.splitlines())):
         seen.setdefault((m[2] or m[3]).strip(), set()).add(m[1] or m[4])
     out = []
     for block in re.split(r"\n\s*\n", text):
-        lines = [l for l in block.splitlines() if not re.match(r"\W*Reprint \d{4}|\W*This image contains", l) and not (
+        lines = [l for l in block.splitlines() if alone[l.strip()] < 3 and not re.fullmatch(r"[#*\s]*(?:chapter|unit|अध्याय|इकाई)\s*[\d०-९]+\W*", l, re.I) and not re.match(r"\W*Reprint \d{4}|\W*This image contains", l) and not (
             (m := head(l)) and len(seen[name := (m[2] or m[3]).strip()]) > 1 and not LABEL.fullmatch(name) and not re.search(r"[=।?]", name))]
         if len(lines) > 3 and "।" not in block and sum(bool(re.match(r"\W*\d{1,2}\.\s?\d{1,2}\s*[^\W\d]", l)) for l in lines) > .6 * len(lines):
             continue
@@ -296,18 +405,39 @@ def clean(text: str) -> str:
     return "\n\n".join(out)
 
 
+def bare_heading(l: str) -> str:
+    l = re.sub(r"^[#*\s\d.]+|[*:\s]+$", "", l)
+    return l.replace(" ", "") if re.fullmatch(r"(?:\w ){4,}\w", l) else l  # Q U E S T I O N S
+
+
+def middle_questions(text: str) -> tuple[str, list[str]]:
+    """Many books stop to ask "Questions" inside a chapter. They join the exercises, so the lesson reads on."""
+    left, asked, inside = [], [], False
+    text = re.sub(r"(?m)^(#+ .*)$", r"\n\1\n", text)
+    for block in re.split(r"\n\s*\n", text):
+        if MAYBE_END.fullmatch(bare_heading(block)):
+            inside = True
+        elif inside and NUMBER.match(block) and not re.match(r"#+ \d+\.\d", block):  # "## 11.7 Heating" is a topic, not question 11.7
+            asked += [b for b in re.split(r"\n(?=\s*\d{1,2}[.)]\s)", block) if b.strip()]
+        elif block.strip():
+            inside = False
+            left.append(block.strip("\n"))
+    return "\n\n".join(left), [" ".join(NUMBER.sub("", q).split()) for q in asked]
+
+
 def split_exercises(text: str) -> tuple[str, list[str]]:
-    """The lesson, and the questions at the end of the chapter."""
+    """The lesson, and every question the chapter asks: those inside it, then those at its end."""
     lines, at = text.splitlines(), None
     for i, l in enumerate(lines):
-        bare, far = re.sub(r"^[\W\d_]+|[\W_]+$", "", l, flags=re.A) if l.isascii() else re.sub(r"^[#*\s\d.]+|[*:\s]+$", "", l), i / len(lines)
-        if far > .3 and END.fullmatch(bare) or far > .6 and MAYBE_END.fullmatch(bare):
+        bare, far = bare_heading(l), i / len(lines)
+        if far > .3 and END.fullmatch(bare):
             at = i
             break
-    if at is None:
-        return text, []
+        if at is None and far > .75 and MAYBE_END.fullmatch(bare):
+            at = i  # only if no clearer heading follows: some books ask "Questions" in the middle too
+    lesson, asked = middle_questions("\n".join(lines if at is None else lines[:at]))
     out, skip = [], False
-    for l in lines[at + 1:]:
+    for l in lines[at + 1:] if at is not None else []:
         l = l.strip()
         if not l or l.startswith(("![", "|", "<", "---")) or re.fullmatch(r"[\d\W]+", l):  # the last one is a page number
             skip = l.startswith("![") or skip and not l
@@ -321,11 +451,14 @@ def split_exercises(text: str) -> tuple[str, list[str]]:
             out.append(l[m.end():])
         elif out and not l.startswith("#"):
             out[-1] += " " + l
-    clean = [re.sub(r"\*\*|__", "", pipeline.plain_math(q)).strip() for q in out]
-    return "\n".join(lines[:at]), [q for q in clean if 12 < len(q) < 900][:40]
+    clean = [re.sub(r"\*\*|__", "", pipeline.plain_math(q)).strip() for q in asked + out]
+    return lesson, [q for q in clean if 12 < len(q) < 900][:60]
 
 
 TOPIC = re.compile(r"\d+\.\d+\s|(?:सारांश|विचारणीय विषय|आपने क्या सीखा|summary|points to ponder|what you have learnt)\W*$", re.I)
+
+
+SMALL = re.compile(r"(?:activity|example|solution|step|answer|note|क्रियाकलाप|उदाहरण|हल|चरण|प्रश्न|q ?u ?e ?s ?t ?i ?o ?n)\b", re.I)
 
 
 def split_sections(paras: list[list[str]], size: int = 14) -> list[dict]:
@@ -349,7 +482,7 @@ def split_sections(paras: list[list[str]], size: int = 14) -> list[dict]:
     made, topic, title = [], "", ""
     for ps in out:
         here = lines(ps) and ps[0][0].startswith("# ")  # does it open with a heading, or carry on from the last part?
-        heads = [h for p in ps if p[0].startswith("# ") and not pipeline.OPENING.match((h := p[0][2:]) + " x") and len(h) < 70]
+        heads = [h for p in ps if p[0].startswith("# ") and not pipeline.OPENING.match((h := p[0][2:]) + " x") and len(h) < 90 and not SMALL.match(h)]
         big = [h for h in heads if TOPIC.match(h)]
         if big and (here and heads[0] == big[0] or not topic) or here and heads and not topic:
             topic = title = big[0] if big else heads[0]
@@ -367,7 +500,7 @@ def read_chapter(id: str, key: str) -> None:
         raise Problem(f"यह chapter {MAX_CHAPTER} पन्नों से बड़ा है। \"Chapters ठीक करो\" से इसे छोटे हिस्सों में बाँटो।")
     spans = [(a, min(a + 4, c["to"])) for a in range(c["from"], c["to"] + 1, 5)]
     with ThreadPoolExecutor(4, initializer=sarvam.use, initargs=(here / "cache",)) as pool:
-        text = "\n\n".join(pool.map(lambda s: sarvam.read_pdf(cut(here / "book.pdf", *s), f"{book['lang']}-IN"), spans))
+        text = "\n\n".join(pool.map(lambda s: sarvam.read_pdf(cut(here, *s), f"{book['lang']}-IN"), spans))
     text = re.sub(r"\(data:image/[^)]*\)", "()", text)
     hindi, latin = len(re.findall(r"[\u0900-\u097F]", text)), len(re.findall(r"[A-Za-z]", text))
     if hindi + latin < 200:
@@ -378,7 +511,7 @@ def read_chapter(id: str, key: str) -> None:
         raise Problem("इन पन्नों में पाठ नहीं मिला। \"Chapters ठीक करो\" से पन्ने जाँचो।")
     (here / key).mkdir(exist_ok=True)
     write(here / key / "chapter.json", {"lang": "hi" if hindi > .4 * (hindi + latin) else "en", "sections": sections, "exercises": exercises})
-    if book.get("how") == "whole" and c["title"] == book["title"] and (name := re.search(r"^#+ +(\S.{2,60})$", text, re.M)):
+    if (book.get("how") == "whole" and c["title"] == book["title"] or re.fullmatch(r"Chapter \d+", c["title"])) and (name := re.search(r"^#+ +(?:(?:chapter|अध्याय)\s*\d+[\s:.–-]*)?((?!chapter|अध्याय)[^\s\d].{2,60})$", text, re.M | re.I)):
         with _lock:  # a one-chapter PDF: its first heading is the chapter's name
             now = read(here / "book.json")
             write(here / "book.json", now | {"chapters": [x | {"title": name[1].strip(" *#")} if x == c else x for x in now["chapters"]]})
@@ -434,7 +567,7 @@ def view(id: str) -> dict:
     """Everything the book page shows."""
     here = folder(id)
     book = read(here / "book.json")
-    out = {k: book[k] for k in ("id", "title", "lang", "pages")} | {"sure": book.get("sure", True), "how": book.get("how"), "days": max(1, round(KEEP_DAYS - (time.time() - book["made"]) / 86400))}
+    out = {k: book[k] for k in ("id", "title", "lang", "pages")} | {"files": len(book["files"])} | {"sure": book.get("sure", True), "how": book.get("how"), "days": max(1, round(KEEP_DAYS - (time.time() - book["made"]) / 86400))}
     if book["chapters"] is None:
         s = state((id, "look"), here / "none")
         if s["state"] in ("none", "failed"):  # the server restarted in the middle

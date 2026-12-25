@@ -26,6 +26,7 @@ LETTERS = str.maketrans("ₐₑₕᵢⱼₖₗₘₙₒₚᵣₛₜᵤᵥₓ", "
 
 def readable(x: str) -> str:
     """One LaTeX formula -> what a student would write in a notebook."""
+    x = re.sub(r"\\\\|\\[()\[\]]", " ", x)  # line breaks and \\( \\) marks
     x = re.sub(r"\\d?tfrac|\\dfrac", r"\\frac", x)
     x = re.sub(r"\^\s*\{?\s*\\circ\s*\}?", "°", x)
     x = re.sub(r"\\tag\s*\*?\{([^{}]*)\}", lambda m: f"  ({m[1].strip('() ')})", x)
@@ -51,6 +52,7 @@ def readable(x: str) -> str:
 
 
 def plain_math(s: str) -> str:
+    s = re.sub(r"\\\((.+?)\\\)|\\\[(.+?)\\\]", lambda m: readable(m[1] or m[2]), s, flags=re.S)
     s = re.sub(r"\$\$(.+?)\$\$|\$(.+?)\$", lambda m: readable(m[1] or m[2]), s, flags=re.S)
     s = readable(s) if re.search(r"\\[A-Za-z]{2,}", s) else s
     return re.sub(r"\^(-?\d+)", lambda n: n[1].translate(UP), s).translate(LETTERS).replace("\u20d7", "")
@@ -205,6 +207,8 @@ def rewrite_paragraph(book: list[str]) -> list[dict]:
                 scores[n][k] = judged[k]
                 soft = checks.bookish(v[k]) if k != "l3" else []
                 soft += checks.lazy_hindi(lines[n], v[k]) if k == "l1" else []
+                if k == "l3" and checks.not_simpler(lines[n], v[k]):
+                    soft.append("this is still the book's long sentence; break it into short sentences with easy words")
                 if k == "l2" and checks.too_alike(v[k], good[n].get("l1") or v.get("l1", "")):
                     soft.append("this is almost the same as the Hindi version; use more of the book's English study words")
                 if k == "l2" and checks.drifted(good[n].get("l1") or v.get("l1") or v[k], v[k]):

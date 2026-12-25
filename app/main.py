@@ -30,7 +30,7 @@ app = FastAPI(title="Dheere", lifespan=daily)
 CHAPTERS = Path("data/chapters")
 LIMIT = int(os.getenv("DAILY_LIMIT") or 40)
 TOTAL = int(os.getenv("DAILY_TOTAL") or 600)  # all visitors together
-MAX_UPLOAD = 60_000_000
+MAX_UPLOAD = library.MAX_BYTES
 _used: dict = defaultdict(int)
 
 
@@ -94,7 +94,7 @@ def asked(chapter: str, n: int) -> tuple[str, str]:
 @app.middleware("http")
 async def guard(request: Request, call_next):
     if int(request.headers.get("content-length") or 0) > MAX_UPLOAD + 100_000:
-        return JSONResponse({"detail": "60 MB से छोटी file डालो।"}, 413)
+        return JSONResponse({"detail": "120 MB से छोटी file डालो।"}, 413)
     r = await call_next(request)
     r.headers["Referrer-Policy"] = "same-origin"  # a book's link is its key
     r.headers["X-Content-Type-Options"] = "nosniff"
@@ -149,16 +149,21 @@ def mine(fn, *args):
 
 
 @app.post("/api/books")
-def add_book(request: Request, files: list[UploadFile] = File(max_length=12), title: str = Form(min_length=1, max_length=80), lang: str = Form(pattern="^(hi|en)$")):
+def add_book(request: Request, files: list[UploadFile] = File(max_length=library.MAX_FILES), title: str = Form(min_length=1, max_length=80), lang: str = Form(pattern="^(hi|en)$")):
     data, left = [], MAX_UPLOAD
     for f in files:
         data.append(f.file.read(left + 1))
         left -= len(data[-1])
         if left < 0:
-            raise HTTPException(413, "60 MB से छोटी file डालो।")
+            raise HTTPException(413, "120 MB से छोटी file डालो।")
     spend(request, 2)
-    pdf = data[0] if len(data) == 1 and not data[0].startswith(b"\xff\xd8") else mine(library.photos_to_pdf, data)
-    return {"id": mine(library.add, pdf, title.strip() or "मेरी किताब", lang)}
+    if all(d.startswith(b"\xff\xd8") for d in data):
+        books = [("photos.pdf", mine(library.photos_to_pdf, data))]
+    elif len(data) == 1 and data[0].startswith(b"PK"):
+        books = mine(library.unzip, data[0])
+    else:
+        books = [(f.filename or "book.pdf", d) for f, d in zip(files, data)]
+    return {"id": mine(library.add, books, title.strip() or "मेरी किताब", lang)}
 
 
 @app.get("/api/books/{id}")
@@ -168,7 +173,18 @@ def book(id: str):
 
 @app.get("/api/books/{id}/pdf")
 def book_pdf(id: str):
-    return FileResponse(mine(library.folder, id) / "book.pdf", media_type="application/pdf", content_disposition_type="inline")
+    here = mine(library.folder, id)
+    files = library.read(here / "book.json")["files"]
+    if len(files) > 1:
+        raise HTTPException(404, "यह किताब कई PDF में है। Chapter खोलकर उसका पन्ना देखो।")
+    return FileResponse(here / files[0]["file"], media_type="application/pdf", content_disposition_type="inline")
+
+
+@app.get("/api/books/{id}/{key}/pdf")
+def chapter_pdf(id: str, key: str):
+    """Only this chapter's pages, so a phone does not fetch the whole book."""
+    here, _, c = mine(library.find, id, key)
+    return Response(library.cut(here, c["from"], c["to"]), media_type="application/pdf")
 
 
 @app.delete("/api/books/{id}")

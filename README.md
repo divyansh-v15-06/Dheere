@@ -71,7 +71,8 @@ Otherwise all visitors share one daily limit.
 
 ## Bring your own book
 
-`library.html` is a shelf. A student adds a PDF or photos of up to 12 pages, and Dheere works on one small piece at a time:
+`library.html` is a shelf. A student adds a PDF, a zip or several PDFs of one
+book (the way NCERT books download, up to 120 MB), or photos of up to 12 pages, and Dheere works on one small piece at a time:
 
 | Step | What happens | Sarvam calls |
 |---|---|---|

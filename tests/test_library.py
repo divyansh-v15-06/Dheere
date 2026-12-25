@@ -43,7 +43,7 @@ def test_bookmarks_give_chapters_without_front_matter():
 
 
 def test_contents_page_is_spotted_and_checked(monkeypatch):
-    text = "विषय सूची\n1 गति 1\n2 बल तथा गति के नियम १४\n3 गुरुत्वाकर्षण 29\n4 कार्य तथा ऊर्जा 40"
+    text = "विषय सूची\nगति 1\nबल तथा गति के नियम १४\nगुरुत्वाकर्षण 29\nकार्य तथा ऊर्जा 40"
     assert library.looks_like_contents(text.replace("१४", "14")) and not library.looks_like_contents("Force is 5\nmass is 2\nthe end")
     monkeypatch.setattr(sarvam, "chat_json", lambda *a, **k: {"chapters": [
         {"title": "गति", "page": 1}, {"title": "बल तथा गति के नियम", "page": 14}, {"title": "प्रकाश", "page": 20}, {"title": "गुरुत्वाकर्षण", "page": 999}, {"title": "कार्य तथा ऊर्जा", "page": 40}]})
@@ -59,7 +59,7 @@ def test_exercises_are_set_apart():
     lesson = "\n\n".join(["## घर्षण"] + ["यह पाठ की एक line है।"] * 20)
     text = lesson + "\n\n## अभ्यास\n\n1. घर्षण बल किस दिशा में लगता है?\n\n2. 5 kg का box क्यों\nरुक जाता है?\n(a) पहला (b) दूसरा\n\n![Image]()\n\n*A picture of a box.*\n\n3.2 $F = ma$ से बल निकालो।"
     left, qs = library.split_exercises(text)
-    assert left.strip() == lesson and len(qs) == 3
+    assert left == lesson and len(qs) == 3
     assert qs[1] == "5 kg का box क्यों रुक जाता है? (a) पहला (b) दूसरा" and qs[2].startswith("F = ma")
     assert library.split_exercises(lesson) == (lesson, [])
     assert len(library.split_exercises("word\n" * 20 + "## Exercises\n\n**1.1** Why does a ball stop?\n\nQ.2 Define inertia of a body.")[1]) == 2
@@ -114,7 +114,7 @@ def test_bad_uploads_and_ids(site):
     for bad in ("..", "a" * 32, "resistance"):
         assert site.get(f"/api/books/{bad}").status_code == 404
     main._used.clear()
-    assert site.post("/api/books", headers={"content-length": "99999999"}, content=b"x").status_code == 413
+    assert site.post("/api/books", headers={"content-length": "199999999"}, content=b"x").status_code == 413
 
 
 def test_old_books_are_deleted_and_other_folders_are_not(site, monkeypatch):
@@ -141,7 +141,7 @@ def test_private_cache_stays_in_the_book(monkeypatch, tmp_path):
 
 def test_page_headers_and_topic_lists_are_removed():
     text = "अध्याय 4\n\n## गति के नियम\n\n4.1 भूमिका\n4.2 जड़त्व का नियम\n1. 3 संवेग\n4.10वर्तुल गति\n\n58 भौतिकी\n\nबल गति को बदलता है।\n\nReprint 2026-27\nगति के नियम 59\n\n60 भौतिकी\n\nगति के नियम 61\n\nआवेग = 0\n\nउदाहरण 1\n\nउदाहरण 2"
-    assert library.clean(text).split() == "अध्याय 4 ## गति के नियम बल गति को बदलता है। आवेग = 0 उदाहरण 1 उदाहरण 2".split()
+    assert library.clean(text).split() == "## गति के नियम बल गति को बदलता है। आवेग = 0 उदाहरण 1 उदाहरण 2".split()
 
 
 def test_number_read_with_a_gap_but_quantities_stay():
@@ -152,3 +152,60 @@ def test_number_read_with_a_gap_but_quantities_stay():
 def test_every_part_of_a_long_topic_has_a_name():
     paras = [["# 4.9 सामान्य बल"], ["a b c d."] * 14, ["e f g h."] * 14, ["# 4.10 गति"], ["i j k l."] * 14]
     assert [(s["topic"], s["title"]) for s in library.split_sections(paras)] == [("4.9 सामान्य बल",) * 2] * 2 + [("4.10 गति",) * 2]
+
+
+def test_a_book_in_many_files(site, monkeypatch):
+    """NCERT's complete book is a zip with one PDF for each chapter."""
+    import zipfile
+    names = ["x/jesc102.pdf", "x/jesc1an.pdf", "x/jesc110.pdf", "x/jesc1ps.pdf", "x/jesc101.pdf", "x/readme.txt"]
+    monkeypatch.setattr(library, "page_texts", lambda pdf, last: ["cover", "Contents\n1 Acids 1\n2 Metals 18\n3 Light 134\nAnswers 218\n"])
+    monkeypatch.setattr(sarvam, "chat_json", lambda *a, **k: {"chapters": [{"title": "Acids", "page": 1}, {"title": "Metals", "page": 18}, {"title": "Light", "page": 134}]})
+    monkeypatch.setattr(library, "contents_text", lambda here, texts, spots, before, lang: texts[1])
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w") as z:
+        for i, n in enumerate(names):
+            z.writestr(n, pdf(i + 2))
+    many = [("files", (n[2:], pdf(i + 2), "application/pdf")) for i, n in enumerate(names[:5])]
+    for files in ([("files", ("b.zip", buf.getvalue(), "application/zip"))], many):
+        url = "/api/books/" + site.post("/api/books", data={"title": "Science", "lang": "en"}, files=files).json()["id"]
+        b = wait(lambda: site.get(url).json(), lambda b: b["state"] == "ready")
+        assert [(c["title"], c["key"]) for c in b["chapters"]] == [("Acids", "6-11"), ("Metals", "12-13"), ("Light", "14-17")]  # 5 first pages, then 101, 102, 110
+    from pypdf import PdfReader
+    assert len(PdfReader(io.BytesIO(site.get(url + "/6-11/pdf").content)).pages) == 6
+    assert site.get(url + "/pdf").status_code == 404
+    assert site.post("/api/books", data={"title": "x", "lang": "en"}, files={"files": ("b.zip", b"PK broken", "application/zip")}).status_code == 422
+
+
+def test_questions_in_the_middle_do_not_end_the_lesson():
+    text = "a line\n" * 80 + "## QUESTIONS\n\n1. Why is this in the middle?\n\nmore lesson here\n\n## EXERCISES\n\n1. Which of these is at the end?"
+    left, qs = library.split_exercises(text)
+    assert "more lesson here" in left and "middle" not in left and qs == ["Why is this in the middle?", "Which of these is at the end?"]
+
+
+def test_contents_lines_need_no_model(monkeypatch):
+    monkeypatch.setattr(sarvam, "chat_json", lambda *a, **k: {})
+    page = "CONTENTS\nForeword iii\nChapter 1 Chemical Reactions 1\nChapter 2 Acids, Bases and Salts 17\nChapter 3 How do Organisms Reproduce? 37\nAnswers 218-219"
+    assert library.chapters_in(page) == [("Chemical Reactions", 1), ("Acids, Bases and Salts", 17), ("How do Organisms Reproduce?", 37)]
+    assert library.chapters_in("1. गति ..... 1\n1.1 चाल 3\n2. बल ..... १४\n3. ऊर्जा ..... 30") == [("गति", 1), ("बल", 14), ("ऊर्जा", 30)]
+    assert library.chapters_in("Chapter 1 Motion 1\nChapter 3 Light 30\nChapter 4 Sound 44") == []  # a gap: not trusted
+
+
+def test_boxes_repeated_titles_and_spaced_headings():
+    text = "Our Environment\n\nPlants make food.\n\n## Q U E S T I O N S\n\n1. What is a food chain?\n\n![Image]()\n\n*A question mark.*\n\nOur Environment\n\n## 13.2 Waste\n\nWe make waste.\n\n<table><tr><td colspan=\"2\">QUESTIONS</td></tr><tr><td>1.</td><td>Why is ozone important?</td></tr></table>\n\nOur Environment\n\nThe end."
+    left, qs = library.split_exercises(library.clean(text))
+    assert left.split("\n\n") == ["Plants make food.", "## 13.2 Waste", "We make waste.", "The end."] and qs == ["What is a food chain?", "Why is ozone important?"]
+
+
+def test_descriptions_of_pictures_never_become_the_lesson():
+    text = "Current flows.\n\n![Image]()\n\n*The image shows a circuit.\n\n## Analysis\n\n- R1 is in series.\n\n**Answering Potential Questions:**\n\nThe current splits.*\n\n![Image]()\n\n*A fan.*\n\nOhm found a rule.\n\n![Image]()\n\n*Never closed\n\n## 11.5 Factors\n\nWires differ."
+    assert library.clean(text).split("\n\n") == ["Current flows.", "Ohm found a rule.", "## 11.5 Factors", "Wires differ."]
+
+
+def test_maths_marks_and_line_breaks_are_read():
+    from app.pipeline import plain_math
+    assert plain_math(r"the resistor \( R_1 \) is") == "the resistor R₁ is"
+    assert plain_math("as\n$$\n\\begin{aligned}\nI &= \\sqrt{9} \\\\\n&= 3\n\\end{aligned}\n$$") == "as\nI = √9 = 3"
+
+
+def test_chapter_number_is_not_a_topic():
+    assert library.clean("## CHAPTER 11\n\nElectricity is useful.").strip() == "Electricity is useful."
