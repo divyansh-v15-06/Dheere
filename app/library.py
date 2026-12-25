@@ -277,6 +277,25 @@ MAYBE_END = re.compile(r"questions|problems|प्रश्न", re.I)
 NUMBER = re.compile(r"^[*_#\s]*(?:(?:Q|प्रश्न|प्र)\s*\.?\s*)?(\d{1,2}(?:\.\d{1,2})?)(?:\s*[.):]+|(?<=\.\d)|(?<=\.\d\d))[*_]*\s+(?=\S)")
 
 
+LABEL = re.compile(r"(?:उदाहरण|अभ्यास|अध्याय|चरण|चित्र|सारणी|प्रश्न|example|exercise|chapter|step|fig(?:ure)?|table|unit|question|activity|क्रियाकलाप)\W*", re.I)
+
+
+def clean(text: str) -> str:
+    """Take away what is printed around the lesson: page headers, reprint notes, and the chapter's own list of topics."""
+    head = lambda l: re.fullmatch(r"[#*\s]*(?:(\d{1,3})\s+(\D{3,50}?)|(\D{3,50}?)\s+(\d{1,3}))[*\s]*", l)
+    seen = {}
+    for m in filter(None, map(head, text.splitlines())):
+        seen.setdefault((m[2] or m[3]).strip(), set()).add(m[1] or m[4])
+    out = []
+    for block in re.split(r"\n\s*\n", text):
+        lines = [l for l in block.splitlines() if not re.match(r"\W*Reprint \d{4}|\W*This image contains", l) and not (
+            (m := head(l)) and len(seen[name := (m[2] or m[3]).strip()]) > 1 and not LABEL.fullmatch(name) and not re.search(r"[=।?]", name))]
+        if len(lines) > 3 and "।" not in block and sum(bool(re.match(r"\W*\d{1,2}\.\s?\d{1,2}\s*[^\W\d]", l)) for l in lines) > .6 * len(lines):
+            continue
+        out.append("\n".join(lines))
+    return "\n\n".join(out)
+
+
 def split_exercises(text: str) -> tuple[str, list[str]]:
     """The lesson, and the questions at the end of the chapter."""
     lines, at = text.splitlines(), None
@@ -296,12 +315,17 @@ def split_exercises(text: str) -> tuple[str, list[str]]:
         if skip and l.startswith("*"):
             continue  # Document AI's own words about a picture
         skip = False
-        if m := NUMBER.match(l):
+        if (m := re.match(r"\W*\d{1,2}\.\s(\d{1,2})\s+(?=\S)", l)) and int(m[1]) == len(out) + 1:
+            out.append(l[m.end():])  # "4.2" that was read as "1. 2"
+        elif m := NUMBER.match(l):
             out.append(l[m.end():])
         elif out and not l.startswith("#"):
             out[-1] += " " + l
     clean = [re.sub(r"\*\*|__", "", pipeline.plain_math(q)).strip() for q in out]
     return "\n".join(lines[:at]), [q for q in clean if 12 < len(q) < 900][:40]
+
+
+TOPIC = re.compile(r"\d+\.\d+\s|(?:सारांश|विचारणीय विषय|आपने क्या सीखा|summary|points to ponder|what you have learnt)\W*$", re.I)
 
 
 def split_sections(paras: list[list[str]], size: int = 14) -> list[dict]:
@@ -322,8 +346,19 @@ def split_sections(paras: list[list[str]], size: int = 14) -> list[dict]:
         out[-1] += now
     elif now:
         out.append(now)
-    name = lambda ps: next((p[0][2:] for p in ps if p[0].startswith("# ")), "")
-    return [{"title": name(ps)[:90], "lines": lines(ps), "paras": ps} for ps in out if lines(ps)]
+    made, topic, title = [], "", ""
+    for ps in out:
+        here = lines(ps) and ps[0][0].startswith("# ")  # does it open with a heading, or carry on from the last part?
+        heads = [h for p in ps if p[0].startswith("# ") and not pipeline.OPENING.match((h := p[0][2:]) + " x") and len(h) < 70]
+        big = [h for h in heads if TOPIC.match(h)]
+        if big and (here and heads[0] == big[0] or not topic) or here and heads and not topic:
+            topic = title = big[0] if big else heads[0]
+        elif here and heads:
+            title = heads[0]
+        if lines(ps):
+            made.append({"title": (title or topic)[:90], "topic": topic[:90], "lines": lines(ps), "paras": ps})
+        topic, title = big[-1] if big else topic, heads[-1] if heads else title
+    return made
 
 
 def read_chapter(id: str, key: str) -> None:
@@ -337,12 +372,16 @@ def read_chapter(id: str, key: str) -> None:
     hindi, latin = len(re.findall(r"[\u0900-\u097F]", text)), len(re.findall(r"[A-Za-z]", text))
     if hindi + latin < 200:
         raise Problem("इन पन्नों पर पढ़ने लायक text नहीं मिला। साफ़ PDF या photo डालो।")
-    lesson, exercises = split_exercises(text)
+    lesson, exercises = split_exercises(clean(text))
     sections = split_sections(pipeline.split_paragraphs(lesson))
     if not sections and not exercises:
         raise Problem("इन पन्नों में पाठ नहीं मिला। \"Chapters ठीक करो\" से पन्ने जाँचो।")
     (here / key).mkdir(exist_ok=True)
     write(here / key / "chapter.json", {"lang": "hi" if hindi > .4 * (hindi + latin) else "en", "sections": sections, "exercises": exercises})
+    if book.get("how") == "whole" and c["title"] == book["title"] and (name := re.search(r"^#+ +(\S.{2,60})$", text, re.M)):
+        with _lock:  # a one-chapter PDF: its first heading is the chapter's name
+            now = read(here / "book.json")
+            write(here / "book.json", now | {"chapters": [x | {"title": name[1].strip(" *#")} if x == c else x for x in now["chapters"]]})
     if sections:
         start((id, key, 0), make_section, id, key, 0)
 
@@ -361,8 +400,8 @@ def make_exercises(id: str, key: str) -> None:
     own, other = ("hi", "en") if ch["lang"] == "hi" else ("en", "hi")
     qs = ch["exercises"]
 
-    def ask(at: int) -> list[dict]:
-        part = qs[at:at + 6]
+    def ask(at: int, size: int = 4) -> list[dict]:
+        part = qs[at:at + size]
         try:
             r = sarvam.chat_json(prompts.EXERCISES[other], "\n".join(f"{i}. {q}" for i, q in enumerate(part, 1)))
         except ValueError:
@@ -370,11 +409,11 @@ def make_exercises(id: str, key: str) -> None:
         out = []
         for i, q in enumerate(part, 1):
             v = r.get(str(i))
-            ok = isinstance(v, str) and v.strip() and not checks.problems(q, v) + checks.language_problems(v, other == "en")
-            out.append({own: q, other: v.strip() if ok else ""})
+            ok = isinstance(v, str) and v.strip() and not checks.problems(q, v) + checks.language_problems(v, other == "en") + (checks.wrong_names(q, v) if own == "hi" else [])
+            out.append({own: q, other: v.strip() if ok else ""} if ok or size == 1 else ask(at + i - 1, 1)[0])  # long ones work better alone
         return out
     with ThreadPoolExecutor(4, initializer=sarvam.use, initargs=(here / "cache",)) as pool:
-        write(here / key / "exercises.json", [q for part in pool.map(ask, range(0, len(qs), 6)) for q in part])
+        write(here / key / "exercises.json", [q for part in pool.map(ask, range(0, len(qs), 4)) for q in part])
 
 
 def passage_for(id: str, key: str, question: str, size: int = 5000) -> str:
@@ -407,7 +446,7 @@ def view(id: str) -> dict:
         row = c | {"key": key} | state((id, key), here / key / "chapter.json")
         if row["state"] == "ready":
             ch = read(here / key / "chapter.json")
-            row |= {"sections": [{"title": s["title"], "lines": s["lines"]} | state((id, key, k), here / key / f"s{k}.json") for k, s in enumerate(ch["sections"])],
+            row |= {"sections": [{"title": s["title"], "topic": s.get("topic", ""), "lines": s["lines"]} | state((id, key, k), here / key / f"s{k}.json") for k, s in enumerate(ch["sections"])],
                     "exercises": len(ch["exercises"])}
         out["chapters"].append(row)
     return out

@@ -23,6 +23,7 @@ def symbols(text: str) -> set[str]:
 
 
 def has_negation(text: str) -> bool:
+    text = re.sub(r"(किसी|कोई|कुछ|कहीं|कभी) न (?=\1)", "", text)  # "someone or other" is not a "not"
     return bool(_NEG_EN.search(text) or _NEG_HI.search(text))
 
 
@@ -72,6 +73,31 @@ def tidy_words(words) -> list[dict]:
     return out
 
 
+# What Hindi science books call things. The model once wrote "cohesion" for संहति, so these names are given and enforced.
+# Only words with one meaning in a science book: चालक (conductor, driver) and कार्य (work, act) are left out.
+NAMES = {"असमान गति": "non-uniform motion", "एकसमान": "uniform", "दिक्स्थान": "space", "संहति": "mass", "द्रव्यमान": "mass", "वेग": "velocity", "चाल": "speed", "त्वरण": "acceleration", "मंदन": "deceleration", "संवेग": "momentum", "आवेग": "impulse",
+         "बल": "force", "घर्षण": "friction", "जड़त्व": "inertia", "सदिश": "vector", "अदिश": "scalar", "परिमाण": "magnitude", "प्रणोद": "thrust",
+         "साम्यावस्था": "equilibrium", "अभिलंब": "normal", "अभिलम्ब": "normal", "अभिकेंद्र": "centripetal", "अभिकेन्द्र": "centripetal", "तनाव": "tension", "विस्थापन": "displacement",
+         "गुरुत्वाकर्षण": "gravitation", "ऊर्जा": "energy", "ऊष्मा": "heat", "ताप": "temperature", "दाब": "pressure", "घनत्व": "density", "आयतन": "volume",
+         "तरंगदैर्घ्य": "wavelength", "आवृत्ति": "frequency", "प्रतिरोध": "resistance", "विभव": "potential", "आवेश": "charge", "कोणीय": "angular", "त्रिज्या": "radius",
+         "क्षैतिज": "horizontal", "ऊर्ध्वाधर": "vertical", "गुणांक": "coefficient", "विरामावस्था": "rest", "पिण्ड": "body", "पिंड": "body", "कण": "particle",
+         "परमाणु": "atom", "अणु": "molecule", "अम्ल": "acid", "क्षारक": "base", "लवण": "salt", "विलयन": "solution", "कोशिका": "cell", "ऊतक": "tissue"}
+_SAME = {"force": "force|friction|gravity|tension|thrust", "body": "bod|object", "friction": "friction", "gravitation": "gravit", "deceleration": "decelerat|retard", "acceleration": "accelerat", "vector": "vector", "angular": "angular|angle",
+         "equilibrium": "equilib", "radius": "radi", "speed": "speed|fast|slow", "vertical": "vertical|upright", "heat": "heat|hot"}
+
+
+def names_in(text: str) -> dict[str, str]:
+    """The fixed science names a Hindi sentence uses."""
+    return {hi: en for hi, en in NAMES.items() if re.search(rf"(?<![\u0900-\u097F]){hi}(?:ों|ें|ं)?(?![\u0900-\u097F])", text)}
+
+
+def wrong_names(original: str, version: str) -> list[str]:
+    """A science word must stay in Hindi or get its own English name, never another one."""
+    left = names_in(version)
+    return [f"{hi} means {en}" for hi, en in names_in(original).items()
+            if hi not in left and not re.search(_SAME.get(en, en), version, re.I)]
+
+
 def tidy_gloss(text: str) -> str:
     """Remove meanings that only get in the way, and punctuation caught inside the braces."""
     def fix(m):
@@ -80,7 +106,7 @@ def tidy_gloss(text: str) -> str:
         hi = hi.strip("।. ")
         hi = MEANINGS.get(word.lower(), hi)
         return (word if word.split()[0].lower() in NO_GLOSS or len(word) < 3 or not hi or re.search(r"\d", word) or re.search(r"[A-Za-z.{}]", hi) else f"{{{word}|{hi}}}") + end
-    return re.sub(r"(\{[^{}]*\})\}+", r"\1", GLOSS.sub(fix, re.sub(r"\}{2,}", "}", text))).replace("।", ".")
+    return re.sub(r"(\{[^{}]*\})\}+", r"\1", GLOSS.sub(fix, re.sub(r"\}{2,}", "}", text))).replace("।", ".").replace("..", ".")
 
 
 def language_problems(version: str, english: bool) -> list[str]:

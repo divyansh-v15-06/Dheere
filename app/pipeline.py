@@ -15,7 +15,8 @@ THRESHOLD = 0.8  # tune this on sentences you have marked by hand
 
 
 GREEK = {"mu": "μ", "Delta": "Δ", "Sigma": "Σ", "sum": "Σ", "theta": "θ", "rho": "ρ", "lambda": "λ", "Omega": "Ω", "omega": "ω",
-         "alpha": "α", "beta": "β", "pi": "π", "times": "×", "cdot": "·", "propto": "∝", "approx": "≈", "circ": "°", "to": "→", "rightarrow": "→"}
+         "alpha": "α", "beta": "β", "pi": "π", "times": "×", "cdot": "·", "propto": "∝", "approx": "≈", "circ": "°", "to": "→", "rightarrow": "→",
+         "leq": "≤", "le": "≤", "geq": "≥", "ge": "≥", "neq": "≠", "ne": "≠", "pm": "±", "therefore": "∴ ", "because": "∵ ", "infty": "∞", "Rightarrow": "⇒", "phi": "φ", "epsilon": "ε", "tau": "τ", "gamma": "γ", "eta": "η", "sigma": "σ"}
 MARK = re.compile(r"^(?:[•▪◦*+-]|\(?\d{1,2}[.)]|\(?[a-zA-Z][.)]|\([ivx]+\))\s+(?=\S)")
 
 
@@ -25,31 +26,51 @@ LETTERS = str.maketrans("ₐₑₕᵢⱼₖₗₘₙₒₚᵣₛₜᵤᵥₓ", "
 
 def readable(x: str) -> str:
     """One LaTeX formula -> what a student would write in a notebook."""
+    x = re.sub(r"\\d?tfrac|\\dfrac", r"\\frac", x)
+    x = re.sub(r"\^\s*\{?\s*\\circ\s*\}?", "°", x)
+    x = re.sub(r"\\tag\s*\*?\{([^{}]*)\}", lambda m: f"  ({m[1].strip('() ')})", x)
     x = re.sub(r"\\(" + "|".join(sorted(GREEK, key=len, reverse=True)) + r")(?![A-Za-z])\s*", lambda g: GREEK[g[1]], x)
-    x = re.sub(r"\\(?:text|mathrm|mathbf|mathit|operatorname)\s*\{([^{}]*)\}", r"\1", x)
+    x = re.sub(r"\\(sin|cos|tan|cot|sec|log|ln|max|min|lim)(?![A-Za-z])\s*", r" \1 ", x)
     x = re.sub(r"\\vec\s*(?:\{\s*(\w+)\s*\}|(\w))", lambda v: v[1] or v[2], x)  # many phones cannot draw the arrow
-    x = re.sub(r"\^\s*(?:\{\s*([-−]?\d+)\s*\}|(\d))", lambda n: (n[1] or n[2]).replace("−", "-").translate(UP), x)
-    x = re.sub(r"_\s*(?:\{\s*(\d+)\s*\}|(\d))", lambda n: (n[1] or n[2]).translate(DOWN), x)
-    x = re.sub(r"_\s*\{\s*(\w+)\s*\}", r"_\1", x)
-    part = lambda s: f"({s.strip()})" if re.search(r"[\s·×+]", s.strip()) else s.strip()
-    for _ in range(3):  # a fraction can sit inside a fraction
-        x = re.sub(r"\\d?frac\s*\{([^{}]*)\}\s*\{([^{}]*)\}", lambda f: f" {part(f[1])}/{part(f[2])}", x)
-    x = re.sub(r"\\(?:begin|end)\s*\{\w+\*?\}|\\[,;:! ]|\\q?quad|\\left|\\right|[{}&$]", " ", x)
-    return re.sub(r"\s+", " ", re.sub(r"\s*([·×=≈])\s*", lambda o: o[1] if o[1] == "·" else f" {o[1]} ", x)).strip()
+    x = re.sub(r"\\(?:begin|end)\s*\{\w+\*?\}|\\[,;:! ]|\\q?quad|\\left|\\right|\$", " ", x)
+    part = lambda s: f"({s.strip()})" if re.search(r"[\s·×+/]", s.strip()) else s.strip()
+    for _ in range(6):  # braces inside braces: the inner ones first
+        before = x
+        x = re.sub(r"\\(?:text|mathrm|mathbf|mathit|operatorname|hat|bar|overline)\s*\{([^{}]*)\}", r"\1", x)
+        x = re.sub(r"\^\s*(?:\{\s*([-−]?\d+)\s*\}|(\d))", lambda n: (n[1] or n[2]).replace("−", "-").translate(UP), x)
+        x = re.sub(r"\^\s*\{([^{}]*)\}", lambda n: f"^({n[1].strip()})", x)
+        x = re.sub(r"_\s*(?:\{\s*(\d+)\s*\}|(\d))", lambda n: (n[1] or n[2]).translate(DOWN), x)
+        x = re.sub(r"_\s*\{\s*([^{}\s]+)\s*\}", r"_\1", x)
+        x = re.sub(r"\\sqrt\s*\{([^{}]*)\}", lambda s: "√" + part(s[1]), x)
+        x = re.sub(r"\\frac\s*\{([^{}]*)\}\s*\{([^{}]*)\}", lambda f: f" {part(f[1])}/{part(f[2])}", x)
+        if x == before:
+            break
+    x = re.sub(r"\\([A-Za-z]+)", r"\1", re.sub(r"[{}&]", " ", x))
+    x = re.sub(r"\s*([·×=≈≤≥≠])\s*", lambda o: o[1] if o[1] == "·" else f" {o[1]} ", x)
+    return re.sub(r"\(\s+", "(", re.sub(r"\s+\)", ")", re.sub(r"\s+", " ", x))).strip()
 
 
 def plain_math(s: str) -> str:
     s = re.sub(r"\$\$(.+?)\$\$|\$(.+?)\$", lambda m: readable(m[1] or m[2]), s, flags=re.S)
+    s = readable(s) if re.search(r"\\[A-Za-z]{2,}", s) else s
     return re.sub(r"\^(-?\d+)", lambda n: n[1].translate(UP), s).translate(LETTERS).replace("\u20d7", "")
+
+
+LONG = re.compile(r"\b(?!(?:sin|cos|tan|max|min)\b)[A-Za-z]{3,}")
 
 
 def equations(block: str) -> list[str] | None:
     """The lines of a displayed equation, or None when the block is ordinary writing."""
-    if "\\" not in block and not re.fullmatch(r"\$+[^$]+\$+[,.]?", block.strip()):
+    if "\\" not in block and "$$" not in block and not re.fullmatch(r"\$+[^$]+\$+[,.]?", block.strip()):
         return None
     lines = [readable(l) for l in re.split(r"\$\$|\\\\", block)]
     lines = [l for l in lines if l]
-    return lines if lines and all(len(re.findall(r"[A-Za-z]{3,}", l)) <= 3 for l in lines) else None
+    return lines if lines and all(len(LONG.findall(l)) <= 3 and "।" not in l for l in lines) else None
+
+
+FIGURE = re.compile(r"\s*[(\[](?:देखिए |देखें |see )?(?:चित्र|Figs?\.?|Figure)\s*\d[\d.]*\s*(?:\(\w\)|\w)?(?:\s*देखिए)?[)\]]", re.I)  # figures are not shown
+DRAWN = re.compile(r"(?:चित्र|Fig(?:ure)?\.?)\s*\d+\.\d+\s+(?!में|से|के|की|का|को|shows?\b|is\b|illustrates?\b)|\**(?:चित्र|Fig(?:ure)?\.?)\s*\d[\d.]*\s*(?:\(\w\))?\**$|\*(?:चित्र|Fig(?:ure)?\.?)\s*\d|\*?(?:This|The) (?:image|picture|diagram)\b|\*(?:यह|इस) (?:छवि|चित्र)|\*चित्र में")
+OPENING = re.compile(r"\*{0,2}((?:उदाहरण|Example)\s\d+(?:\.\d+)?|हल(?!\s*(?:कर|हो|निकाल|की\b|के\b|का\b|को\b|में\b|से\b|है))|Solution|Answer)\*{0,2}\s*[:.\-]?\*{0,2}\s+(?=\S)")
 
 
 def split_paragraphs(text: str) -> list[list[str]]:
@@ -66,6 +87,8 @@ def split_paragraphs(text: str) -> list[list[str]]:
                 picture = True if re.search(r"[^*\s]\*$", block) else "open"
                 continue
             picture = False
+        if DRAWN.match(block):
+            continue
         if not block or block.startswith(("|", "<")) or re.fullmatch(r"[-*_ ]{3,}|[\d\W_]+", block) and "=" not in block:
             continue  # tables, page breaks and page numbers
         if h := re.fullmatch(r"#+\s+(.+)|\*\*([^*]+)\*\*", block):
@@ -74,10 +97,14 @@ def split_paragraphs(text: str) -> list[list[str]]:
                 paras.append([head])
             listing = False
             continue
-        if label := re.fullmatch(r"\*{0,2}((?:Step|Example|Exercise|चरण|उदाहरण) ?\d+|Answer|Solution|Question|हल|उत्तर|प्रश्न)\s*[:.]?\*{0,2}", block):
+        if label := re.fullmatch(r"\*{0,2}((?:Step|Example|Exercise|चरण|उदाहरण) ?\d+(?:\.\d+)?|Answer|Solution|Question|हल|उत्तर|प्रश्न)\s*[:.]?\*{0,2}", block):
             paras.append(["# " + label[1]])
             listing = False
             continue
+        if (start := OPENING.match(block)) and not equations(block):
+            paras.append(["# " + start[1]])  # "Example 4.6 A body..." and "Solution The..."
+            listing, block = False, block[start.end():]
+            lines[0] = lines[0][start.end():] or block
         if maths := equations(block):
             if not paras or paras[-1] != maths:
                 paras.append(maths)
@@ -86,7 +113,7 @@ def split_paragraphs(text: str) -> list[list[str]]:
         items = MARK.match(lines[0])
         parts = []
         for piece in (lines if items else [block]):
-            clean = plain_math(re.sub(r"(?<!\w)(\*\*|\*|__|_)(?=\S)(.+?)(?<=\S)\1(?!\w)", r"\2", MARK.sub("", piece)))
+            clean = FIGURE.sub("", plain_math(re.sub(r"(?<!\w)(\*\*|\*|__|_)(?=\S)(.+?)(?<=\S)\1(?!\w)", r"\2", MARK.sub("", piece))))
             if items and parts and not MARK.match(piece):
                 parts[-1] += " " + clean  # a list item that runs over two lines
             else:
@@ -96,7 +123,7 @@ def split_paragraphs(text: str) -> list[list[str]]:
         sentences = []
         for part in parts:
             part = re.sub(r"\b(e\.g|i\.e|Fig|Eq|Dr|vs|etc)\.", lambda m: m[0].replace(".", "\u0001"), part)
-            for s in re.split(r"(?:(?<=[.!?])|(?<=[.!?][)\"”]))\s+(?=[A-Z(\"“])|(?<=।)\s+", part):
+            for s in re.split(r"(?:(?<=[.!?])|(?<=[.!?][)\"”]))\s+(?=[A-Z(\"“])|(?<=।)\s+|(?<=[?!])\s+(?=[\u0900-\u097F])", part):
                 s = s.replace("\u0001", ".").strip()
                 if sentences and len(s.split()) < 3 and not items and "=" not in s:
                     sentences[-1] += " " + s  # "Why?" means nothing alone
@@ -109,7 +136,8 @@ def split_paragraphs(text: str) -> list[list[str]]:
             continue
         joined = False
         last = paras[-1] if paras and not paras[-1][0].startswith("# ") else None
-        if last and not re.search(r"[.!?:।…\"”)]$", last[-1]) and not is_formula(last[-1]) and re.match(r"[a-z+\-−\d]", sentences[0]) and not items and not listing and not is_formula(sentences[0]):
+        if last and not re.search(r"[.!?:।…\"”)]$", last[-1]) and not is_formula(last[-1]) and (re.match(r"[a-z+\-−\d]", sentences[0]) or
+                re.match(r"[\u0900-\u097F]", sentences[0]) and len(last[-1].split()) > 3) and not items and not listing and not is_formula(sentences[0]):
             last[-1] += " " + sentences[0]  # the sentence was cut by a column or a page
             last += sentences[1:]
         elif last and items and listing:
@@ -123,7 +151,9 @@ def split_paragraphs(text: str) -> list[list[str]]:
 
 
 def is_formula(s: str) -> bool:
-    return any(c in s for c in "=≈∝") and len(re.findall(r"[A-Za-z]{3,}", s)) <= 2 and not re.search(r"[\u0900-\u097F]{3,}", s)
+    words = LONG.findall(s)
+    hindi = re.findall(r"(?<![_\u0900-\u097F])[\u0900-\u097F]{2,}", s)
+    return any(c in s for c in "=≈∝≤≥") and len(words) <= 2 and (not hindi or len(hindi) < 3 and "।" not in s and len(s) > 4 * len(" ".join(hindi)))
 
 
 def fixed(s: str) -> dict | None:
@@ -207,6 +237,8 @@ def rewrite_hindi(original: str, before: str = "") -> dict:
         return f
     keys = ("l1", "l2", "l3", "en")
     first = ask = (f"The line before it, only so you know what it refers to. Do not rewrite it:\n{before}\n\n" if before else "") + f"Sentence:\n{original}"
+    if names := checks.names_in(original):
+        first = ask = f"In this book: {', '.join(f'{hi} = {en}' for hi, en in names.items())}.\n\n{ask}"
     good, stiff, scores, bad, extra = {}, {}, {}, {}, {}
     for _ in range(3):
         try:
@@ -218,7 +250,7 @@ def rewrite_hindi(original: str, before: str = "") -> dict:
             continue
         extra = {k: r.get(k) or extra.get(k, []) for k in ("words", "terms")}
         bad = {k: p for k, t in v.items()
-               if (p := checks.problems(original, t) + checks.language_problems(t, k in ("l3", "en")))}
+               if (p := checks.problems(original, t) + checks.language_problems(t, k in ("l3", "en")) + checks.wrong_names(original, t))}
         plain = {k: checks.strip_gloss(t) for k, t in v.items() if k not in bad}
         judged = sarvam.same_meaning(original, plain) if plain else {}
         for k in plain:
@@ -312,7 +344,7 @@ def one_each(terms: dict) -> list[dict]:
         if k not in seen:
             seen.add(k)
             out.append({"hi": hi, "en": en})
-    return out
+    return sorted(out, key=lambda t: not checks.names_in(t["hi"]))  # science first, then everyday words
 
 
 def practice(sentences: list[dict], glossary: dict) -> tuple[list, list]:

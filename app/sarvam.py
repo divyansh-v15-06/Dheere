@@ -83,7 +83,8 @@ def same_meaning(original: str, versions: dict[str, str]) -> dict[str, float]:
                 (k, f"Does '{k}' state the same scientific facts as 'original', with nothing "
                     "wrong, reversed or missing? Simpler wording or another language is fine."),
                 (k + "_adds", f"Does '{k}' make any claim, reason or definition that 'original' does not make?"),
-                (k + "_grammar", f"Is '{k}' a complete sentence with correct grammar? Hindi with English science words is fine."),
+                (k + "_grammar", f"Is '{k}' a complete sentence with correct grammar? Hindi with English science words is fine."
+                    + (" It introduces a formula, so ending with a colon is correct." if original.rstrip().endswith(":") else "")),
             )},
         )
         score = {k: min(r.answers[k].noul, 1 - r.answers[k + "_adds"].noul) for k in versions}

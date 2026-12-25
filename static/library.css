@@ -93,3 +93,16 @@ fieldset input:focus-visible+span{outline:3px solid var(--ink);outline-offset:3p
   .book{width:8rem;height:calc(11rem + var(--tall))}
   .chap{font-size:1.2rem;flex-wrap:nowrap}.inside,.help{padding-left:0}
 }
+
+/* a long chapter: topics, each with numbered parts circled in pencil */
+.topics{margin:.6rem 0}
+.topic{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:.2rem 1.4rem;align-items:start;padding:.5rem 0}
+.topic>span:first-child{font:400 1.15rem/2.5rem Book,serif;line-height:1.45;padding-top:.45rem}
+.steps{display:flex;flex-wrap:wrap;gap:.45rem}
+.steps a{display:grid;place-items:center;width:2.6rem;height:2.6rem;border:1.5px solid #9fb2d6;border-radius:50%;background:#fff;color:var(--ink);text-decoration:none;font-weight:600;transition:transform .2s}
+.steps a:hover{transform:scale(1.12);border-color:var(--ink)}
+.steps .done{background:#dfe7fa;border-color:#dfe7fa}
+.steps .next{background:var(--scale);border-color:var(--wood);color:var(--wood)}
+.steps .making{border-style:dashed}
+.inside>.btn{margin-top:.4rem}
+@media(max-width:560px){.topic{grid-template-columns:1fr}}

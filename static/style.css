@@ -294,3 +294,5 @@ body:has(#welcome:not([hidden])) #openCheck{display:none}
 @keyframes ghost{50%{opacity:.85}}
 .waiting .scale,.exercise .scale,.waiting #openCheck,.exercise #openCheck,.waiting .welcome,.exercise .welcome,.exercise .review{display:none!important}
 .exercise .copy{padding-bottom:0}
+#realPage{line-height:var(--line);max-width:46rem;color:var(--soft)}
+#realPage a{color:var(--ink)}

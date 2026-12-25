@@ -204,3 +204,30 @@ def test_a_persons_correction_wins():
     c = {"source": "en", "paragraphs": [[{"heading": "H"}, {"levels": ["a", "b", "c", "c", "It moves."], "flags": {"l1": ["x"]}}]]}
     assert pipeline.correct(c, {"It moves.": {"1": "वह चलती है।", "3": "It {moves|चलती है}."}}) == 2
     assert c["paragraphs"][0][1] == {"levels": ["वह चलती है।", "b", "It {moves|चलती है}.", "It moves.", "It moves."]}
+
+
+def test_real_textbook_maths_and_labels():
+    from app.pipeline import fixed, readable, split_paragraphs
+    for tex, plain in ((r"T_1 \cos \theta = 60 \text{ N}", "T₁ cos θ = 60 N"), (r"v \leq \sqrt{\mu_s R g} \tag{4.16}", "v ≤ √(μ_s R g) (4.16)"),
+                       (r"\therefore \theta = \tan^{-1}\left(\frac{5}{6}\right) = 40^\circ", "∴ θ = tan ⁻¹ (5/6) = 40°"),
+                       (r"\frac{mg(\sin\theta + \mu_s)}{R} = \frac{mv^2_{\text{max}}}{\sqrt{3}}", "(mg(sin θ+ μ_s))/R = mv²_max/√3")):
+        assert readable(tex).replace(" ", "") == plain.replace(" ", ""), readable(tex)
+    assert fixed("T₁ cos θ = T₂ = 60 N") and fixed("a_अधिकतम = μ_s g") and not fixed("जब बल F = ma होता है, तो गति बदलती है।")
+    out = split_paragraphs("उदाहरण 4.6 6 kg का पिण्ड छत से लटका है । क्या वह अब रुकेगा ? इसका कारण बताओ।\n\nहल चित्र देखो और बल जोड़ो।\n\nहल करने के लिए बल जोड़ो।\n\n*चित्र 4.8*\n\n*यह छवि तीन आरेख दिखाती है।*\n\nयह वाक्य पन्ने के अंत में\n\nकट गया था।")
+    assert out == [["# उदाहरण 4.6"], ["6 kg का पिण्ड छत से लटका है ।", "क्या वह अब रुकेगा ?", "इसका कारण बताओ।"], ["# हल"], ["चित्र देखो और बल जोड़ो।"], ["हल करने के लिए बल जोड़ो।"], ["यह वाक्य पन्ने के अंत में कट गया था।"]]
+
+
+def test_science_names_cannot_be_swapped():
+    from app import checks
+    line = "पिण्ड की संहति 5 kg है और बल्लेबाज उस पर बल लगाता है।"
+    assert checks.names_in(line) == {"संहति": "mass", "बल": "force", "पिण्ड": "body"}
+    assert checks.wrong_names(line, "The cohesion of the body is 5 kg and a force acts on it.") == ["संहति means mass"]
+    assert not checks.wrong_names(line, "Object की mass 5 kg है और बल लगता है।")
+
+
+def test_figure_references_and_false_nots():
+    from app import checks
+    from app.pipeline import split_paragraphs
+    assert split_paragraphs("खिलाड़ी हाथ पीछे खींचता है (चित्र 4.3)। चित्र में बल (F) देखो।\n\nचित्र 4.3 बल संवेग पर निर्भर करता है ।") == [["खिलाड़ी हाथ पीछे खींचता है।", "चित्र में बल (F) देखो।"]]
+    assert not checks.problems("किसी न किसी को ठोकर मारनी होती है।", "Someone has to kick it.")
+    assert checks.problems("बल नहीं लगता है।", "A force acts.")

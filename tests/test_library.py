@@ -137,3 +137,18 @@ def test_private_cache_stays_in_the_book(monkeypatch, tmp_path):
     finally:
         sarvam.use(None)
     assert list((tmp_path / "book").rglob("*")) and not (tmp_path / "shared").exists() and not (tmp_path / "gone").exists()
+
+
+def test_page_headers_and_topic_lists_are_removed():
+    text = "अध्याय 4\n\n## गति के नियम\n\n4.1 भूमिका\n4.2 जड़त्व का नियम\n1. 3 संवेग\n4.10वर्तुल गति\n\n58 भौतिकी\n\nबल गति को बदलता है।\n\nReprint 2026-27\nगति के नियम 59\n\n60 भौतिकी\n\nगति के नियम 61\n\nआवेग = 0\n\nउदाहरण 1\n\nउदाहरण 2"
+    assert library.clean(text).split() == "अध्याय 4 ## गति के नियम बल गति को बदलता है। आवेग = 0 उदाहरण 1 उदाहरण 2".split()
+
+
+def test_number_read_with_a_gap_but_quantities_stay():
+    text = "x\n" * 30 + "## अभ्यास\n\n1. 1 नेट बल का परिमाण लिखिए।\n\n1. 2 0.05 kg का कंकड़ ऊपर फेंका गया है।\n\n1. 5 kg के पत्थर का भार निकालो।"
+    assert library.split_exercises(text)[1] == ["नेट बल का परिमाण लिखिए।", "0.05 kg का कंकड़ ऊपर फेंका गया है।", "5 kg के पत्थर का भार निकालो।"]
+
+
+def test_every_part_of_a_long_topic_has_a_name():
+    paras = [["# 4.9 सामान्य बल"], ["a b c d."] * 14, ["e f g h."] * 14, ["# 4.10 गति"], ["i j k l."] * 14]
+    assert [(s["topic"], s["title"]) for s in library.split_sections(paras)] == [("4.9 सामान्य बल",) * 2] * 2 + [("4.10 गति",) * 2]

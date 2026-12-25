@@ -144,7 +144,17 @@ function inside(c, level, done) {
   if (c.state !== "ready") { box.append(el("p", "busy", `पन्ने ${c.from} से ${c.to} पढ़ रहे हैं…`)); return box; }
   const next = c.sections.findIndex((_, k) => !done.includes(k)), row = el("div", "parts");
   const card = (cls, href, head, text, note) => { const a = el("a", "part " + cls); a.href = href; a.append(el("b", "", head), el("span", "", text), el("small", "", note)); row.append(a); };
-  c.sections.forEach((s, k) => card(done.includes(k) ? "done" : k === next ? "next" : "", `read.html?${new URLSearchParams({ book: id, c: c.key, s: k, ...(level !== null ? { lv: level } : {}) })}`,
+  const partUrl = k => `read.html?${new URLSearchParams({ book: id, c: c.key, s: k, ...(level !== null ? { lv: level } : {}) })}`;
+  if (c.sections.length > 6) { // a real chapter: its topics, each with small numbered parts
+    let topic = null, parts; const map = el("div", "topics");
+    c.sections.forEach((s, k) => {
+      if (s.topic !== topic) { topic = s.topic; parts = el("span", "steps"); const t = el("div", "topic"); t.append(el("span", "", topic || "शुरुआत"), parts); map.append(t); }
+      const a = el("a", done.includes(k) ? "done" : k === next ? "next" : s.state === "making" ? "making" : "", k + 1), what = done.includes(k) ? "खोल चुके हो" : k === next ? "यहाँ से पढ़ो" : `${s.lines} lines`;
+      a.href = partUrl(k); a.title = `${s.title}: ${what}`; a.setAttribute("aria-label", `हिस्सा ${k + 1}, ${s.title}, ${what}`); parts.append(a);
+    });
+    if (next >= 0) { const go = el("a", "btn link", done.length ? `आगे पढ़ो: हिस्सा ${next + 1}` : "पढ़ना शुरू करो"); go.href = partUrl(next); box.append(go); }
+    box.append(map);
+  } else c.sections.forEach((s, k) => card(done.includes(k) ? "done" : k === next ? "next" : "", partUrl(k),
     `हिस्सा ${k + 1}`, s.title || `${s.lines} lines`, done.includes(k) ? "खोल चुके हो" : s.state === "ready" ? "तैयार है" : s.state === "making" ? "लिखा जा रहा है…" : `${s.lines} lines`));
   if (c.exercises) card("ex", `read.html?${new URLSearchParams({ book: id, c: c.key, s: "exercises" })}`, "अभ्यास", `${c.exercises} सवाल`, "पहले खुद जवाब दो");
   box.append(row); const a = el("a", "pdf", "किताब का असली पन्ना देखो"); a.href = `${api}/pdf#page=${c.from}`; a.target = "_blank"; a.rel = "noopener"; box.append(a); return box;

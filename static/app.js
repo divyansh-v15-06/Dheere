@@ -384,6 +384,7 @@ function around() { // where the student is in the chapter, and the next step
     $("meta").textContent = place.s === "exercises" ? `अभ्यास: सवाल ${chapter.n + 1}/${chapter.questions.length}` : `${chapter.book}, हिस्सा ${+place.s + 1}/${chapter.of}`;
     $("written").textContent = chapter.source === "hi" ? "हर level की English और मिली-जुली हिंदी AI ने लिखी है, किताब ने नहीं। गलती हो सकती है। शक हो तो अपनी किताब को सही मानो।"
       : "आसान levels AI ने लिखे हैं। गलती हो सकती है। शक हो तो आख़िरी level देखो, वह तुम्हारी किताब की अपनी line है।";
+    $("realPage").hidden = false; $("realPage").firstChild.href = `api/books/${encodeURIComponent(own)}/pdf#page=${parseInt(place.c)}`;
     $("written").hidden = place.s === "exercises"; $("finish").textContent = $("finish").textContent.replace("पूरा पन्ना", "पूरा हिस्सा"); around();
   }
   for (const p of chapter.paragraphs) {
@@ -391,7 +392,7 @@ function around() { // where the student is in the chapter, and the next step
     for (const s of p) {
       if (s.heading) { const h = el("h2", "subhead", s.heading); h.lang = /[\u0900-\u097F]/.test(s.heading) ? "hi" : "en"; para.append(h); continue; }
       if (s.formula) { const f = el("p", "formula"); f.lang = "en";
-        s.formula.split(/_([A-Za-z0-9]+)/).forEach((t, i) => f.append(i % 2 ? el("sub", "", t) : t)); para.append(f); continue; }
+        s.formula.split(/_\s?([A-Za-z0-9\u0900-\u097F]+)/).forEach((t, i) => f.append(i % 2 ? el("sub", "", t) : t)); para.append(f); continue; }
       const box = el("div", "sent"), vers = s.levels.map(() => { return el("p", "ver"); });
       box.append(...vers);
       if (live) { const b = el("button", "say"); b.innerHTML = SPEAKER; b.dataset.i = sentences.length; b.setAttribute("aria-label", "यह line सुनो"); box.append(b); }
