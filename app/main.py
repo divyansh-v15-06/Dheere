@@ -1,20 +1,40 @@
-import json, logging, os, re, time
+import asyncio, json, logging, os, re, shutil, time
 from collections import defaultdict
+from contextlib import asynccontextmanager
 from pathlib import Path
 
 from fastapi import FastAPI, File, Form, HTTPException, Request, UploadFile
-from fastapi.responses import Response
+from fastapi.responses import FileResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
+from pydantic import BaseModel, Field
 
-from . import prompts, sarvam
+from . import library, prompts, sarvam
 
-app = FastAPI(title="Dheere")
+
+@asynccontextmanager
+async def daily(_):
+    """Books are deleted on time even when nobody visits."""
+    async def clean():
+        while True:
+            try:
+                await asyncio.to_thread(library.sweep)
+            except Exception:
+                logging.exception("could not delete old books")
+            await asyncio.sleep(3600)
+    task = asyncio.create_task(clean())
+    yield
+    task.cancel()
+
+
+app = FastAPI(title="Dheere", lifespan=daily)
 CHAPTERS = Path("data/chapters")
 LIMIT = int(os.getenv("DAILY_LIMIT") or 40)
+TOTAL = int(os.getenv("DAILY_TOTAL") or 600)  # all visitors together
+MAX_UPLOAD = 60_000_000
 _used: dict = defaultdict(int)
 
 
-def spend(request: Request):
+def spend(request: Request, cost: int = 1):
     """Protects your credits on a public link. In memory, so it resets on restart."""
     if not sarvam.live():
         raise HTTPException(503, "Server पर Sarvam key नहीं है।")
@@ -22,9 +42,10 @@ def spend(request: Request):
     for k in [k for k in _used if k[0] != day]:
         del _used[k]
     key = (day, request.client.host if request.client else "?")
-    if _used[key] >= LIMIT:
+    if _used[key] + cost > LIMIT or _used[(day, "all")] + cost > TOTAL:
         raise HTTPException(429, "आज की limit पूरी हो गई। कल फिर कोशिश करो।")
-    _used[key] += 1
+    _used[key] += cost
+    _used[(day, "all")] += cost
 
 
 def load(id: str) -> dict:
@@ -50,6 +71,36 @@ def mark(user: str) -> dict:
     raise ValueError("the reply had no exam_english")
 
 
+def asked(chapter: str, n: int) -> tuple[str, str]:
+    """The question a student is answering, and the part of the book that answers it."""
+    if m := re.fullmatch(r"b/([0-9a-f]{32})/(\d+-\d+)/(\d+|exercises)", chapter):
+        id, key, part = m.groups()
+        made = mine(library.find, id, key)[0] / key / (f"s{part}.json" if part.isdigit() else "exercises.json")
+        if not made.exists():
+            raise HTTPException(404, "यह हिस्सा नहीं मिला।")
+        c = library.read(made)
+        if part == "exercises":
+            if n >= len(c):
+                raise HTTPException(404, "यह सवाल नहीं मिला।")
+            own = library.read(made.parent / "chapter.json")["lang"]
+            return c[n]["en"] or c[n]["hi"], library.passage_for(id, key, c[n][own])
+    else:
+        c = load(chapter)
+    if not c.get("question"):
+        raise HTTPException(404, "इस chapter में सवाल नहीं है।")
+    return c["question"]["en"], " ".join(s["formula"] if "formula" in s else s["levels"][4] for p in c["paragraphs"] for s in p if "heading" not in s)
+
+
+@app.middleware("http")
+async def guard(request: Request, call_next):
+    if int(request.headers.get("content-length") or 0) > MAX_UPLOAD + 100_000:
+        return JSONResponse({"detail": "60 MB से छोटी file डालो।"}, 413)
+    r = await call_next(request)
+    r.headers["Referrer-Policy"] = "same-origin"  # a book's link is its key
+    r.headers["X-Content-Type-Options"] = "nosniff"
+    return r
+
+
 @app.get("/api/health")
 def health():
     return {"live": sarvam.live()}
@@ -68,10 +119,8 @@ def speak(request: Request, text: str = Form(max_length=600), lang: str = Form(p
 
 @app.post("/api/answer")
 def answer(request: Request, chapter: str = Form(), text: str = Form("", max_length=1500),
-           audio: UploadFile | None = File(None)):
-    c = load(chapter)
-    if not c.get("question"):
-        raise HTTPException(404, "इस chapter में सवाल नहीं है।")
+           audio: UploadFile | None = File(None), n: int = Form(0, ge=0)):
+    question, passage = asked(chapter, n)
     spend(request)
     said = text.strip()
     if audio:
@@ -82,12 +131,118 @@ def answer(request: Request, chapter: str = Form(), text: str = Form("", max_len
         said = call(sarvam.listen, data, "answer." + mime.split("/")[-1], mime).strip()
     if not said:
         raise HTTPException(422, "आवाज़ साफ़ नहीं आई। फिर से बोलो या लिख दो।")
-    passage = " ".join(s["formula"] if "formula" in s else s["levels"][4] for p in c["paragraphs"] for s in p if "heading" not in s)
     # Plain text on purpose: given JSON, the model repeats it back instead of answering.
-    user = f"Question: {c['question']['en']}\nTextbook passage: {passage}\nThe student said: {said}"
+    user = f"Question: {question}\nTextbook passage: {passage}\nThe student said: {said}"
     r = call(mark, user)
     return {"said": said, "exam_english": str(r.get("exam_english", "")), "fix": str(r.get("fix", "")),
             "got": [str(x) for x in r.get("got", [])][:5], "missed": [str(x) for x in r.get("missed", [])][:5]}
+
+
+# ---------- a student's own book ----------
+def mine(fn, *args):
+    try:
+        return fn(*args)
+    except KeyError:
+        raise HTTPException(404, "यह किताब नहीं मिली। शायद उसके 7 दिन पूरे हो गए।")
+    except library.Problem as e:
+        raise HTTPException(422, str(e))
+
+
+@app.post("/api/books")
+def add_book(request: Request, files: list[UploadFile] = File(max_length=12), title: str = Form(min_length=1, max_length=80), lang: str = Form(pattern="^(hi|en)$")):
+    data, left = [], MAX_UPLOAD
+    for f in files:
+        data.append(f.file.read(left + 1))
+        left -= len(data[-1])
+        if left < 0:
+            raise HTTPException(413, "60 MB से छोटी file डालो।")
+    spend(request, 2)
+    pdf = data[0] if len(data) == 1 and not data[0].startswith(b"\xff\xd8") else mine(library.photos_to_pdf, data)
+    return {"id": mine(library.add, pdf, title.strip() or "मेरी किताब", lang)}
+
+
+@app.get("/api/books/{id}")
+def book(id: str):
+    return mine(library.view, id)
+
+
+@app.get("/api/books/{id}/pdf")
+def book_pdf(id: str):
+    return FileResponse(mine(library.folder, id) / "book.pdf", media_type="application/pdf", content_disposition_type="inline")
+
+
+@app.delete("/api/books/{id}")
+def remove_book(id: str):
+    shutil.rmtree(mine(library.folder, id))
+    return {"ok": True}
+
+
+class Row(BaseModel):
+    title: str = Field(max_length=200)
+    start: int
+    end: int
+
+
+@app.put("/api/books/{id}/chapters")
+def edit_chapters(id: str, rows: list[Row]):
+    mine(library.set_chapters, id, [{"title": r.title, "from": r.start, "to": r.end} for r in rows[:200]])
+    return mine(library.view, id)
+
+
+@app.post("/api/books/{id}/{key}/read")
+def read_chapter(request: Request, id: str, key: str):
+    here, _, c = mine(library.find, id, key)
+    if library.state((id, key), here / key / "chapter.json")["state"] in ("none", "failed"):
+        spend(request, 2 + (c["to"] - c["from"]) // 10)
+        library.start((id, key), library.read_chapter, id, key)
+    return mine(library.view, id)
+
+
+def part(id: str, key: str, k: str):
+    """One section or the exercises: its place in the chapter, and how far it is."""
+    here, book, c = mine(library.find, id, key)
+    path = here / key / "chapter.json"
+    if not path.exists() or not re.fullmatch(r"\d{1,3}|exercises", k):
+        raise HTTPException(404, "पहले इस chapter को खोलो।")
+    ch = library.read(path)
+    if k == "exercises" and not ch["exercises"] or k != "exercises" and int(k) >= len(ch["sections"]):
+        raise HTTPException(404, "यह हिस्सा नहीं मिला।")
+    job = (id, key, k if k == "exercises" else int(k))
+    made = here / key / ("exercises.json" if k == "exercises" else f"s{int(k)}.json")
+    return job, made, {"book": book["title"], "title": c["title"], "of": len(ch["sections"]), "exercises": len(ch["exercises"])}, ch
+
+
+@app.post("/api/books/{id}/{key}/{k}")
+def make_part(request: Request, id: str, key: str, k: str):
+    job, made, _, _ = part(id, key, k)
+    if library.state(job, made)["state"] in ("none", "failed"):
+        spend(request)
+        library.start(job, *((library.make_exercises, id, key) if k == "exercises" else (library.make_section, id, key, int(k))))
+    return library.state(job, made)
+
+
+@app.get("/api/books/{id}/{key}/{k}")
+def get_part(id: str, key: str, k: str):
+    job, made, about, ch = part(id, key, k)
+    s = library.state(job, made)
+    if s["state"] != "ready":
+        preview = [] if k == "exercises" else [x.removeprefix("# ") for p in ch["sections"][int(k)]["paras"] for x in p]
+        return JSONResponse(about | s | {"preview": preview}, 202)
+    data = library.read(made)
+    return ({"questions": data} if k == "exercises" else data) | about | {"id": f"b/{id}/{key}/{k}"}
+
+
+@app.post("/api/report")
+def report(chapter: str = Form(max_length=80), line: int = Form(ge=0, le=999), level: int = Form(ge=0, le=4)):
+    """A student says a line is wrong. Kept with the book."""
+    m = re.fullmatch(r"b/([0-9a-f]{32})/(\d+-\d+)/(\d+)", chapter)
+    if not m:
+        raise HTTPException(404, "यह हिस्सा नहीं मिला।")
+    path = mine(library.folder, m[1]) / "reports.jsonl"
+    if not path.exists() or path.stat().st_size < 100_000:
+        with path.open("a", encoding="utf-8") as f:
+            f.write(json.dumps({"section": f"{m[2]}/{m[3]}", "line": line, "level": level + 1}) + "\n")
+    return {"ok": True}
 
 
 app.mount("/", StaticFiles(directory="static", html=True), name="static")

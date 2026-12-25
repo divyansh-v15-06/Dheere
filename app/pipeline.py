@@ -353,9 +353,19 @@ def correct(chapter: dict, fixes: dict) -> int:
     return done
 
 
-def build(text: str, id: str, title: str, hindi: bool = False, title_hi: str | None = None, credit: dict | None = None) -> dict:
-    paras = split_paragraphs(text)
-    with ThreadPoolExecutor(6) as pool:
+def build(text: str | list[list[str]], id: str, title: str, hindi: bool = False, title_hi: str | None = None, credit: dict | None = None,
+          cache: Path | None = None) -> dict:
+    """Text, or paragraphs that are already split. cache keeps an uploaded book's results in its own folder."""
+    paras = split_paragraphs(text) if isinstance(text, str) else text
+    sarvam.use(cache)
+    try:
+        return _build(paras, id, title, hindi, title_hi, credit, cache)
+    finally:
+        sarvam.use(None)
+
+
+def _build(paras, id, title, hindi, title_hi, credit, cache) -> dict:
+    with ThreadPoolExecutor(6, initializer=sarvam.use, initargs=(cache,)) as pool:
         if hindi:
             flat = [s for p in paras for s in p]
             done = iter(list(pool.map(lambda s, b: rewrite_hindi(s, "" if fixed(b) else b), flat, ["# ", *flat])))

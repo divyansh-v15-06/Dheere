@@ -7,6 +7,12 @@ from dotenv import load_dotenv
 
 load_dotenv()
 CACHE = Path(".cache")
+_mine = threading.local()
+
+
+def use(folder: Path | None) -> None:
+    """Keep this thread's results in another folder, so an uploaded book can be deleted completely."""
+    _mine.cache = folder
 
 
 def live() -> bool:
@@ -40,10 +46,12 @@ def patient(kind: str, make):
 
 
 def _cached(kind: str, key: bytes, make) -> bytes:
-    path = CACHE / kind / hashlib.sha256(key).hexdigest()
+    path = (getattr(_mine, "cache", None) or CACHE) / kind / hashlib.sha256(key).hexdigest()
     if path.exists():
         return path.read_bytes()
     data = patient(kind, make)
+    if (home := getattr(_mine, "cache", None)) and not home.parent.exists():
+        return data  # the book was deleted while this was being written
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_bytes(data)
     return data

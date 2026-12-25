@@ -279,3 +279,18 @@ body:has(#welcome:not([hidden])) #openCheck{display:none}
 .subhead{font:400 1.6rem/var(--line) Book,serif;color:var(--ink);margin:0}
 .para:has(>.subhead){margin-bottom:0}
 .credit{color:var(--soft);line-height:1.6;max-width:46rem;padding-bottom:var(--line)}.credit a{color:var(--ink)}
+
+/* a section of the student's own book */
+.bad{display:none}
+.sent.helped .bad{display:inline-block;color:var(--soft);border-color:transparent;background:none;text-decoration:underline}
+.around{display:flex;flex-wrap:wrap;gap:.75rem;padding:1.5rem clamp(1rem,4vw,3rem);max-width:52rem;margin:auto}
+.around a,.link{text-decoration:none;display:inline-grid;place-items:center}
+#writing{display:flex;flex-wrap:wrap;align-items:center;gap:0 1.2rem;min-height:calc(var(--line)*2);max-width:46rem;color:var(--ink)}
+#writing p{flex:1 1 16rem;line-height:var(--line)}
+#writing svg{width:7.5rem;height:var(--line);fill:none;stroke:var(--ink);stroke-width:2.4;stroke-linecap:round}
+#writing path{stroke-dasharray:1;animation:pen 2.4s linear infinite}
+@keyframes pen{from{stroke-dashoffset:1}70%,to{stroke-dashoffset:0}}
+.ghost{max-width:46rem;opacity:.5;animation:ghost 3s ease-in-out calc(var(--i)*.25s) infinite}
+@keyframes ghost{50%{opacity:.85}}
+.waiting .scale,.exercise .scale,.waiting #openCheck,.exercise #openCheck,.waiting .welcome,.exercise .welcome,.exercise .review{display:none!important}
+.exercise .copy{padding-bottom:0}

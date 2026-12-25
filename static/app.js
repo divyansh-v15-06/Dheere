@@ -7,6 +7,7 @@ const store = {
   get(k, d) { try { return JSON.parse(localStorage.getItem("dheere:" + k)) ?? d; } catch { return d; } },
   set(k, v) { try { localStorage.setItem("dheere:" + k, JSON.stringify(v)); } catch { /* private mode */ } },
 };
+const query = new URLSearchParams(location.search), own = query.get("book"); // own: a book the student put on the shelf
 let chapter, live = false, value = 0, sentences = [];
 let unknown = new Set(store.get("unknown", []));
 const base = w => w.toLowerCase();
@@ -58,11 +59,14 @@ function draw() {
       while ((n = v.lastChild)) {
         const cut = n.nodeType === 3 ? n.data.lastIndexOf(" ") : -1;
         if (cut >= 0) { end.prepend(n.data.slice(cut + 1)); n.data = n.data.slice(0, cut + 1); break; }
+        const gap = n.className === "hi" ? n.textContent.lastIndexOf(" ") : -1;
+        if (gap > 0) { end.prepend(el("span", "hi", n.textContent.slice(gap + 1))); n.textContent = n.textContent.slice(0, gap + 1); break; }
         end.prepend(n); if (n.nodeType !== 3 && n.textContent.length > 14) break;
       }
       end.append("\u00a0", lineButton("easy", "?", "यह line आसान करो")); v.append(end);
     }
     v.append(" ", lineButton("back", "↩ वापस", "इस line को वापस अपने level पर लाओ"));
+    if (own) v.append(" ", lineButton("bad", "गलत लगी?", "बताओ कि यह line गलत है"));
   });
 }
 
@@ -147,6 +151,10 @@ $("page").addEventListener("click", e => {
   if (next) step(paras[+next.dataset.p]);
   else if (e.target.closest(".back")) help(line, 0, key);
   else if (e.target.closest(".easy")) help(line, 1, key);
+  else if (e.target.closest(".bad")) {
+    const b = e.target.closest(".bad"); b.disabled = true;
+    post("api/report", { chapter: chapter.id, line: sentences.indexOf(line), level: line.level }).then(() => b.textContent = "बता दिया, शुक्रिया", x => { b.disabled = false; tell(x.message); });
+  }
   else if (w) {
     line.helped = true; remember(w.dataset.word, w.dataset.hi, line.levels[4]);
     picked = w.dataset.word; $("wordEn").textContent = picked; $("wordHi").textContent = w.dataset.hi;
@@ -168,11 +176,12 @@ async function post(url, data) {
   if (!r.ok) { const j = await r.json().catch(() => ({})); throw Error(typeof j.detail === "string" ? j.detail : "कुछ गड़बड़ हुई। फिर कोशिश करो।"); }
   return r;
 }
+function tell(text) { $("wordEn").textContent = ""; $("wordHi").textContent = text; $("wordNote").hidden = true; $("word").hidden = false; }
 const player = new Audio();
 async function say(text, lang, btn) {
   btn.disabled = true;
   try { player.src = URL.createObjectURL(await (await post("api/speak", { text, lang })).blob()); await player.play(); }
-  catch (e) { $("wordEn").textContent = ""; $("wordHi").textContent = e.message; $("wordNote").hidden = true; $("word").hidden = false; }
+  catch (e) { tell(e.message); }
   btn.disabled = false;
 }
 
@@ -192,7 +201,7 @@ function result(r, sample) {
 }
 async function send(data) {
   $("answerStatus").textContent = "जवाब देख रहे हैं…"; $("rec").disabled = true;
-  try { result(await (await post("api/answer", { chapter: chapter.id, ...data })).json()); $("answerStatus").textContent = ""; }
+  try { result(await (await post("api/answer", { chapter: chapter.id, n: chapter.n || 0, ...data })).json()); $("answerStatus").textContent = ""; }
   catch (e) { $("answerStatus").textContent = e.message; }
   $("rec").disabled = false;
 }
@@ -302,15 +311,65 @@ $("checkDone").onclick = () => {
 
 /* ---------- start ---------- */
 const SPEAKER = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/></svg>';
+
+/* ---------- a section of the student's own book ---------- */
+const place = { c: query.get("c"), s: query.get("s") || "0" };
+const partUrl = s => `api/books/${encodeURIComponent(own)}/${encodeURIComponent(place.c)}/${encodeURIComponent(s)}`;
+const goTo = (s, n) => `read.html?${new URLSearchParams({ book: own, c: place.c, s, ...(n ? { n } : {}) })}`;
+async function waitForPart() {
+  let asked = false, shown = false;
+  for (;;) {
+    let r; try { r = await fetch(partUrl(place.s)); } catch { await new Promise(f => setTimeout(f, 3000)); continue; }
+    const j = await r.json();
+    if (r.status === 200) { $("writing").hidden = true; $("page").textContent = ""; return j; }
+    if (!r.ok) throw Error(j.detail);
+    if (!shown) {
+      shown = true; $("title").textContent = j.title; $("meta").textContent = j.book; $("writing").hidden = false; document.body.classList.add("waiting");
+      if (place.s === "exercises") $("writingText").textContent = "सवाल हिंदी और English, दोनों में लिखे जा रहे हैं। कुछ seconds रुको।";
+      j.preview.forEach((t, i) => { const p = el("p", "sent ghost"); p.style.setProperty("--i", i); inked(p, t); $("page").append(p); });
+    }
+    if (j.state === "failed" && asked) throw Error(j.message);
+    if (j.state !== "making") { asked = true; await post(partUrl(place.s), {}); }
+    await new Promise(f => setTimeout(f, 1500));
+  }
+}
+function around() { // where the student is in the chapter, and the next step
+  const k = +place.s, nav = $("around"), back = el("a", "btn quiet", "Chapter की सूची"); nav.hidden = false; back.href = `library.html?book=${encodeURIComponent(own)}`;
+  const link = (href, text) => { const a = el("a", "btn", text); a.href = href; return a; };
+  if (place.s === "exercises") {
+    const n = chapter.n; nav.append(back);
+    if (n > 0) { const p = link(goTo("exercises", n - 1), "पिछला सवाल"); p.classList.add("quiet"); nav.append(p); }
+    if (n + 1 < chapter.questions.length) nav.append(link(goTo("exercises", n + 1), "अगला सवाल"));
+    return;
+  }
+  nav.append(back);
+  if (k + 1 < chapter.of) {
+    nav.append(link(goTo(k + 1), `अगला हिस्सा (${k + 2}/${chapter.of})`));
+    post(partUrl(k + 1), {}).catch(() => {}); // written while this one is being read
+  } else if (chapter.exercises) nav.append(link(goTo("exercises"), `अभ्यास: ${chapter.exercises} सवाल`));
+  const seen = store.get("read:" + own, {}); seen[place.c] = [...new Set([...(seen[place.c] || []), k])]; store.set("read:" + own, seen);
+}
 (async () => {
-  const id = new URLSearchParams(location.search).get("chapter") || "resistance";
+  const id = query.get("chapter") || "resistance";
   try {
-    if (window.DHEERE_CHAPTER) chapter = window.DHEERE_CHAPTER;
+    if (own) {
+      chapter = await waitForPart(); document.body.classList.remove("waiting"); live = true;
+      if (place.s === "exercises") {
+        const n = Math.min(Math.max(0, +query.get("n") || 0), chapter.questions.length - 1), q = chapter.questions[n];
+        document.body.classList.add("exercise");
+        chapter = { ...chapter, n, paragraphs: [], glossary: {}, terms: [], check: [], question: { hi: q.hi || q.en, en: q.hi ? q.en : "" } };
+      }
+    }
+    else if (window.DHEERE_CHAPTER) chapter = window.DHEERE_CHAPTER;
     else {
       const r = await fetch("api/chapters/" + encodeURIComponent(id)); if (!r.ok) throw 0; chapter = await r.json();
       live = (await (await fetch("api/health")).json()).live;
     }
-  } catch { $("title").textContent = "यह chapter नहीं खुला"; $("meta").textContent = "Link जाँचो या page को फिर से खोलो।"; return; }
+  } catch (e) {
+    $("writing").hidden = true; $("title").textContent = "यह chapter नहीं खुला"; $("meta").textContent = own && e.message || "Link जाँचो या page को फिर से खोलो।";
+    if (own) { document.body.classList.add("exercise"); const a = el("a", "btn", "किताबों की shelf पर जाओ"); a.href = "library.html"; $("around").append(a); $("around").hidden = false; }
+    return;
+  }
   if (chapter.source === "hi") {
     names = FROM_HINDI; hindiLevels = 3; $("endName").textContent = names[4]; $("written").hidden = false;
     $("finish").textContent = "यह पूरा पन्ना तुमने exam वाली English में, बिना मदद के पढ़ा।";
@@ -321,6 +380,12 @@ const SPEAKER = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stro
   if (keys.length) rx = new RegExp(`(?<![A-Za-z-])(?:${keys.join("|")})(?![A-Za-z-])`, "gi");
   $("title").textContent = chapter.title_hi || chapter.title;
   $("meta").textContent = [chapter.title, chapter.class && `कक्षा ${chapter.class}`, chapter.subject].filter(Boolean).join(", ");
+  if (own) {
+    $("meta").textContent = place.s === "exercises" ? `अभ्यास: सवाल ${chapter.n + 1}/${chapter.questions.length}` : `${chapter.book}, हिस्सा ${+place.s + 1}/${chapter.of}`;
+    $("written").textContent = chapter.source === "hi" ? "हर level की English और मिली-जुली हिंदी AI ने लिखी है, किताब ने नहीं। गलती हो सकती है। शक हो तो अपनी किताब को सही मानो।"
+      : "आसान levels AI ने लिखे हैं। गलती हो सकती है। शक हो तो आख़िरी level देखो, वह तुम्हारी किताब की अपनी line है।";
+    $("written").hidden = place.s === "exercises"; $("finish").textContent = $("finish").textContent.replace("पूरा पन्ना", "पूरा हिस्सा"); around();
+  }
   for (const p of chapter.paragraphs) {
     const para = el("div", "para"), group = { up: 0, done: false, lines: [], where: el("p", "where"), next: el("button", "btn quiet next") };
     for (const s of p) {
@@ -345,7 +410,11 @@ const SPEAKER = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stro
     c.append(a, `, ${chapter.credit.licence}. Dheere ने इसे अलग-अलग levels में दोबारा लिखा है। ये levels भी इसी licence पर हैं।`); $("page").append(c);
   }
   draw(); $("wordSay").hidden = !live;
-  const start = Math.min(4, Math.max(0, +store.get("level", 0) || 0));
+  let first = +store.get("level", 0) || 0;
+  if (own && query.has("lv") && !store.get("path:" + own, {})[place.c]) { // the first time a chapter opens, it starts at its place on the path
+    first = +query.get("lv") || 0; store.set("path:" + own, { ...store.get("path:" + own, {}), [place.c]: 1 }); store.set("level", first);
+  }
+  const start = Math.min(4, Math.max(0, first));
   alone = new Set(store.get("alone:" + chapter.id, []));
   store.get("up:" + chapter.id, []).forEach((u, i) => { if (paras[i]) paras[i].up = +u || 0; });
   $("slider").value = goal = start; show(start);

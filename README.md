@@ -69,6 +69,21 @@ Tests: `python -m pytest`
 Behind a reverse proxy, run uvicorn with `--proxy-headers --forwarded-allow-ips=<proxy ip>`.
 Otherwise all visitors share one daily limit.
 
+## Bring your own book
+
+`library.html` is a shelf. A student adds a PDF or photos of up to 12 pages, and Dheere works on one small piece at a time:
+
+| Step | What happens | Sarvam calls |
+|---|---|---|
+| Upload | Chapters come from the PDF's bookmarks, or its contents page. The student can correct them. | none, or a few |
+| Open a chapter | Only its pages are read, five at a time in parallel. End exercises are set apart. | Document AI |
+| Open a section | About 14 lines get their five levels. The next section is written while this one is read. | 105B, Prism |
+| Exercises | Each question in Hindi and English. The student answers first, then sees feedback. | 105B, Saaras |
+
+Each book has a secret link and its own folder in `.library/`, with its own cache, and is deleted after 7 days. Nothing a
+student uploads joins the public samples or this repo. `DAILY_LIMIT` and `DAILY_TOTAL` in `.env` cap the paid requests.
+The code is in `app/library.py`. Chapters over 45 pages must be split, and jobs run inside the one server process.
+
 ## Limits today
 
 - The *Resistance* sample was written by hand. In *Newton's Laws of Motion*, Sarvam wrote every level. 88 of its

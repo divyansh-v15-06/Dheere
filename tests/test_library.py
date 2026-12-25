@@ -1,0 +1,139 @@
+import io, json, time
+
+import pytest
+from fastapi.testclient import TestClient
+from pypdf import PdfWriter
+
+from app import library, main, sarvam
+
+JPEG = bytes.fromhex("ffd8ffc0001108000200030301110002110003110000ffd9")
+
+
+def pdf(pages=6, marks=()):
+    w, buf = PdfWriter(), io.BytesIO()
+    for _ in range(pages):
+        w.add_blank_page(300, 400)
+    for title, page in marks:
+        w.add_outline_item(title, page - 1)
+    w.write(buf)
+    return buf.getvalue()
+
+
+@pytest.fixture
+def site(monkeypatch, tmp_path):
+    monkeypatch.setattr(library, "ROOT", tmp_path / "lib")
+    monkeypatch.setattr(sarvam, "live", lambda: True)
+    monkeypatch.setattr(main, "LIMIT", 40)
+    main._used.clear()
+    return TestClient(main.app)
+
+
+def wait(get, good=lambda r: True):
+    for _ in range(200):
+        if good(r := get()):
+            return r
+        time.sleep(.02)
+    raise AssertionError(r)
+
+
+def test_bookmarks_give_chapters_without_front_matter():
+    from pypdf import PdfReader
+    found = library.from_bookmarks(PdfReader(io.BytesIO(pdf(30, [("Contents", 1), ("Motion", 3), ("Force", 12), ("Answers", 28)]))))
+    assert found == [{"title": "Motion", "from": 3, "to": 11}, {"title": "Force", "from": 12, "to": 27}]
+
+
+def test_contents_page_is_spotted_and_checked(monkeypatch):
+    text = "विषय सूची\n1 गति 1\n2 बल तथा गति के नियम १४\n3 गुरुत्वाकर्षण 29\n4 कार्य तथा ऊर्जा 40"
+    assert library.looks_like_contents(text.replace("१४", "14")) and not library.looks_like_contents("Force is 5\nmass is 2\nthe end")
+    monkeypatch.setattr(sarvam, "chat_json", lambda *a, **k: {"chapters": [
+        {"title": "गति", "page": 1}, {"title": "बल तथा गति के नियम", "page": 14}, {"title": "प्रकाश", "page": 20}, {"title": "गुरुत्वाकर्षण", "page": 999}, {"title": "कार्य तथा ऊर्जा", "page": 40}]})
+    assert library.chapters_in(text) == [("गति", 1), ("बल तथा गति के नियम", 14), ("कार्य तथा ऊर्जा", 40)]
+
+
+def test_printed_page_numbers_vote():
+    assert library.printed_offset(["cover", "contents"] + [f"{n} Physics\ntext 77 here\nmore" for n in range(1, 9)]) == 2
+    assert library.printed_offset(["a", "b"]) is None
+
+
+def test_exercises_are_set_apart():
+    lesson = "\n\n".join(["## घर्षण"] + ["यह पाठ की एक line है।"] * 20)
+    text = lesson + "\n\n## अभ्यास\n\n1. घर्षण बल किस दिशा में लगता है?\n\n2. 5 kg का box क्यों\nरुक जाता है?\n(a) पहला (b) दूसरा\n\n![Image]()\n\n*A picture of a box.*\n\n3.2 $F = ma$ से बल निकालो।"
+    left, qs = library.split_exercises(text)
+    assert left.strip() == lesson and len(qs) == 3
+    assert qs[1] == "5 kg का box क्यों रुक जाता है? (a) पहला (b) दूसरा" and qs[2].startswith("F = ma")
+    assert library.split_exercises(lesson) == (lesson, [])
+    assert len(library.split_exercises("word\n" * 20 + "## Exercises\n\n**1.1** Why does a ball stop?\n\nQ.2 Define inertia of a body.")[1]) == 2
+
+
+def test_sections_break_at_headings_and_lose_nothing():
+    paras = [["# एक"], ["a b c d."] * 10, ["# दो"], ["e f g h."] * 9, ["i j k l."] * 6, ["# तीन"], ["m n o p."] * 2]
+    out = library.split_sections(paras)
+    assert [s["title"] for s in out] == ["एक", "दो"] and [s["lines"] for s in out] == [10, 17]
+    assert [p for s in out for p in s["paras"]] == paras
+
+
+def test_photos_become_pages():
+    from pypdf import PdfReader
+    assert len(PdfReader(io.BytesIO(library.photos_to_pdf([JPEG, JPEG]))).pages) == 2
+    with pytest.raises(library.Problem):
+        library.photos_to_pdf([b"\xff\xd8nothing"])
+
+
+def test_a_book_from_upload_to_delete(site, monkeypatch):
+    page = "## घर्षण\n\n" + "\n\n".join(f"घर्षण बल गति का विरोध करता है और सतह {n} पर लगता है।" for n in range(1, 31)) + "\n\n## अभ्यास\n\n1. घर्षण बल किस दिशा में लगता है?"
+    reads, built = [], []
+    monkeypatch.setattr(sarvam, "read_pdf", lambda data, lang: reads.append(lang) or page)
+    monkeypatch.setattr(library.pipeline, "build", lambda paras, id, title, hindi, cache: built.append(cache) or {
+        "id": id, "title": title, "source": "hi" if hindi else "en", "paragraphs": [], "question": {"en": "Why?", "hi": "क्यों?"}})
+    monkeypatch.setattr(sarvam, "chat_json", lambda s, u, **k: {"1": "In which direction does friction act?"} if "exercise" in s else {"exam_english": "It acts opposite."})
+    r = site.post("/api/books", data={"title": "भौतिकी", "lang": "hi"}, files={"files": ("b.pdf", pdf(20, [("गति", 1), ("घर्षण", 9)]), "application/pdf")})
+    url = "/api/books/" + r.json()["id"]
+    b = wait(lambda: site.get(url).json(), lambda b: b["state"] == "ready")
+    assert [c["key"] for c in b["chapters"]] == ["1-8", "9-20"] and not reads  # nothing is read before it is opened
+    site.post(url + "/9-20/read")
+    b = wait(lambda: site.get(url).json(), lambda b: b["chapters"][1]["state"] == "ready")
+    assert len(reads) == 3 and b["chapters"][0]["state"] == "none" and b["chapters"][1]["exercises"] == 1
+    s = wait(lambda: site.get(url + "/9-20/0"), lambda r: r.status_code == 200).json()
+    assert s["source"] == "hi" and s["of"] == len(b["chapters"][1]["sections"]) > 1 and built[0].parent.name == r.json()["id"]
+    assert site.get(url + "/9-20/1").json()["preview"] and len(built) == 1  # looking does not start paid work
+    site.post(url + "/9-20/exercises")
+    q = wait(lambda: site.get(url + "/9-20/exercises"), lambda r: r.status_code == 200).json()
+    assert q["questions"] == [{"hi": "घर्षण बल किस दिशा में लगता है?", "en": "In which direction does friction act?"}]
+    assert site.post("/api/answer", data={"chapter": q["id"], "n": 0, "text": "ulta"}).json()["exam_english"] == "It acts opposite."
+    assert site.post("/api/answer", data={"chapter": q["id"], "n": 5, "text": "ulta"}).status_code == 404
+    assert site.post("/api/report", data={"chapter": s["id"], "line": 2, "level": 1}).status_code == 200
+    assert site.put(url + "/chapters", json=[{"title": "सब", "start": 1, "end": 99}]).status_code == 422
+    assert site.put(url + "/chapters", json=[{"title": "सब", "start": 1, "end": 20}]).json()["chapters"][0]["key"] == "1-20"
+    assert site.delete(url).status_code == 200 and site.get(url).status_code == 404
+    assert not list(library.ROOT.iterdir())
+
+
+def test_bad_uploads_and_ids(site):
+    up = lambda data: site.post("/api/books", data={"title": "x", "lang": "hi"}, files={"files": ("b.pdf", data, "application/pdf")})
+    assert up(b"hello").status_code == 422 and up(b"%PDF-1.4 broken").status_code == 422
+    for bad in ("..", "a" * 32, "resistance"):
+        assert site.get(f"/api/books/{bad}").status_code == 404
+    main._used.clear()
+    assert site.post("/api/books", headers={"content-length": "99999999"}, content=b"x").status_code == 413
+
+
+def test_old_books_are_deleted_and_other_folders_are_not(site, monkeypatch):
+    for name, made in (("a" * 32, 0), ("b" * 32, time.time()), ("notes", 0)):
+        (library.ROOT / name).mkdir(parents=True)
+        library.write(library.ROOT / name / "book.json", {"made": made})
+    library.sweep()
+    assert sorted(p.name for p in library.ROOT.iterdir()) == ["b" * 32, "notes"]
+
+
+def test_private_cache_stays_in_the_book(monkeypatch, tmp_path):
+    monkeypatch.setattr(sarvam, "patient", lambda kind, make: b"x")
+    monkeypatch.setattr(sarvam, "CACHE", tmp_path / "shared")
+    (tmp_path / "book").mkdir()
+    sarvam.use(tmp_path / "book" / "cache")
+    try:
+        sarvam._cached("chat", b"k", None)
+        sarvam.use(tmp_path / "gone" / "cache")
+        sarvam._cached("chat", b"k", None)
+    finally:
+        sarvam.use(None)
+    assert list((tmp_path / "book").rglob("*")) and not (tmp_path / "shared").exists() and not (tmp_path / "gone").exists()
