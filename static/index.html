@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Medium: वही किताब, हिंदी से English तक</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%274%27 fill=%27%23f3c83b%27/%3E%3Crect x=%2712%27 width=%278%27 height=%2732%27 fill=%27%231b3fb5%27/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <p class="brand">Medium</p>
+  <p class="promise">वही किताब। पहले हिंदी में, फिर धीरे-धीरे English में।</p>
+  <button id="openCheck" class="btn quiet">मेरा level बताओ</button>
+</header>
+
+<main>
+  <article class="copy" aria-labelledby="title">
+    <div class="label">
+      <h1 id="title"></h1>
+      <p id="meta"></p>
+    </div>
+    <div id="page"></div>
+  </article>
+
+  <section class="board" id="answer" hidden aria-labelledby="qHi">
+    <h2 id="qHi"></h2>
+    <p id="qEn" lang="en"></p>
+    <p class="how">जैसे दोस्त को समझाते हो, वैसे बोलो। हम उसे exam वाली English में लिखना दिखाएँगे।</p>
+    <div class="row">
+      <button id="rec" class="btn chalk" hidden>बोलना शुरू करो</button>
+      <button id="sample" class="btn chalkline">एक sample जवाब देखो</button>
+    </div>
+    <form id="typed" hidden>
+      <label for="typedText">या यहाँ लिखो</label>
+      <textarea id="typedText" rows="3" maxlength="1500"></textarea>
+      <button class="btn chalkline">मेरा जवाब देखो</button>
+    </form>
+    <p id="answerStatus" role="status"></p>
+    <div id="result" hidden></div>
+  </section>
+
+  <section class="recall" id="recall" hidden aria-labelledby="recallTitle">
+    <h2 id="recallTitle">याद है?</h2>
+    <div id="recallBody" aria-live="polite"></div>
+  </section>
+</main>
+
+<aside id="word" class="word" hidden aria-live="polite">
+  <div><strong id="wordEn" lang="en"></strong> <span id="wordHi"></span>
+  <p id="wordNote">अब English levels में भी इसका मतलब ऊपर दिखेगा।</p></div>
+  <button id="wordSay" class="btn small" hidden>सुनो</button>
+  <button id="wordKnown" class="btn small quiet">मुझे आता है</button>
+  <button id="wordClose" class="btn small quiet" aria-label="बंद करो">✕</button>
+</aside>
+
+<div class="scale">
+  <div class="scaleInner">
+    <p class="now"><b id="levelName"></b><span id="percent"></span></p>
+    <div class="ruler">
+      <div class="ticks" aria-hidden="true"></div>
+      <input id="slider" type="range" min="0" max="4" step="0.01" value="0" aria-label="हिंदी से English">
+    </div>
+    <div class="ends" aria-hidden="true"><span>हिंदी</span><span>किताब की English</span></div>
+  </div>
+</div>
+
+<dialog id="check" aria-labelledby="checkTitle">
+  <h2 id="checkTitle">जो words नहीं आते, उन्हें दबाओ</h2>
+  <p>ये इसी chapter के words हैं। इसी से पन्ना सही level पर खुलेगा।</p>
+  <div id="checkWords" lang="en"></div>
+  <div class="row"><button id="checkDone" class="btn">पन्ना खोलो</button><button id="checkCancel" class="btn quiet">रहने दो</button></div>
+</dialog>
+<script src="app.js"></script>
+</body>
+</html>

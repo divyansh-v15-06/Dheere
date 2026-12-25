@@ -1,0 +1,100 @@
+"""The only file that talks to Sarvam. Every paid result is cached on disk."""
+import base64, hashlib, io, json, os, time, urllib.request, zipfile
+from functools import lru_cache
+from pathlib import Path
+
+from dotenv import load_dotenv
+
+load_dotenv()
+CACHE = Path(".cache")
+
+
+def live() -> bool:
+    return bool(os.getenv("SARVAM_API_KEY"))
+
+
+@lru_cache
+def client():
+    from sarvamai import SarvamAI
+    return SarvamAI(api_subscription_key=os.environ["SARVAM_API_KEY"], timeout=90)
+
+
+def _cached(kind: str, key: bytes, make) -> bytes:
+    path = CACHE / kind / hashlib.sha256(key).hexdigest()
+    if path.exists():
+        return path.read_bytes()
+    data = make()
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_bytes(data)
+    return data
+
+
+def chat_json(system: str, user: str, cache: bool = True) -> dict:
+    """Sarvam 105B, JSON reply."""
+    def make():
+        r = client().chat.completions(
+            model="sarvam-105b",
+            messages=[{"role": "system", "content": system}, {"role": "user", "content": user}],
+            temperature=0.2, reasoning_effort="low", max_tokens=4000,
+            response_format={"type": "json_object"},
+        )
+        text = r.choices[0].message.content or ""
+        return json.dumps(json.loads(text[text.index("{"): text.rindex("}") + 1])).encode()
+    if not cache:
+        return json.loads(make())
+    return json.loads(_cached("chat", (system + "\0" + user).encode(), make))
+
+
+def same_meaning(original: str, versions: dict[str, str]) -> dict[str, float]:
+    """Sarvam Prism: probability that each version says the same thing as the original."""
+    def make():
+        r = client().decisions.create(
+            model="sarvam-prism",
+            state={"original": original, **versions},
+            questions={k: {
+                "type": "noul",
+                "instructions": f"Does '{k}' state the same scientific facts as 'original', with nothing "
+                                "wrong, reversed or missing? Simpler wording or another language is fine.",
+            } for k in versions},
+        )
+        return json.dumps({k: r.answers[k].noul for k in versions}).encode()
+    key = json.dumps([original, versions], ensure_ascii=False, sort_keys=True).encode()
+    return json.loads(_cached("prism", key, make))
+
+
+def speak(text: str, lang: str) -> bytes:
+    """Bulbul, returns WAV bytes."""
+    def make():
+        r = client().text_to_speech.convert(
+            text=text, language_code=lang, model="bulbul:v3", speaker="priya", pace=0.9,
+            output_audio_codec="wav")
+        return base64.b64decode(r.audios[0])
+    return _cached("tts", f"{lang}\0{text}".encode(), make)
+
+
+def listen(audio: bytes, filename: str, mime: str) -> str:
+    """Saaras, keeps the Hindi-English mix. Clips must be under 30 seconds. Not cached: it is a voice."""
+    r = client().speech_to_text.transcribe(
+        file=(filename, audio, mime), model="saaras:v3", mode="codemix", language_code="hi-IN")
+    return r.transcript
+
+
+def read_pdf(pdf: bytes) -> str:
+    """Document AI Parse, returns Markdown."""
+    def make():
+        job = client().doc_ai.parse(
+            file=[("chapter.pdf", pdf, "application/pdf")], language="en-IN", output_format="md")
+        for _ in range(150):
+            status = client().doc_ai.get_status(job_id=job.job_id).status.lower()
+            if status in {"completed", "partially_completed", "failed", "rejected"}:
+                break
+            time.sleep(4)
+        else:
+            raise RuntimeError("Document AI took longer than 10 minutes")
+        if status != "completed":
+            raise RuntimeError(f"Document AI could not read every page (status: {status})")
+        url = client().doc_ai.get_download_url(job_id=job.job_id).url
+        with urllib.request.urlopen(url, timeout=60) as res, zipfile.ZipFile(io.BytesIO(res.read())) as z:
+            name = next(n for n in z.namelist() if n.endswith(".md"))
+            return z.read(name)
+    return _cached("doc", pdf, make).decode()
