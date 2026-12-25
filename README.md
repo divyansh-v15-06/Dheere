@@ -1,9 +1,9 @@
-# Medium
+# Dheere
 
 **The same textbook, first in Hindi, then slowly in English.**
 
 Millions of students learn science and maths in Hindi and then have to continue in English.
-A translation keeps them dependent, and a dictionary stops them at every line. Medium keeps
+A translation keeps them dependent, and a dictionary stops them at every line. Dheere keeps
 their own textbook page and moves it from Hindi to English in five steps, as they are ready.
 
 ## What it does

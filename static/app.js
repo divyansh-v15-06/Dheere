@@ -2,8 +2,8 @@
 const $ = id => document.getElementById(id);
 const LEVELS = ["हिंदी, science के words English में", "हिंदी, आधे words English में", "आसान English, ऊपर हिंदी मतलब", "आसान English", "किताब की असली English"];
 const store = {
-  get(k, d) { try { return JSON.parse(localStorage.getItem("medium:" + k)) ?? d; } catch { return d; } },
-  set(k, v) { try { localStorage.setItem("medium:" + k, JSON.stringify(v)); } catch { /* private mode */ } },
+  get(k, d) { try { return JSON.parse(localStorage.getItem("dheere:" + k)) ?? d; } catch { return d; } },
+  set(k, v) { try { localStorage.setItem("dheere:" + k, JSON.stringify(v)); } catch { /* private mode */ } },
 };
 let chapter, live = false, value = 0, sentences = [];
 let unknown = new Set(store.get("unknown", []));
@@ -199,7 +199,7 @@ const SPEAKER = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stro
 (async () => {
   const id = new URLSearchParams(location.search).get("chapter") || "resistance";
   try {
-    if (window.MEDIUM_CHAPTER) chapter = window.MEDIUM_CHAPTER;
+    if (window.DHEERE_CHAPTER) chapter = window.DHEERE_CHAPTER;
     else {
       const r = await fetch("api/chapters/" + encodeURIComponent(id)); if (!r.ok) throw 0; chapter = await r.json();
       live = (await (await fetch("api/health")).json()).live;

@@ -8,7 +8,7 @@ from fastapi.staticfiles import StaticFiles
 
 from . import prompts, sarvam
 
-app = FastAPI(title="Medium")
+app = FastAPI(title="Dheere")
 CHAPTERS = Path("data/chapters")
 LIMIT = int(os.getenv("DAILY_LIMIT") or 40)
 _used: dict = defaultdict(int)
