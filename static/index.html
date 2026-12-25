@@ -15,12 +15,28 @@
 </header>
 
 <main>
+  <section class="welcome" id="welcome" hidden aria-labelledby="welcomeTitle">
+    <h2 id="welcomeTitle">Science तुम्हें आती है। बस English बाकी है।</h2>
+    <p>पन्ना अपने level पर पढ़ो। कोई line मुश्किल लगे तो उसे दबाओ, सिर्फ़ वही line आसान हो जाएगी।</p>
+    <div class="row"><button id="welcomeCheck" class="btn">मेरा level बताओ</button><button id="welcomeRead" class="btn quiet">सीधे पढ़ना शुरू करो</button></div>
+  </section>
+  <section class="recall review" id="review" hidden aria-labelledby="reviewTitle">
+    <h2 id="reviewTitle">पिछली बार के words, याद हैं?</h2>
+    <div id="reviewBody" aria-live="polite"></div>
+  </section>
+  <section class="terms" id="terms" hidden aria-labelledby="termsTitle">
+    <h2 id="termsTitle">Science वही है, बस नाम नया है</h2>
+    <p>पहले English नाम खुद सोचो, फिर दबाकर देखो।</p>
+    <div id="termList"></div>
+  </section>
   <article class="copy" aria-labelledby="title">
     <div class="label">
       <h1 id="title"></h1>
       <p id="meta"></p>
     </div>
     <div id="page"></div>
+    <p id="written" hidden>इस पन्ने की English Sarvam ने लिखी है, किताब ने नहीं। कोई बात अलग लगे तो अपनी किताब को सही मानो।</p>
+    <p id="finish" hidden>यह पूरा पन्ना तुमने किताब की असली English में, बिना मदद के पढ़ा।</p>
   </article>
 
   <section class="board" id="answer" hidden aria-labelledby="qHi">
@@ -45,6 +61,11 @@
     <div id="recallBody" aria-live="polite"></div>
   </section>
 </main>
+<footer class="foot">
+  <a href="./">English किताब: तार गर्म क्यों होता है?</a>
+  <a href="./?chapter=gharshan">हिंदी किताब: घर्षण</a>
+  <a href="why.html">यह क्यों बनाया?</a>
+</footer>
 
 <aside id="word" class="word" hidden aria-live="polite">
   <div><strong id="wordEn" lang="en"></strong> <span id="wordHi"></span>
@@ -56,12 +77,12 @@
 
 <div class="scale">
   <div class="scaleInner">
-    <p class="now"><b id="levelName"></b><span id="percent"></span></p>
+    <p class="now"><b id="levelName"></b><span id="progress"></span></p>
     <div class="ruler">
       <div class="ticks" aria-hidden="true"></div>
       <input id="slider" type="range" min="0" max="4" step="0.01" value="0" aria-label="हिंदी से English">
     </div>
-    <div class="ends" aria-hidden="true"><span>हिंदी</span><span>किताब की English</span></div>
+    <div class="ends" aria-hidden="true"><span>हिंदी</span><span id="endName">किताब की English</span></div>
   </div>
 </div>
 

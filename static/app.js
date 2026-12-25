@@ -1,6 +1,8 @@
 "use strict";
 const $ = id => document.getElementById(id);
 const LEVELS = ["हिंदी, science के words English में", "हिंदी, आधे words English में", "आसान English, ऊपर हिंदी मतलब", "आसान English", "किताब की असली English"];
+const FROM_HINDI = ["तुम्हारी हिंदी किताब", "हिंदी, science के words English में", "हिंदी, आधे words English में", "आसान English, ऊपर हिंदी मतलब", "Exam वाली English"];
+let names = LEVELS, hindiLevels = 2; // a Hindi book starts one level earlier
 const store = {
   get(k, d) { try { return JSON.parse(localStorage.getItem("dheere:" + k)) ?? d; } catch { return d; } },
   set(k, v) { try { localStorage.setItem("dheere:" + k, JSON.stringify(v)); } catch { /* private mode */ } },
@@ -21,20 +23,25 @@ function inked(parent, text) { // Hindi in blue ink, English in pencil grey
 function wordButton(word, meaning, showGloss) {
   const b = el("button", "w" + (showGloss ? " g" : ""));
   b.type = "button"; b.dataset.word = word; b.dataset.hi = meaning;
-  if (showGloss) { const i = el("i"); i.append(el("span", "", meaning)); b.append(i); }
+  if (showGloss) { const i = el("i"); i.append(el("span", "", meaning.split(",")[0])); b.append(i); }
   b.append(showGloss ? el("u", "", word) : word);
   return b;
+}
+function gloss(node, b) { // a meaning may hang over plain text, but not over the next meaning
+  const last = node.lastChild, prev = last?.nodeType === 3 && last.length < 4 ? last.previousSibling : last;
+  if (b.matches(".g") && prev?.matches?.(".g")) { b.classList.add("tight"); prev.classList.add("tight"); }
+  node.append(b);
 }
 function fill(node, text, level, rx) {
   node.textContent = "";
   for (const part of text.split(/(\{[^{}|]+\|[^{}|]+\})/)) {
     const g = part.match(/^\{([^{}|]+)\|([^{}|]+)\}$/);
-    if (g) { node.append(wordButton(g[1], g[2], true)); continue; }
+    if (g) { gloss(node, wordButton(g[1], g[2], true)); continue; }
     let last = 0;
     for (const m of part.matchAll(rx)) {
       inked(node, part.slice(last, m.index));
       const meaning = glossary.get(base(m[0]));
-      node.append(wordButton(m[0], meaning, level >= 2 && unknown.has(base(m[0])) && meaning.length < 22));
+      gloss(node, wordButton(m[0], meaning, level >= hindiLevels && unknown.has(base(m[0])) && meaning.length < 22));
       last = m.index + m[0].length;
     }
     inked(node, part.slice(last));
@@ -42,33 +49,79 @@ function fill(node, text, level, rx) {
 }
 let glossary = new Map(), rx = /$^/g;
 
+function lineButton(cls, text, label) { const b = el("button", "line " + cls, text); b.type = "button"; b.setAttribute("aria-label", label); return b; }
 function draw() {
-  for (const s of sentences) s.vers.forEach((v, i) => { v.lang = i < 2 ? "hi" : "en"; fill(v, s.levels[i], i, rx); });
+  for (const s of sentences) s.vers.forEach((v, i) => {
+    v.lang = i < hindiLevels ? "hi" : "en"; fill(v, s.levels[i], i, rx);
+    if (i > 0) { // keep the button beside the last word, never alone on a new line
+      const end = el("span", "end"); let n;
+      while ((n = v.lastChild)) {
+        const cut = n.nodeType === 3 ? n.data.lastIndexOf(" ") : -1;
+        if (cut >= 0) { end.prepend(n.data.slice(cut + 1)); n.data = n.data.slice(0, cut + 1); break; }
+        end.prepend(n); if (n.nodeType !== 3 && n.textContent.length > 14) break;
+      }
+      end.append("\u00a0", lineButton("easy", "?", "यह line आसान करो")); v.append(end);
+    }
+    v.append(" ", lineButton("back", "↩ वापस", "इस line को वापस अपने level पर लाओ"));
+  });
 }
-const share = t => { const p = t.replace(/\{([^|{}]+)\|[^}]+\}/g, "$1"); const en = (p.match(/[A-Za-z]+/g) || []).length, hi = (p.match(/[\u0900-\u097F]+/g) || []).filter(x => x !== "।").length; return [en, en + hi]; };
 
-/* ---------- slider: sentences change one by one, top to bottom, as you drag ---------- */
+/* ---------- levels: the slider sets the page, a paragraph can step up, one line can step down ---------- */
+const clamp = n => Math.min(4, Math.max(0, n));
+const paraLevel = p => clamp(Math.round(value) + p.up);
+let paras = [], alone = new Set(); // alone: original lines the student says they read without help
 function show(v) {
   value = v;
   const low = Math.min(3, Math.floor(v)), part = v - low, n = sentences.length;
-  let en = 0, all = 0;
   sentences.forEach((s, i) => {
-    const lv = part >= (i + 1) / n - 1e-9 ? low + 1 : low;
-    if (s.level !== lv) {
-      s.vers.forEach((e, k) => { e.classList.toggle("on", k === lv); e.setAttribute("aria-hidden", k !== lv); });
-      s.level = lv;
-    }
-    const [a, b] = share(s.levels[lv]); en += a; all += b;
+    const lv = clamp(clamp((part >= (i + 1) / n - 1e-9 ? low + 1 : low) + s.para.up) - s.down);
+    s.box.classList.toggle("helped", s.down > 0);
+    if (s.level !== lv) { s.vers.forEach((e, k) => e.classList.toggle("on", k === lv)); s.level = lv; }
   });
   const near = Math.round(v);
-  $("levelName").textContent = LEVELS[near];
-  $("percent").textContent = Math.round(100 * en / all) + "% English";
-  $("slider").setAttribute("aria-valuetext", LEVELS[near]);
+  $("levelName").textContent = names[near];
+  $("slider").setAttribute("aria-valuetext", names[near]);
+  paras.forEach(showStep);
+  const read = sentences.filter(s => alone.has(s.levels[4])).length;
+  $("progress").textContent = read ? `${read}/${n} lines बिना मदद के` : "";
+  $("finish").hidden = !n || read < n;
+}
+function showStep(p) {
+  const lv = paraLevel(p), helped = p.done ? p.lines.filter(s => !alone.has(s.levels[4])).length : 0;
+  p.where.textContent = p.done
+    ? (helped ? `${p.lines.length} में से ${p.lines.length - helped} lines बिना मदद के। जो बचीं, उन्हें एक बार फिर पढ़ो।` : `यह हिस्सा तुमने ${names[4]} में पढ़ा।`)
+    : names[lv];
+  p.next.hidden = p.done && !helped;
+  p.next.textContent = p.done ? "फिर से पढ़ो" : lv < 4 ? "समझ आ गया, एक step आगे" : "यह हिस्सा पढ़ लिया";
+}
+function fresh(p) { p.done = false; p.lines.forEach(s => { s.down = 0; s.helped = false; }); }
+function step(p) {
+  if (p.done) fresh(p);
+  else if (paraLevel(p) < 4) { p.up++; fresh(p); }
+  else {
+    p.done = true;
+    for (const s of p.lines) s.helped || s.down || s.vers[4].querySelector(".g") ? alone.delete(s.levels[4]) : alone.add(s.levels[4]);
+    store.set("alone:" + chapter.id, [...alone]);
+  }
+  const least = Math.min(...paras.map(q => paraLevel(q))) - Math.round(value);
+  if (least > 0) { // every paragraph has moved on, so the ruler moves too
+    const now = paras.map(paraLevel);
+    value = goal = Math.round(value) + least; $("slider").value = value; store.set("level", value);
+    paras.forEach((q, i) => q.up = now[i] - value);
+  }
+  store.set("up:" + chapter.id, paras.map(q => q.up));
+  show(value);
+}
+function wholePage() { paras.forEach(p => { p.up = 0; fresh(p); }); store.set("up:" + chapter.id, []); }
+function help(s, by, keyboard) {
+  s.down = by ? s.down + by : 0; if (by) s.helped = true;
+  show(value);
+  if (keyboard) (s.vers[s.level].querySelector(".back") || s.box).focus();
 }
 let raf, goal = 0;
 function glide(to) {
   goal = to;
-  cancelAnimationFrame(raf);
+  cancelAnimationFrame(raf); wholePage();
   const from = value, t0 = performance.now(), ms = matchMedia("(prefers-reduced-motion:reduce)").matches ? 0 : 180 + 260 * Math.abs(to - from);
   const step = t => {
     const k = ms ? Math.min(1, Math.max(0, t - t0) / ms) : 1, v = k === 1 ? to : from + (to - from) * k;
@@ -77,7 +130,7 @@ function glide(to) {
   };
   raf = requestAnimationFrame(step);
 }
-$("slider").addEventListener("input", e => { cancelAnimationFrame(raf); show(+e.target.value); goal = Math.round(value); });
+$("slider").addEventListener("input", e => { cancelAnimationFrame(raf); wholePage(); show(+e.target.value); goal = Math.round(value); });
 $("slider").addEventListener("change", e => glide(Math.round(+e.target.value)));
 $("slider").addEventListener("keydown", e => {
   const d = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1 }[e.key];
@@ -89,18 +142,23 @@ $("slider").addEventListener("keydown", e => {
 function setUnknown(w, on) { on ? unknown.add(base(w)) : unknown.delete(base(w)); store.set("unknown", [...unknown]); draw(); }
 let picked;
 $("page").addEventListener("click", e => {
-  const w = e.target.closest(".w"), s = e.target.closest(".say");
-  if (w) {
+  const w = e.target.closest(".w"), s = e.target.closest(".say"), next = e.target.closest(".next");
+  const line = sentences[e.target.closest(".sent")?.dataset.i], key = e.detail === 0;
+  if (next) step(paras[+next.dataset.p]);
+  else if (e.target.closest(".back")) help(line, 0, key);
+  else if (e.target.closest(".easy")) help(line, 1, key);
+  else if (w) {
+    line.helped = true; remember(w.dataset.word, w.dataset.hi, line.levels[4]);
     picked = w.dataset.word; $("wordEn").textContent = picked; $("wordHi").textContent = w.dataset.hi;
     $("wordNote").hidden = !glossary.has(base(picked)) || w.dataset.hi.length >= 22;
     $("word").hidden = false; setUnknown(picked, true);
   } else if (s) {
     const x = sentences[+s.dataset.i];
-    say(x.levels[x.level].replace(/\{([^|{}]+)\|[^}]+\}/g, "$1"), x.level < 2 ? "hi-IN" : "en-IN", s);
-  }
+    say(x.levels[x.level].replace(/\{([^|{}]+)\|[^}]+\}/g, "$1"), x.level < hindiLevels ? "hi-IN" : "en-IN", s);
+  } else if (e.target.closest(".ver") && line.level > 0 && !String(getSelection())) help(line, 1);
 });
 $("wordClose").onclick = () => $("word").hidden = true;
-$("wordKnown").onclick = () => { setUnknown(picked, false); $("word").hidden = true; };
+$("wordKnown").onclick = () => { setUnknown(picked, false); forget(picked); show(value); $("word").hidden = true; };
 $("wordSay").onclick = e => say(picked, "en-IN", e.currentTarget);
 document.addEventListener("keydown", e => { if (e.key === "Escape") $("word").hidden = true; });
 
@@ -124,6 +182,7 @@ function result(r, sample) {
   const box = $("result"); box.textContent = ""; box.hidden = false;
   const a = el("div"); a.append(el("h3", "", sample ? "Sample: एक student ने यह बोला" : "तुमने यह कहा"), el("p", "", r.said));
   const b = el("div"); b.append(el("h3", "", "Exam में ऐसे लिखो")); const p = el("p", "en", r.exam_english); p.lang = "en"; b.append(p);
+  if (!r.exam_english) b.replaceChildren(el("p", "", "कोई बात नहीं। नीचे का point देखो, ऊपर वह line फिर से पढ़ो, और अपने शब्दों में बोलो।"));
   box.append(a, b);
   if (r.fix) { const f = el("div"); f.append(el("h3", "", "यह ठीक करो"), el("p", "", r.fix)); box.append(f); }
   const pair = el("div", "pair");
@@ -157,12 +216,37 @@ $("rec").onclick = async () => {
 $("typed").onsubmit = e => { e.preventDefault(); const text = $("typedText").value.trim(); text ? send({ text }) : $("typedText").focus(); };
 $("sample").onclick = () => { $("answerStatus").textContent = ""; result(chapter.question.sample, true); };
 
+/* ---------- words come back: next day, then after 3 and 7 days ---------- */
+const today = () => Math.floor((Date.now() - new Date().getTimezoneOffset() * 6e4) / 864e5);
+const GAPS = [1, 3, 7];
+let saved = store.get("words", {});
+function remember(word, hi, line) {
+  const k = base(word); saved[k] = { word: k, hi, line: saved[k]?.line || line, step: 0, due: today() + GAPS[0] }; store.set("words", saved);
+}
+function forget(word) { delete saved[base(word)]; store.set("words", saved); }
+function dueQuestions() {
+  const meanings = [...new Set([...Object.values(saved).map(w => w.hi), ...glossary.values()])].filter(m => m.length < 22);
+  return Object.values(saved).filter(w => w.due <= today()).slice(0, 7).map(w => {
+    const wrong = meanings.filter(m => m !== w.hi).sort(() => Math.random() - .5).slice(0, 2), answer = Math.floor(Math.random() * (wrong.length + 1));
+    const options = [...wrong]; options.splice(answer, 0, w.hi);
+    const at = w.line.toLowerCase().indexOf(w.word); // the simple-English words are not in the book's own line
+    return { word: w.word, text: at < 0 ? "___" : w.line.slice(0, at) + "___" + w.line.slice(at + w.word.length), options, answer };
+  }).filter(q => q.options.length === 3);
+}
+function reviewed(q, ok) {
+  const w = saved[base(q.word)]; if (!w) return;
+  w.step = ok ? w.step + 1 : 0;
+  if (w.step >= GAPS.length) return forget(q.word);
+  w.due = today() + GAPS[w.step]; store.set("words", saved);
+}
+
 /* ---------- recall ---------- */
-function recall(i = 0, score = 0) {
-  const box = $("recallBody"), qs = chapter.recall; box.textContent = "";
+function recall(box, qs, answered, again, i = 0, score = 0) {
+  box.textContent = "";
   if (i === qs.length) {
-    box.append(el("p", "cloze", `${qs.length} में से ${score} सही।`), el("p", "", score === qs.length ? "ये words अब पक्के हैं। Slider को एक level आगे ले जाओ।" : "जो छूटे, उनका मतलब अब English पन्ने पर ऊपर दिखेगा।"));
-    const again = el("button", "btn quiet", "फिर से करो"); again.style.marginTop = "1rem"; again.onclick = () => recall(); box.append(again); return;
+    box.append(el("p", "cloze", `${qs.length} में से ${score} सही।`), el("p", "", score === qs.length ? "ये words याद हैं। अब पन्ने पर एक step आगे बढ़ो।" : "जो छूटे, वे कल फिर आएँगे।"));
+    if (again) { const b = el("button", "btn quiet", "फिर से करो"); b.style.marginTop = "1rem"; b.onclick = () => recall(box, qs, answered, again); box.append(b); }
+    return;
   }
   const q = qs[i], line = el("p", "cloze"); line.lang = "en";
   const [a, b] = q.text.split("___"); const m = el("b", "", q.word); m.style.fontWeight = 400; m.style.textDecoration = "underline"; line.append(a, m, b);
@@ -172,15 +256,37 @@ function recall(i = 0, score = 0) {
     x.onclick = () => {
       const ok = k === q.answer; [...opts.children].forEach((c, j) => { c.disabled = true; if (j === q.answer) c.classList.add("right"); });
       if (!ok) x.classList.add("wrong");
-      setUnknown(q.word, !ok); if (ok) score++; next.hidden = false; next.focus();
+      setUnknown(q.word, !ok); answered(q, ok); show(value); if (ok) score++; next.hidden = false; next.focus({ preventScroll: true });
     };
     opts.append(x);
   });
-  next.onclick = () => recall(i + 1, score);
+  next.onclick = () => recall(box, qs, answered, again, i + 1, score);
   box.append(el("p", "", `Word ${i + 1} / ${qs.length}: इसका मतलब क्या है?`), line, opts, next);
 }
 
+/* ---------- Hindi book: the same science, its English name ---------- */
+function showTerms(terms) {
+  const box = $("termList");
+  terms.forEach((t, i) => {
+    const b = el("button", "term"), en = el("span", "termEn", "?"); en.lang = "en"; b.type = "button";
+    b.append(el("span", "hi", t.hi), en);
+    b.onclick = () => {
+      en.textContent = t.en; b.classList.add("open");
+      remember(t.en, t.hi, sentences.find(s => s.levels[4].toLowerCase().includes(base(t.en)))?.levels[4] || "");
+      if (live) say(t.en, "en-IN", b);
+    };
+    b.hidden = i >= 8; box.append(b);
+  });
+  if (terms.length > 8) {
+    const more = el("button", "btn quiet small", `बाकी ${terms.length - 8} नाम`); more.type = "button";
+    more.onclick = () => { [...box.children].forEach(b => b.hidden = false); more.remove(); }; box.append(more);
+  }
+  $("terms").hidden = false;
+}
+
 /* ---------- find my level ---------- */
+$("welcomeRead").onclick = () => { $("welcome").hidden = true; store.set("seen", true); };
+$("welcomeCheck").onclick = () => $("openCheck").click();
 $("openCheck").onclick = () => {
   const box = $("checkWords"); box.textContent = "";
   chapter.check.forEach(w => { const b = el("button", "opt", w); b.type = "button"; b.setAttribute("aria-pressed", "false"); b.onclick = () => b.setAttribute("aria-pressed", b.getAttribute("aria-pressed") !== "true"); box.append(b); });
@@ -190,7 +296,7 @@ $("checkCancel").onclick = () => $("check").close();
 $("checkDone").onclick = () => {
   const all = [...$("checkWords").children], miss = all.filter(b => b.getAttribute("aria-pressed") === "true"), r = miss.length / all.length;
   all.forEach(b => miss.includes(b) ? unknown.add(base(b.textContent)) : unknown.delete(base(b.textContent)));
-  store.set("unknown", [...unknown]); draw(); $("check").close(); scrollTo({ top: 0 });
+  store.set("unknown", [...unknown]); draw(); $("check").close(); $("welcomeRead").click(); scrollTo({ top: 0 });
   glide(r === 0 ? 4 : r <= .25 ? 3 : r <= .6 ? 2 : r < .9 ? 1 : 0);
 };
 
@@ -205,28 +311,49 @@ const SPEAKER = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stro
       live = (await (await fetch("api/health")).json()).live;
     }
   } catch { $("title").textContent = "यह chapter नहीं खुला"; $("meta").textContent = "Link जाँचो या page को फिर से खोलो।"; return; }
+  if (chapter.source === "hi") {
+    names = FROM_HINDI; hindiLevels = 3; $("endName").textContent = names[4]; $("written").hidden = false;
+    $("finish").textContent = "यह पूरा पन्ना तुमने exam वाली English में, बिना मदद के पढ़ा।";
+    for (const t of chapter.terms) chapter.glossary[t.en] ??= t.hi;
+  }
   glossary = new Map(Object.entries(chapter.glossary).map(([k, v]) => [base(k), v]));
   const keys = [...glossary.keys()].sort((a, b) => b.length - a.length).map(k => k.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
   if (keys.length) rx = new RegExp(`(?<![A-Za-z-])(?:${keys.join("|")})(?![A-Za-z-])`, "gi");
   $("title").textContent = chapter.title_hi || chapter.title;
   $("meta").textContent = [chapter.title, chapter.class && `कक्षा ${chapter.class}`, chapter.subject].filter(Boolean).join(", ");
   for (const p of chapter.paragraphs) {
-    const para = el("div", "para");
+    const para = el("div", "para"), group = { up: 0, done: false, lines: [], where: el("p", "where"), next: el("button", "btn quiet next") };
     for (const s of p) {
       if (s.formula) { const f = el("p", "formula", s.formula); f.lang = "en"; para.append(f); continue; }
-      const box = el("div", "sent"), vers = s.levels.map(() => { const v = el("p", "ver"); v.setAttribute("aria-hidden", "true"); return v; });
+      const box = el("div", "sent"), vers = s.levels.map(() => { return el("p", "ver"); });
       box.append(...vers);
       if (live) { const b = el("button", "say"); b.innerHTML = SPEAKER; b.dataset.i = sentences.length; b.setAttribute("aria-label", "यह line सुनो"); box.append(b); }
-      sentences.push({ levels: s.levels, vers, level: -1 }); para.append(box);
+      box.dataset.i = sentences.length;
+      const line = { levels: s.levels, vers, box, para: group, level: -1, down: 0, helped: false };
+      sentences.push(line); group.lines.push(line); para.append(box);
+    }
+    if (group.lines.length) {
+      group.next.type = "button"; group.next.dataset.p = paras.length; group.where.setAttribute("role", "status");
+      const row = el("div", "step"); row.append(group.next, group.where); para.append(row); paras.push(group);
     }
     $("page").append(para);
   }
   draw(); $("wordSay").hidden = !live;
-  const start = Math.min(4, Math.max(0, +store.get("level", 0) || 0)); $("slider").value = goal = start; show(start);
+  const start = Math.min(4, Math.max(0, +store.get("level", 0) || 0));
+  alone = new Set(store.get("alone:" + chapter.id, []));
+  store.get("up:" + chapter.id, []).forEach((u, i) => { if (paras[i]) paras[i].up = +u || 0; });
+  $("slider").value = goal = start; show(start);
+  if (chapter.source === "hi" && chapter.terms.length) showTerms(chapter.terms);
   if (chapter.question) {
     $("answer").hidden = false; $("qHi").textContent = chapter.question.hi; $("qEn").textContent = chapter.question.en;
     $("rec").hidden = !(live && window.MediaRecorder && navigator.mediaDevices); $("typed").hidden = !live; $("sample").hidden = !chapter.question.sample;
   }
-  if (chapter.recall?.length) { $("recall").hidden = false; recall(); }
+  if (chapter.recall?.length) {
+    $("recall").hidden = false;
+    recall($("recallBody"), chapter.recall, (q, ok) => { if (!ok) remember(q.word, q.options[q.answer], sentences.find(s => s.levels[4].toLowerCase().includes(base(q.word)))?.levels[4] || ""); }, true);
+  }
+  const due = dueQuestions();
+  if (due.length) { $("review").hidden = false; recall($("reviewBody"), due, reviewed, false); }
+  $("welcome").hidden = store.get("seen", false); $("welcomeCheck").hidden = !chapter.check?.length;
   $("openCheck").hidden = !chapter.check?.length;
 })();
