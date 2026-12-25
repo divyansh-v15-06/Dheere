@@ -1,0 +1,221 @@
+{
+ "id": "gharshan",
+ "title": "Friction",
+ "title_hi": "घर्षण",
+ "source": "hi",
+ "paragraphs": [
+  [
+   {
+    "levels": [
+     "जब एक वस्तु दूसरी वस्तु की सतह पर गति करती है, तो उनके बीच गति का विरोध करने वाला एक बल उत्पन्न होता है, जिसे घर्षण बल कहते हैं।",
+     "जब एक object दूसरी object की surface पर motion करती है, तो उनके बीच motion का resistance करने वाला एक force उत्पन्न होता है, जिसे frictional force कहते हैं।",
+     "जब एक object दूसरी object की surface पर motion करती है, तब उनके बीच motion का opposition करने वाला एक force generate होता है, जिसे frictional force बोला जाता है।",
+     "When one object {moves|चलती है} on the surface of another object, a force opposing the motion arises between them, which is called frictional force.",
+     "When one object moves on the surface of another object, a force opposing the motion arises between them, which is called frictional force."
+    ],
+    "scores": {
+     "l1": 0.967532217502594,
+     "l2": 0.9706008434295654,
+     "l3": 0.9754122197628021,
+     "en": 0.972074817866087
+    }
+   },
+   {
+    "levels": [
+     "घर्षण बल की दिशा सदैव सापेक्ष गति की दिशा के विपरीत होती है।",
+     "Frictional force की direction सदैव relative motion की direction के विपरीत होती है।",
+     "Frictional force की direction relative motion की direction के विपरीत ही रहती है।",
+     "The direction of the frictional force is always {opposite|उलट} to the direction of relative motion.",
+     "The direction of the frictional force is always opposite to that of the relative motion."
+    ],
+    "scores": {
+     "l1": 0.9633874893188477,
+     "l2": 0.9743251204490662,
+     "l3": 0.9741903785616159,
+     "en": 0.9751560427248478
+    }
+   },
+   {
+    "levels": [
+     "घर्षण बल का परिमाण अभिलंब बल के समानुपाती होता है तथा संपर्क में आने वाली सतहों की प्रकृति पर निर्भर करता है।",
+     "Frictional force का magnitude normal force के समानुपाती होता है और contact में आने वाली surfaces की nature पर depend करता है।",
+     "Frictional force का magnitude normal force के proportional होता है और contact में आने वाली surfaces की nature पर depend करता है।",
+     "The magnitude of the frictional force is proportionate to the normal force and depends on the nature of the surfaces coming in contact.",
+     "The magnitude of the frictional force is proportional to the normal force and depends on the nature of surfaces."
+    ],
+    "scores": {
+     "l1": 0.9738828539848328,
+     "l2": 0.9752545356750488,
+     "en": 0.9757742714136839,
+     "l3": 0.9771379586309195
+    }
+   }
+  ],
+  [
+   {
+    "levels": [
+     "यह संपर्क क्षेत्रफल पर निर्भर नहीं करता।",
+     "Contact area पर यह निर्भर नहीं करता।",
+     "यह contact area पर depend नहीं करता।",
+     "It does not depend on the contact {area|क्षेत्रफल}.",
+     "It does not depend on the contact area."
+    ],
+    "scores": {
+     "l1": 0.9594013094902039,
+     "l2": 0.9642972350120544,
+     "l3": 0.9722571074962616,
+     "en": 0.9720920324325562
+    }
+   },
+   {
+    "levels": [
+     "5 kg द्रव्यमान की वस्तु को धकेलने पर घर्षण के कारण उसकी गतिज ऊर्जा ऊष्मा में परिवर्तित हो जाती है।",
+     "5 kg mass की object को push करने पर friction के कारण उसकी kinetic energy heat में convert हो जाती है।",
+     "जब 5 kg mass वाली object को push किया जाता है तो friction के कारण उसकी kinetic energy heat में change हो जाती है।",
+     "When an object of 5 kg mass is pushed, its kinetic energy is converted to heat due to friction.",
+     "When an object of mass 5 kg is pushed, its kinetic energy is converted to heat due to friction."
+    ],
+    "scores": {
+     "l1": 0.9784564971923828,
+     "l2": 0.9598544836044312,
+     "l3": 0.9763654470443726,
+     "en": 0.9773309230804443
+    }
+   }
+  ]
+ ],
+ "glossary": {
+  "moves": "चलती है",
+  "opposite": "विपरीत",
+  "depends": "निर्भर",
+  "contact": "संपर्क",
+  "area": "क्षेत्रफल",
+  "pushed": "धकेलना"
+ },
+ "terms": [
+  {
+   "hi": "वस्तु",
+   "en": "object"
+  },
+  {
+   "hi": "सतह",
+   "en": "surface"
+  },
+  {
+   "hi": "गति",
+   "en": "motion"
+  },
+  {
+   "hi": "बल",
+   "en": "force"
+  },
+  {
+   "hi": "घर्षण बल",
+   "en": "frictional force"
+  },
+  {
+   "hi": "दिशा",
+   "en": "direction"
+  },
+  {
+   "hi": "सापेक्ष गति",
+   "en": "relative motion"
+  },
+  {
+   "hi": "परिमाण",
+   "en": "magnitude"
+  },
+  {
+   "hi": "प्रकृति",
+   "en": "nature"
+  },
+  {
+   "hi": "संपर्क",
+   "en": "contact"
+  },
+  {
+   "hi": "क्षेत्रफल",
+   "en": "area"
+  },
+  {
+   "hi": "द्रव्यमान",
+   "en": "mass"
+  },
+  {
+   "hi": "घर्षण",
+   "en": "friction"
+  },
+  {
+   "hi": "गतिज ऊर्जा",
+   "en": "kinetic energy"
+  },
+  {
+   "hi": "ऊष्मा",
+   "en": "heat"
+  }
+ ],
+ "check": [
+  "moves",
+  "opposite",
+  "depends",
+  "contact",
+  "area",
+  "pushed"
+ ],
+ "recall": [
+  {
+   "text": "When one object ___ on the surface of another object, a force opposing the motion arises between them, which is called frictional force.",
+   "word": "moves",
+   "options": [
+    "चलती है",
+    "विपरीत",
+    "निर्भर"
+   ],
+   "answer": 0
+  },
+  {
+   "text": "The direction of the frictional force is always ___ to that of the relative motion.",
+   "word": "opposite",
+   "options": [
+    "निर्भर",
+    "विपरीत",
+    "संपर्क"
+   ],
+   "answer": 1
+  },
+  {
+   "text": "The magnitude of the frictional force is proportional to the normal force and ___ on the nature of surfaces.",
+   "word": "depends",
+   "options": [
+    "संपर्क",
+    "क्षेत्रफल",
+    "निर्भर"
+   ],
+   "answer": 2
+  },
+  {
+   "text": "It does not depend on the ___ area.",
+   "word": "contact",
+   "options": [
+    "संपर्क",
+    "क्षेत्रफल",
+    "धकेलना"
+   ],
+   "answer": 0
+  },
+  {
+   "text": "It does not depend on the contact ___.",
+   "word": "area",
+   "options": [
+    "धकेलना",
+    "क्षेत्रफल",
+    "चलती है"
+   ],
+   "answer": 1
+  }
+ ],
+ "question": {
+  "en": "When an object moves on another, how does friction direction relate to motion?",
+  "hi": "जब एक object दूसरे के ऊपर move करता है, तो friction की direction motion से कैसे related है?"
+ }
+}

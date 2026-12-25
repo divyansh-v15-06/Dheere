@@ -46,20 +46,35 @@ def chat_json(system: str, user: str, cache: bool = True) -> dict:
 
 
 def same_meaning(original: str, versions: dict[str, str]) -> dict[str, float]:
-    """Sarvam Prism: probability that each version says the same thing as the original."""
+    """Sarvam Prism: probability that each version keeps the original's meaning and adds nothing to it."""
     def make():
         r = client().decisions.create(
             model="sarvam-prism",
             state={"original": original, **versions},
-            questions={k: {
-                "type": "noul",
-                "instructions": f"Does '{k}' state the same scientific facts as 'original', with nothing "
-                                "wrong, reversed or missing? Simpler wording or another language is fine.",
-            } for k in versions},
+            questions={q: {"type": "noul", "instructions": text} for k in versions for q, text in (
+                (k, f"Does '{k}' state the same scientific facts as 'original', with nothing "
+                    "wrong, reversed or missing? Simpler wording or another language is fine."),
+                (k + "_adds", f"Does '{k}' make any claim, reason or definition that 'original' does not make?"),
+                (k + "_grammar", f"Is '{k}' a complete sentence with correct grammar? Hindi with English science words is fine."),
+            )},
         )
-        return json.dumps({k: r.answers[k].noul for k in versions}).encode()
-    key = json.dumps([original, versions], ensure_ascii=False, sort_keys=True).encode()
+        score = {k: min(r.answers[k].noul, 1 - r.answers[k + "_adds"].noul) for k in versions}
+        for k in versions:
+            if (g := r.answers[k + "_grammar"].noul) < 0.5:
+                score[k] = min(score[k], g)
+        return json.dumps(score).encode()
+    key = json.dumps(["adds+grammar", original, versions], ensure_ascii=False, sort_keys=True).encode()
     return json.loads(_cached("prism", key, make))
+
+
+def answerable(passage: str, question: str) -> float:
+    """Sarvam Prism: probability that the page itself answers the question."""
+    def make():
+        r = client().decisions.create(
+            model="sarvam-prism", state={"passage": passage, "question": question},
+            questions={"q": {"type": "noul", "instructions": "Does 'passage' itself state the full answer to 'question'?"}})
+        return json.dumps(r.answers["q"].noul).encode()
+    return json.loads(_cached("prism", f"answerable\0{passage}\0{question}".encode(), make))
 
 
 def speak(text: str, lang: str) -> bytes:
@@ -75,15 +90,15 @@ def speak(text: str, lang: str) -> bytes:
 def listen(audio: bytes, filename: str, mime: str) -> str:
     """Saaras, keeps the Hindi-English mix. Clips must be under 30 seconds. Not cached: it is a voice."""
     r = client().speech_to_text.transcribe(
-        file=(filename, audio, mime), model="saaras:v3", mode="codemix", language_code="hi-IN")
+        file=(filename, audio, mime), model="saaras:v4", mode="codemix", language_code="hi-IN")
     return r.transcript
 
 
-def read_pdf(pdf: bytes) -> str:
+def read_pdf(pdf: bytes, language: str = "en-IN") -> str:
     """Document AI Parse, returns Markdown."""
     def make():
         job = client().doc_ai.parse(
-            file=[("chapter.pdf", pdf, "application/pdf")], language="en-IN", output_format="md")
+            file=[("chapter.pdf", pdf, "application/pdf")], language=language, output_format="md")
         for _ in range(150):
             status = client().doc_ai.get_status(job_id=job.job_id).status.lower()
             if status in {"completed", "partially_completed", "failed", "rejected"}:
@@ -97,4 +112,4 @@ def read_pdf(pdf: bytes) -> str:
         with urllib.request.urlopen(url, timeout=60) as res, zipfile.ZipFile(io.BytesIO(res.read())) as z:
             name = next(n for n in z.namelist() if n.endswith(".md"))
             return z.read(name)
-    return _cached("doc", pdf, make).decode()
+    return _cached("doc", pdf if language == "en-IN" else language.encode() + pdf, make).decode()
