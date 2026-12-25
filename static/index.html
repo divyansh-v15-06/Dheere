@@ -3,95 +3,171 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Dheere: वही किताब, हिंदी से English तक</title>
+<title>Dheere: Science आती थी, फिर किताब English में आ गई</title>
+<meta name="description" content="Dheere takes a Hindi-medium student's own science page from Hindi to English, a little at a time.">
+<script>if (new URLSearchParams(location.search).has("chapter")) location.replace("read.html" + location.search);
+if (!matchMedia("(prefers-reduced-motion:reduce)").matches) document.documentElement.classList.add("wait");</script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%274%27 fill=%27%23f3c83b%27/%3E%3Crect x=%2712%27 width=%278%27 height=%2732%27 fill=%27%231b3fb5%27/%3E%3C/svg%3E">
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="story.css">
 </head>
-<body>
+<body class="story">
 <header class="top">
   <p class="brand">Dheere</p>
   <p class="promise">वही किताब। पहले हिंदी में, फिर धीरे-धीरे English में।</p>
-  <button id="openCheck" class="btn quiet">मेरा level बताओ</button>
+  <nav aria-label="इस पन्ने पर"><a href="#beats">कहानी</a><a href="#proof">आँकड़े</a><a href="#how">तरीका</a><a href="#goals">आगे का रास्ता</a></nav>
+  <a class="btn quiet" href="#books">सीधे पढ़ना शुरू करो</a>
 </header>
-
 <main>
-  <section class="welcome" id="welcome" hidden aria-labelledby="welcomeTitle">
-    <h2 id="welcomeTitle">Science तुम्हें आती है। बस English बाकी है।</h2>
-    <p>पन्ना अपने level पर पढ़ो। कोई line मुश्किल लगे तो उसे दबाओ, सिर्फ़ वही line आसान हो जाएगी।</p>
-    <div class="row"><button id="welcomeCheck" class="btn">मेरा level बताओ</button><button id="welcomeRead" class="btn quiet">सीधे पढ़ना शुरू करो</button></div>
-  </section>
-  <section class="recall review" id="review" hidden aria-labelledby="reviewTitle">
-    <h2 id="reviewTitle">पिछली बार के words, याद हैं?</h2>
-    <div id="reviewBody" aria-live="polite"></div>
-  </section>
-  <section class="terms" id="terms" hidden aria-labelledby="termsTitle">
-    <h2 id="termsTitle">Science वही है, बस नाम नया है</h2>
-    <p>पहले English नाम खुद सोचो, फिर दबाकर देखो।</p>
-    <div id="termList"></div>
-  </section>
-  <article class="copy" aria-labelledby="title">
-    <div class="label">
-      <h1 id="title"></h1>
-      <p id="meta"></p>
-    </div>
-    <div id="page"></div>
-    <p id="written" hidden>इस पन्ने की English Sarvam ने लिखी है, किताब ने नहीं। कोई बात अलग लगे तो अपनी किताब को सही मानो।</p>
-    <p id="finish" hidden>यह पूरा पन्ना तुमने किताब की असली English में, बिना मदद के पढ़ा।</p>
-  </article>
+  <div class="copy">
+    <section class="open" id="open">
+      <div class="tell">
+      <h1><span id="h1a">Science आती थी।</span> <span id="h1b">फिर किताब English में आ गई।</span></h1>
+      <div class="pair-lines" id="pair">
+        <svg id="links" aria-hidden="true"></svg>
+        <p class="when"><span id="whenA">कक्षा 10 की किताब</span> <span class="thought" id="thinkA">यह तो मुझे आता है।</span></p>
+        <p class="bookline hi" id="lineA"><span data-k="1">चालक</span> <span>को</span> <span data-k="2">गर्म</span> <span>करने</span> <span>पर</span> <span>उसका</span> <span data-k="3">प्रतिरोध</span> <span data-k="4">बढ़ता</span> <span>है।</span></p>
+        <div class="gap"></div>
+        <p class="bookline" lang="en" id="lineB"><span>The</span> <span data-k="3">resistance</span> <span>of</span> <span>a</span> <span data-k="1">conductor</span> <span data-k="4">increases</span> <span>when</span> <span>it</span> <span>is</span> <span data-k="2">heated</span><span>.</span></p>
+        <p class="when"><span id="whenB">कक्षा 11 की किताब</span> <span class="thought" id="thinkB">यह तो कभी पढ़ा ही नहीं।</span></p>
+        <svg id="pen" viewBox="0 0 40 40" aria-hidden="true"><path d="M2 38 7 25 28 4l8 8-21 21z" fill="#1b3fb5"/><path d="M2 38 7 25l8 8z" fill="#f3c83b"/><path d="M2 38l3-7 4 4z" fill="#2a2f3a"/></svg>
+      </div>
+      <p class="turn" id="turn">पढ़ा है। दोनों lines एक ही बात कह रही हैं।</p>
+      <p lang="en" class="aside" id="gist">The science was never the problem. The language of the page was.</p>
+      <div class="row" id="go"><a class="btn" href="#books">अपनी किताब से शुरू करो</a><button type="button" class="btn quiet" id="again">फिर से देखो</button></div>
+      </div>
+      <figure class="circuit" id="circuit">
+        <svg viewBox="0 0 480 372" role="img" aria-label="एक circuit: conductor को गर्म करने पर electrons धीमे होते हैं और resistance की सुई बढ़ती है।">
+          <path class="wire" id="wire" d="M60 200V70L160 70 170 48 190 92 210 48 230 92 250 48 270 92 290 48 310 92 320 70H420V300H60V232"/>
+          <path class="cell" d="M36 200H84M48 232H72"/>
+          <text class="sign" x="94" y="206">+</text><text class="sign" x="82" y="242">−</text>
+          <g id="coil"><path d="M160 70 170 48 190 92 210 48 230 92 250 48 270 92 290 48 310 92 320 70"/></g>
+          <g id="flame"><path class="f1" d="M240 178c-26 0-34-20-22-38 4 8 9 9 11 6 5-10 2-20 12-32 3 16 22 24 22 42 0 14-10 22-23 22z"/><path class="f2" d="M240 176c-11 0-15-9-9-18 5 3 7-3 9-10 6 8 11 12 11 18 0 7-5 10-11 10z"/></g>
+          <g id="dots"></g>
+          <g class="dial"><path d="M182 300a58 58 0 0 1 116 0z"/><path class="tick" d="M192 300h10M207 262l7 7M240 246v9M273 262l-7 7M288 300h-10"/><path id="needle" d="M240 300V256"/><circle cx="240" cy="300" r="6"/></g>
+          <g data-l="1" text-anchor="middle"><text class="lh" x="240" y="30" lang="hi">चालक</text><text class="le" x="240" y="30" lang="en">conductor</text></g><g data-l="2" text-anchor="start"><text class="lh" x="290" y="160" lang="hi">गर्म</text><text class="le" x="290" y="160" lang="en">heated</text></g><g data-l="3" text-anchor="middle"><text class="lh" x="240" y="340" lang="hi">प्रतिरोध</text><text class="le" x="240" y="340" lang="en">resistance</text></g>
+        </svg>
+      </figure>
+    </section>
+  </div>
 
-  <section class="board" id="answer" hidden aria-labelledby="qHi">
-    <h2 id="qHi"></h2>
-    <p id="qEn" lang="en"></p>
-    <p class="how">जैसे दोस्त को समझाते हो, वैसे बोलो। हम उसे exam वाली English में लिखना दिखाएँगे।</p>
-    <div class="row">
-      <button id="rec" class="btn chalk" hidden>बोलना शुरू करो</button>
-      <button id="sample" class="btn chalkline">एक sample जवाब देखो</button>
+  <section class="saga" id="beats" aria-label="रवि की कहानी">
+    <div class="stage" id="stage">
+      <div class="sky" aria-hidden="true"><i class="day"></i><i class="grey" id="grey"></i><i class="dawn" id="dawn"><b id="sun"></b></i><i class="night" id="night"><b></b></i></div>
+      <div class="cloud" aria-hidden="true"></div>
+      <div class="hills far" id="far" aria-hidden="true"></div><div class="hills near" id="near" aria-hidden="true"></div>
+      <div class="world" id="world">
+        <i class="water"></i><i class="ground" style="left:-90em;width:286em"></i><i class="ground" style="left:261em;width:180em"></i>
+        <div class="prop " style="left:-32em;width:13em"><svg viewBox="0 0 120 170" aria-hidden="true"><path fill="#8a5a2b" d="M54 80h12l4 90H50z"/><circle cx="60" cy="50" r="42" fill="#4d9a6a"/><circle cx="28" cy="72" r="26" fill="#418a5d"/><circle cx="92" cy="74" r="25" fill="#5aaa77"/></svg></div><div class="prop " style="left:8em;width:11em"><svg viewBox="0 0 120 170" aria-hidden="true"><path fill="#8a5a2b" d="M54 80h12l4 90H50z"/><circle cx="60" cy="50" r="42" fill="#4d9a6a"/><circle cx="28" cy="72" r="26" fill="#418a5d"/><circle cx="92" cy="74" r="25" fill="#5aaa77"/></svg></div><div class="prop stall" style="left:37em;width:21em"><svg viewBox="0 0 220 230" aria-hidden="true"><path d="M22 60V228M198 60V228" stroke="#8a5a2b" stroke-width="8"/>
+        <g class="uncle"><path fill="#f6e7c8" d="M52 160q2-40 34-40t34 40z"/><path fill="#b3284a" d="M70 122l16 20 16-20 6 4-14 34H78l-14-34z"/><rect x="78" y="106" width="16" height="18" fill="#b57849"/><circle cx="86" cy="90" r="25" fill="#b57849"/><path fill="#e8e8e8" d="M61 84q2-24 25-24t25 24q-24-9-50 0z"/><circle cx="74" cy="91" r="3"/><circle cx="92" cy="91" r="3"/><path d="M68 102q8-6 15 0 8-6 15 0-6 6-15 2-8 4-15-2z" fill="#2a1a10"/></g>
+        <path fill="#a66a34" d="M8 160h204v68H8z"/><path fill="#8a5a2b" d="M4 152h212v14H4z"/><text x="110" y="208" text-anchor="middle">चाय</text>
+        <path fill="#7c879b" d="M140 152q-6-30 18-30t18 30zM174 134l14-8 2 6-14 12z"/><path fill="none" stroke="#5a6376" stroke-width="4" d="M146 122q12-18 24 0"/>
+        <path fill="#ffffffb0" d="M116 132h16l-2 20h-12z"/><path fill="#b5672b" d="M117 138h14l-1.500 14h-11z"/>
+        <g class="steam"><path d="M124 126q-6-8 0-15t0-15"/><path d="M158 112q-6-8 0-15t0-15"/></g>
+        <path fill="#f3c83b" d="M0 60L16 22h188l16 38z"/><path fill="#fff" d="M44 60l8-38h27l-4 38zM110 60V22h27l5 38zM176 60l-8-38h24l12 38z"/></svg></div><div class="prop " style="left:64em;width:12em"><svg viewBox="0 0 120 170" aria-hidden="true"><path fill="#8a5a2b" d="M54 80h12l4 90H50z"/><circle cx="60" cy="50" r="42" fill="#4d9a6a"/><circle cx="28" cy="72" r="26" fill="#418a5d"/><circle cx="92" cy="74" r="25" fill="#5aaa77"/></svg></div><div class="prop " style="left:84em;width:15em"><svg viewBox="0 0 120 170" aria-hidden="true"><path fill="#8a5a2b" d="M54 80h12l4 90H50z"/><circle cx="60" cy="50" r="42" fill="#4d9a6a"/><circle cx="28" cy="72" r="26" fill="#418a5d"/><circle cx="92" cy="74" r="25" fill="#5aaa77"/></svg></div><div class="prop " style="left:101em;width:10em"><svg viewBox="0 0 120 170" aria-hidden="true"><path fill="#8a5a2b" d="M54 80h12l4 90H50z"/><circle cx="60" cy="50" r="42" fill="#4d9a6a"/><circle cx="28" cy="72" r="26" fill="#418a5d"/><circle cx="92" cy="74" r="25" fill="#5aaa77"/></svg></div><div class="prop school" style="left:115em;width:34em"><svg viewBox="0 0 340 250" aria-hidden="true"><path fill="#e9c9a0" d="M10 70h320v180H10z"/><path fill="#b3543a" d="M0 74L30 40h280l30 34z"/><path fill="#f6e7c8" d="M110 14h120v50H110z"/><text x="170" y="48" text-anchor="middle">कक्षा 11</text><path fill="#7a4a2a" d="M140 150h60v100h-60z"/><g fill="#5f7fb8"><path d="M36 110h64v56H36zM240 110h64v56h-64z"/></g><path stroke="#f6e7c8" stroke-width="5" d="M68 110v56M36 138h64M272 110v56M240 138h64"/></svg></div><div class="prop easel" style="left:143em;width:22em"><div class="bb"><p lang="en">Q. Why does sugar dissolve faster in hot tea?</p></div><i></i><i></i></div><div class="prop " style="left:267em;width:13em"><svg viewBox="0 0 120 170" aria-hidden="true"><path fill="#8a5a2b" d="M54 80h12l4 90H50z"/><circle cx="60" cy="50" r="42" fill="#4d9a6a"/><circle cx="28" cy="72" r="26" fill="#418a5d"/><circle cx="92" cy="74" r="25" fill="#5aaa77"/></svg></div><div class="prop " style="left:286em;width:11em"><svg viewBox="0 0 110 150" aria-hidden="true"><path d="M44 118v26M62 118v26" stroke="#b57849" stroke-width="9"/><path d="M36 146h13M56 146h13" stroke="#2a1a10" stroke-width="8" stroke-linecap="round"/><path fill="#d9486a" d="M38 74q15-8 30 0l14 50H24z"/><path d="M36 80L16 58" stroke="#b57849" stroke-width="8" stroke-linecap="round"/><path d="M68 82l14 22" stroke="#b57849" stroke-width="8" stroke-linecap="round"/><path fill="#1d1712" d="M78 30q18 16 8 48-8-2-9-12zM28 34Q14 54 22 78q8-2 9-14z"/><circle cx="53" cy="44" r="25" fill="#b57849"/><path fill="#1d1712" d="M27 44q-3-30 26-30t26 30q-10-4-16-14-12 14-36 14z"/><circle cx="42" cy="46" r="3"/><circle cx="58" cy="46" r="3"/><path d="M42 56q7 8 14 0" fill="none" stroke="#1d1712" stroke-width="2.600" stroke-linecap="round"/><path fill="#f3c83b" d="M20 74l-7 8 10 2zM88 74l8 8-11 2z"/></svg></div><div class="prop " style="left:303em;width:14em"><svg viewBox="0 0 120 170" aria-hidden="true"><path fill="#8a5a2b" d="M54 80h12l4 90H50z"/><circle cx="60" cy="50" r="42" fill="#4d9a6a"/><circle cx="28" cy="72" r="26" fill="#418a5d"/><circle cx="92" cy="74" r="25" fill="#5aaa77"/></svg></div>
+      </div>
+      <div class="dusk" id="dusk" aria-hidden="true"></div>
+      <div class="world" id="wall"><button type="button" class="brick" aria-label="dissolve: पलटकर देखो"><span><b lang="en">dissolve</b><b class="back">घुलना<small lang="en">dissolve</small></b></span></button><button type="button" class="brick" aria-label="particle: पलटकर देखो"><span><b lang="en">particle</b><b class="back">कण<small lang="en">particle</small></b></span></button><button type="button" class="brick" aria-label="temperature: पलटकर देखो"><span><b lang="en">temperature</b><b class="back">तापमान<small lang="en">temperature</small></b></span></button><button type="button" class="brick" aria-label="rapidly: पलटकर देखो"><span><b lang="en">rapidly</b><b class="back">तेज़ी से<small lang="en">rapidly</small></b></span></button><button type="button" class="brick" aria-label="collide: पलटकर देखो"><span><b lang="en">collide</b><b class="back">टकराना<small lang="en">collide</small></b></span></button></div>
+      <div class="dog" id="dog"><svg viewBox="0 0 90 60" aria-hidden="true"><path class="tail" d="M16 28Q4 22 6 10"/><g class="d1"><path d="M24 36V56"/><path d="M58 36V56"/></g><path class="dbody" d="M14 30q0-9 12-9h32q10 0 10 10t-10 11H24q-10 0-10-12z"/><g class="d2"><path d="M30 36V56"/><path d="M63 36V56"/></g><path class="dbody" d="M56 26q-2-18 12-18 9 0 11 8l8 3q1 9-10 9l-8 6z"/><path class="ear" d="M60 9q-8 4-5 16 8 0 9-13z"/><circle cx="72" cy="16" r="2"/><circle cx="86" cy="20" r="2.4"/></svg></div>
+      <div class="hero" id="hero"><svg class="ravi" viewBox="0 0 120 200" aria-hidden="true">
+        <g class="arm-b"><path class="slv" d="M57 90V106"/><path class="skinl" d="M57 108V128"/></g>
+        <g class="leg-b"><path class="pant" d="M57 126V158"/><g class="shin"><path class="pant" d="M57 158V186"/><path class="shoe" d="M49 184h15q12 2 12 11H49z"/></g></g>
+        <rect class="bag" x="24" y="82" width="26" height="44" rx="9"/>
+        <g class="leg-f"><path class="pant" d="M57 126V158"/><g class="shin"><path class="pant" d="M57 158V186"/><path class="shoe" d="M49 184h15q12 2 12 11H49z"/></g></g>
+        <path class="shirt" d="M40 88q3-10 17-10t18 10l2 46H39z"/><path class="strap" d="M47 80q-6 22 1 42"/>
+        <g class="head"><path class="skin" d="M52 66h14v16q-7 6-14 0z"/><circle class="skin" cx="61" cy="46" r="28"/><circle class="skin" cx="36" cy="52" r="6"/>
+          <path class="hair" d="M33 47C28 14 54 6 74 14q18 6 16 24-12 2-22-8-8 10-26 8l-3 11z"/><path class="hair" d="M58 14q2-10 12-9-5 3-4 9z"/>
+          <g class="face happy"><circle cx="66" cy="47" r="3.4"/><circle cx="82" cy="47" r="3.4"/><path d="M62 39q4-3 8 0M78 39q4-3 7 0"/><path class="grin" d="M65 57q9 12 18 0z"/></g>
+          <g class="face lost"><circle class="wht" cx="65" cy="47" r="7"/><circle class="wht" cx="82" cy="47" r="7"/><circle cx="67" cy="44" r="2.8"/><circle cx="84" cy="44" r="2.8"/><path d="M58 37l12-3M78 32l9 5"/><path d="M66 62q4-5 8 0t8 0"/></g>
+          <g class="face sad"><path d="M61 48q5 4 9 0M78 48q4 4 8 0"/><path d="M60 41l9-4M80 37l8 4"/><path d="M67 64q7-7 14 0"/><path class="tear" d="M84 53q5 7 0 9-5-2 0-9z"/></g>
+        </g>
+        <g class="arm-f"><path class="slv" d="M57 90V108"/><g class="fore"><path class="skinl" d="M57 110V130"/><circle class="skin" cx="57" cy="132" r="6"/></g></g>
+      </svg></div>
+      <p class="say-b" data-who="15" data-up="21">रवि, चीनी <b>गरम चाय</b> में जल्दी क्यों घुल जाती है?</p>
+      <p class="say-b me lensed"><svg class="lens" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46" fill="#e8a765" stroke="#2a3f7a" stroke-width="5"/><rect id="sugar" x="34" y="34" width="32" height="32" rx="4" fill="#fff"/><g fill="#8a4513"><circle cx="20" cy="42" r="5"/><circle cx="50" cy="16" r="5"/><circle cx="80" cy="40" r="5"/><circle cx="74" cy="74" r="5"/><circle cx="34" cy="80" r="5"/><circle cx="16" cy="62" r="5"/></g></svg><span>आसान है! गरम चाय के कण तेज़ दौड़ते हैं। चीनी से ज़्यादा टकराते हैं, तो वह जल्दी घुलती है।</span></p>
+      <p class="say-b me think">अरे… यह तो नया chapter होगा?</p>
+      <p class="say-b me think">शायद science अब मेरे बस की नहीं…</p>
+      <p class="say-b me">रुको! ये सब तो मुझे <b>पहले से</b> आते हैं!</p>
+      <p class="say-b" data-who="14" data-up="16" lang="en">Bhaiya, why does sugar dissolve faster in hot tea?</p>
+      <p class="say-b me" lang="en">Easy! Hot tea particles move rapidly. They collide with the sugar more, so it dissolves faster.</p>
+      <p class="note">यह रवि है। इसके पास हर “क्यों?” का जवाब है।<small>scroll करो, रवि चलेगा</small></p>
+      <p class="note">फिर कक्षा 11 आई। नया school, नई किताब।</p>
+      <p class="note">सवाल वही चाय वाला था। पर English में, रवि उसे पहचान ही नहीं पाया।</p>
+      <p class="note">हर अनजान word एक ईंट बनकर गिरा।</p>
+      <p class="note ask">रवि की मदद करो। ईंटों को छूकर पलटो।</p>
+      <p class="note">जिन words की दीवार थी, उन्हीं का पुल बन गया।</p>
+      <p class="note">रवि वही है। Science वही है। अब सवाल किसी भी भाषा में आए।</p>
+      <a class="skip" href="#try">कहानी छोड़ो ↓</a>
     </div>
-    <form id="typed" hidden>
-      <label for="typedText">या यहाँ लिखो</label>
-      <textarea id="typedText" rows="3" maxlength="1500"></textarea>
-      <button class="btn chalkline">मेरा जवाब देखो</button>
-    </form>
-    <p id="answerStatus" role="status"></p>
-    <div id="result" hidden></div>
   </section>
 
-  <section class="recall" id="recall" hidden aria-labelledby="recallTitle">
-    <h2 id="recallTitle">याद है?</h2>
-    <div id="recallBody" aria-live="polite"></div>
+  <div class="copy">
+    <section class="try" id="try" aria-labelledby="tryTitle">
+      <h2 id="tryTitle">अब तुम्हारी बारी। रवि वाली line को धीरे-धीरे English में ले जाओ</h2>
+      <p id="line" class="bookline" aria-live="polite"></p>
+      <div class="ruler">
+        <div class="ticks" aria-hidden="true"></div>
+        <input id="slider" type="range" min="0" max="4" step="1" value="0" aria-label="हिंदी से English">
+      </div>
+      <p id="stepName" class="aside"></p>
+    </section>
+
+    <div class="doodles" aria-hidden="true"><svg viewBox="-4 -4 84 84" style="--r:-8deg"><ellipse pathLength=\"1\" cx="38" cy="38" rx="34" ry="12"/><ellipse pathLength=\"1\" cx="38" cy="38" rx="34" ry="12" transform="rotate(60 38 38)"/><ellipse pathLength=\"1\" cx="38" cy="38" rx="34" ry="12" transform="rotate(120 38 38)"/><circle pathLength=\"1\" cx="38" cy="38" r="4"/></svg><span style="--r:4deg">F = ma</span><svg viewBox="-4 -4 84 84" style="--r:6deg"><path pathLength=\"1\" d="M28 60h20M30 68h16M30 52c0-10-12-14-12-28a20 20 0 0 1 40 0c0 14-12 18-12 28zM32 50l-4-22 10 6 10-6-4 22"/></svg><span style="--r:-6deg">H₂O</span><svg viewBox="-4 -4 84 84" style="--r:-5deg"><path pathLength=\"1\" d="M16 62V34a22 22 0 0 1 44 0v28H46V34a8 8 0 0 0-16 0v28zM16 50h14M46 50h14M10 8l6 8M38 0v8M66 8l-6 8"/></svg><span style="--r:3deg">v = u + at</span><svg viewBox="-4 -4 84 84" style="--r:7deg"><path pathLength=\"1\" d="M30 6h16M33 6v22L14 62a5 5 0 0 0 5 8h38a5 5 0 0 0 5-8L43 28V6M22 50h32M32 60h.1M44 58h.1"/></svg></div>
+    <section class="proof" id="proof" aria-labelledby="proofTitle">
+      <h2 id="proofTitle">यह सिर्फ़ रवि की कहानी नहीं है</h2>
+      <p>गाँवों में रहने वाले 14 से 18 साल के युवाओं को देखो:</p>
+      <div class="chits">
+        <article class="chit big" style="--r:-.7deg"><h3>English पढ़ पाना और समझ पाना अलग बातें हैं</h3><p>हर 100 में से:</p>
+          <div class="hundred" id="hundred"><div class="cells" role="img" aria-label="100 में से 42 ने English वाक्य पढ़े और मतलब बताया, 15 ने पढ़े पर मतलब नहीं बता पाए, 43 नहीं पढ़ पाए।"><i class="a"></i><i class="a"></i><i class="a"></i><i class="a"></i><i class="a"></i><i class="a"></i><i class="a"></i><i class="a"></i><i class="a"></i><i class="a"></i><i class="a"></i><i class="a"></i><i class="a"></i><i class="a"></i><i class="a"></i><i class="a"></i><i class="a"></i><i class="a"></i><i class="a"></i><i class="a"></i><i class="a"></i><i class="a"></i><i class="a"></i><i class="a"></i><i class="a"></i><i class="a"></i><i class="a"></i><i class="a"></i><i class="a"></i><i class="a"></i><i class="a"></i><i class="a"></i><i class="a"></i><i class="a"></i><i class="a"></i><i class="a"></i><i class="a"></i><i class="a"></i><i class="a"></i><i class="a"></i><i class="a"></i><i class="a"></i><i class="b"></i><i class="b"></i><i class="b"></i><i class="b"></i><i class="b"></i><i class="b"></i><i class="b"></i><i class="b"></i><i class="b"></i><i class="b"></i><i class="b"></i><i class="b"></i><i class="b"></i><i class="b"></i><i class="b"></i><i class="c"></i><i class="c"></i><i class="c"></i><i class="c"></i><i class="c"></i><i class="c"></i><i class="c"></i><i class="c"></i><i class="c"></i><i class="c"></i><i class="c"></i><i class="c"></i><i class="c"></i><i class="c"></i><i class="c"></i><i class="c"></i><i class="c"></i><i class="c"></i><i class="c"></i><i class="c"></i><i class="c"></i><i class="c"></i><i class="c"></i><i class="c"></i><i class="c"></i><i class="c"></i><i class="c"></i><i class="c"></i><i class="c"></i><i class="c"></i><i class="c"></i><i class="c"></i><i class="c"></i><i class="c"></i><i class="c"></i><i class="c"></i><i class="c"></i><i class="c"></i><i class="c"></i><i class="c"></i><i class="c"></i><i class="c"></i><i class="c"></i></div>
+        <ul>
+          <li><i class="a"></i><b>42</b> <span>ने English के वाक्य पढ़े और उनका मतलब भी बताया</span></li>
+          <li><i class="b"></i><b>15</b> <span>ने वाक्य पढ़ लिए, पर मतलब नहीं बता पाए</span></li>
+          <li><i class="c"></i><b>43</b> <span>वाक्य पढ़ ही नहीं पाए</span></li>
+        </ul>
+          </div>
+          <p class="source"><a href="https://asercentre.org/wp-content/uploads/2022/12/ASER-2023-Main-Findings_Final-22.2.24-1.pdf">ASER 2023, पन्ना 10</a>: 57.3% ने वाक्य पढ़े, उनमें से 73.5% ने मतलब बताया। 100 का हिसाब हमने इन्हीं से निकाला है।</p></article>
+        <article class="chit yellow" style="--r:1.2deg"><h3>अपनी भाषा में ज़्यादा पढ़ पाते हैं</h3>
+          <div class="bars"><p>कक्षा 2 का पाठ, अपनी भाषा में</p><div class="bar" style="--v:73.6"><i></i><b>73.6%</b></div><p>English के वाक्य</p><div class="bar" style="--v:57.3"><i></i><b>57.3%</b></div></div>
+          <p class="source"><a href="https://asercentre.org/wp-content/uploads/2022/12/ASER-2023-Main-Findings_Final-22.2.24-1.pdf">ASER 2023, पन्ना 10</a>। दोनों test अलग हैं, इसलिए यह सीधी बराबरी नहीं है।</p></article>
+        <article class="chit" style="--r:1deg"><h3>मदद फ़ोन तक पहुँच सकती है</h3>
+          <div class="phone"><svg viewBox="0 0 70 120" aria-hidden="true"><rect class="fill" x="6" y="6" width="58" height="108" rx="6"/><rect class="case" x="3" y="3" width="64" height="114" rx="10"/><path class="case" d="M28 11h14"/></svg><p><b data-n="89">89%</b> के घर में smartphone है</p></div>
+          <p class="source"><a href="https://asercentre.org/wp-content/uploads/2022/12/ASER-2023-Main-Findings_Final-22.2.24-1.pdf">ASER 2023, पन्ना 16</a>। पर अपना फ़ोन उनमें से कम के पास है।</p></article>
+        <article class="chit graph" style="--r:-1deg"><h3>NEET में हिंदी के registrations</h3>
+          <div class="cols"><div style="--t:.42"><b>1.79 lakh</b><i style="--v:51.9"></i><span>2019</span></div><div style="--t:.8"><b>3.45 lakh</b><i style="--v:100"></i><span>2026</span></div></div>
+          <p class="source"><a href="https://www.dtnext.in/amp/story/news/tamilnadu/neet-in-tamil-declines-as-mother-tongue-loses-ground-nationwide">DT Next, NTA के data से</a>। English के भी बढ़े: 12.04 से 18.08 lakh।</p></article>
+      </div>
+    </section>
+
+    <div class="doodles" aria-hidden="true"><svg viewBox="-4 -4 84 84" style="--r:5deg"><path pathLength=\"1\" d="M38 12 64 58H12zM0 44l24-8M52 36l24 2M52 38l24 8M52 40l22 14"/></svg><span style="--r:-3deg">sin²θ + cos²θ = 1</span><svg viewBox="-4 -4 84 84" style="--r:-6deg"><path pathLength=\"1\" d="M8 6h60M38 6 58 54M38 6v12"/><circle pathLength=\"1\" cx="60" cy="60" r="8"/><path pathLength=\"1\" stroke-dasharray=".03 .03" d="M16 60a54 54 0 0 0 40 2"/></svg><span style="--r:5deg">E = mc²</span><svg viewBox="-4 -4 84 84" style="--r:9deg"><ellipse pathLength=\"1\" cx="38" cy="38" rx="34" ry="12"/><ellipse pathLength=\"1\" cx="38" cy="38" rx="34" ry="12" transform="rotate(60 38 38)"/><ellipse pathLength=\"1\" cx="38" cy="38" rx="34" ry="12" transform="rotate(120 38 38)"/><circle pathLength=\"1\" cx="38" cy="38" r="4"/></svg><span style="--r:-5deg">V = IR</span><svg viewBox="-4 -4 84 84" style="--r:-7deg"><path pathLength=\"1\" d="M28 60h20M30 68h16M30 52c0-10-12-14-12-28a20 20 0 0 1 40 0c0 14-12 18-12 28zM32 50l-4-22 10 6 10-6-4 22"/></svg></div>
+    <section id="how" aria-labelledby="ideaTitle">
+      <h2 id="ideaTitle">तो सीधा translate क्यों नहीं?</h2>
+      <p>Translation आज का पन्ना आसान कर देता है। कल का पन्ना उतना ही मुश्किल रहता है।</p>
+      <p>Dheere मदद को थोड़ा-थोड़ा कम करता है। जहाँ अटको, सिर्फ़ वही line आसान होती है। हम चाहते हैं कि एक दिन तुम्हें Dheere की ज़रूरत ही न पड़े।</p>
+      <div class="fadehelp" id="fadehelp" role="img" aria-label="पहले level से पाँचवें level तक मदद घटती जाती है"><div style="--h:100"><i></i><span>हिंदी</span></div><div style="--h:76"><i></i><span>science के नाम</span></div><div style="--h:52"><i></i><span>आधी English</span></div><div style="--h:28"><i></i><span>आसान English</span></div><div style="--h:5"><i></i><span>असली किताब</span></div></div>
+      <p class="aside">Pencil जितनी लंबी, मदद उतनी ज़्यादा।</p>
+    </section>
+
+    <section class="goals" id="goals" aria-labelledby="goalsTitle">
+      <h2 id="goalsTitle">पुल अभी पूरा नहीं हुआ है</h2>
+      <p>पीले पटरे लग चुके हैं। बाकी अभी pencil से बने हैं।</p>
+      <div class="span"><div class="leg done"><h3>आज चलता है</h3><ul><li>हिंदी या English का पन्ना, 5 levels में</li><li>बोलकर जवाब दो, exam वाली English में देखो</li><li>भूले हुए words अगले दिन लौटते हैं</li></ul></div><div class="leg doing"><h3>अभी बना रहे हैं</h3><ul><li>PDF से पूरा chapter</li><li>अपनी किताब website पर डालना</li><li>students के साथ बैठकर test</li></ul></div><div class="leg later"><h3>आगे बनाना है</h3><ul><li>किताब की photo से पन्ना</li><li>ज़ोर से पढ़ो, छूटे words देखो</li><li>हिंदी के अलावा दूसरी भाषाओं से भी</li></ul></div></div>
+      <p class="turn">मंज़िल: वह दिन, जब तुम असली किताब खोलो और Dheere की याद ही न आए।</p>
+    </section>
+  </div>
+
+  <section class="board" id="books" aria-labelledby="booksTitle">
+    <h2 id="booksTitle">तुम्हारी किताब किस भाषा में है?</h2>
+    <div class="books">
+      <a href="read.html?chapter=gharshan"><b>हिंदी में</b><span>अपने हिंदी पन्ने से शुरू करो और exam वाली English तक जाओ।</span><em>घर्षण</em></a>
+      <a href="read.html"><b>English में</b><span>English पन्ने को पहले हिंदी में समझो, फिर असली English में पढ़ो।</span><em>तार गर्म क्यों होता है?</em></a>
+    </div>
+  </section>
+
+  <section class="honest" aria-labelledby="honestTitle">
+    <h2 id="honestTitle">जो हम अभी नहीं जानते</h2>
+    <p>रवि की कहानी एक मिसाल है, किसी असली student की आपबीती नहीं। Dheere से पढ़ाई बेहतर होती है या नहीं, यह हमने अभी नापा नहीं है। हर student को English मुश्किल लगे, ऐसा भी नहीं है: <a href="https://www.msjonline.org/index.php/ijrms/article/view/3418">Nagpur के एक medical college</a> में ज़्यादातर students ने कहा कि English में पढ़ना दिक्कत नहीं है। पन्ने AI लिखता है और जाँचता है, फिर भी गलती हो सकती है। शक हो तो अपनी किताब को सही मानो।</p>
   </section>
 </main>
-<footer class="foot">
-  <a href="./">English किताब: तार गर्म क्यों होता है?</a>
-  <a href="./?chapter=gharshan">हिंदी किताब: घर्षण</a>
-  <a href="why.html">यह क्यों बनाया?</a>
-</footer>
-
-<aside id="word" class="word" hidden aria-live="polite">
-  <div><strong id="wordEn" lang="en"></strong> <span id="wordHi"></span>
-  <p id="wordNote">अब English levels में भी इसका मतलब ऊपर दिखेगा।</p></div>
-  <button id="wordSay" class="btn small" hidden>सुनो</button>
-  <button id="wordKnown" class="btn small quiet">मुझे आता है</button>
-  <button id="wordClose" class="btn small quiet" aria-label="बंद करो">✕</button>
-</aside>
-
-<div class="scale">
-  <div class="scaleInner">
-    <p class="now"><b id="levelName"></b><span id="progress"></span></p>
-    <div class="ruler">
-      <div class="ticks" aria-hidden="true"></div>
-      <input id="slider" type="range" min="0" max="4" step="0.01" value="0" aria-label="हिंदी से English">
-    </div>
-    <div class="ends" aria-hidden="true"><span>हिंदी</span><span id="endName">किताब की English</span></div>
-  </div>
-</div>
-
-<dialog id="check" aria-labelledby="checkTitle">
-  <h2 id="checkTitle">जो words नहीं आते, उन्हें दबाओ</h2>
-  <p>ये इसी chapter के words हैं। इसी से पन्ना सही level पर खुलेगा।</p>
-  <div id="checkWords" lang="en"></div>
-  <div class="row"><button id="checkDone" class="btn">पन्ना खोलो</button><button id="checkCancel" class="btn quiet">रहने दो</button></div>
-</dialog>
-<script src="app.js"></script>
+<script src="story.js"></script>
 </body>
 </html>

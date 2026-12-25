@@ -46,3 +46,10 @@ def test_echoed_reply_is_an_error_not_a_blank_answer(monkeypatch):
     monkeypatch.setattr(sarvam, "chat_json", lambda s, u, **k: sent.append(u) or {"question": "x", "student_said": "y"})
     assert c.post("/api/answer", data={"chapter": "resistance", "text": "heat"}).status_code == 502
     assert len(sent) == 2 and not sent[0].startswith("{")
+
+
+def test_site_opens_with_the_story_and_links_to_the_reader(monkeypatch):
+    c = setup(monkeypatch)
+    home = c.get("/").text
+    assert "Science आती थी" in home and "read.html?chapter=gharshan" in home
+    assert 'id="page"' in c.get("/read.html").text

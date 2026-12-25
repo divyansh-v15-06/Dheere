@@ -58,7 +58,7 @@ python -m app.pipeline book.pdf --id heat --title "Heat" --pages 3-6
 python -m app.pipeline page-hi.txt --id gharshan --title "Friction" --title-hi "घर्षण" --hindi   # a Hindi book
 ```
 
-Then open `http://localhost:8000/?chapter=heat`. Publish only books whose licence allows it.
+Then open `http://localhost:8000/read.html?chapter=heat`. Publish only books whose licence allows it.
 
 Tests: `python -m pytest`
 
