@@ -222,7 +222,8 @@ def figure(id: str, key: str, n: int):
     here, _, _ = mine(library.find, id, key)
     if not (here / key / f"fig{n}.jpg").exists():
         raise HTTPException(404, "यह चित्र नहीं मिला।")
-    return Response((here / key / f"fig{n}.jpg").read_bytes(), media_type="image/jpeg", headers={"Cache-Control": "private, max-age=86400"})
+    pic = (here / key / f"fig{n}.jpg").read_bytes()  # pictures from the private file are WebP inside
+    return Response(pic, media_type="image/webp" if pic[8:12] == b"WEBP" else "image/jpeg", headers={"Cache-Control": "private, max-age=86400"})
 
 
 @app.delete("/api/books/{id}")

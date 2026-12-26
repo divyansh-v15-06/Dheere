@@ -111,8 +111,8 @@ required. Run **one** copy only, and set:
 | `VISITOR_HEADER` | `x-real-ip` | The header in which the host puts the visitor's address. Without it, all visitors may share one limit |
 | `DAILY_LIMIT`, `DAILY_TOTAL` | `40`, `600` | Paid requests a day, for one visitor and for everyone |
 
-Chapters prepared in advance can go along privately. `python -m tools.pack` writes them to `private/prepared.txt`, which git ignores; give
-that file to the host as a secret file named `prepared.txt`. They open only for a student who uploads the same PDF.
+Chapters prepared in advance can go along privately. `python -m tools.pack` writes them to `private/prepared.txt` and
+`private/prepared-2.txt`, which git ignores; give both to the host as secret files with the same names. They open only for a student who uploads the same PDF.
 `python -m tools.stock <folder>` has Sarvam prepare the first pages of official books in advance, and `tools.pack` adds those pages too (it needs ffmpeg).
 
 Try it on your computer first: `docker build -t dheere . && docker run --rm -p 8000:8000 --env-file .env dheere`

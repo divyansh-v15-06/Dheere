@@ -86,13 +86,14 @@ def ready() -> dict[str, list[str]]:
     return out
 
 
-def pack(shelf: Path | None = None, room: int = 0, small=None) -> str:
+def pack(shelf: Path | None = None, room: int = 0, small=None, only=None, chapters: bool = True) -> str:
     """Every prepared chapter as text, and the warehouse pages in shelf (see shared.py). room: how long the text may be.
-    small(file) gives a picture's bytes in a small size; a picture that finds no room is taken out of its page."""
+    small(file) gives a picture's bytes in a small size; a picture that finds no room is taken out of its page.
+    only: the shelf folders to take, and chapters=False leaves the chapters out, so that several files can share the load."""
     db = connect()
     try:
         out = []
-        for id, sha, book, title, data in db.execute("SELECT id, sha, book, title, data FROM chapter").fetchall():
+        for id, sha, book, title, data in db.execute("SELECT id, sha, book, title, data FROM chapter").fetchall() if chapters else []:
             parts = db.execute("SELECT name, author, data FROM part WHERE chapter=?", (id,)).fetchall()
             if any('"figure"' in p[2] for p in parts):
                 raise ValueError(f"{title} still shows the book's own pictures")
@@ -102,9 +103,11 @@ def pack(shelf: Path | None = None, room: int = 0, small=None) -> str:
     files, pages, pictures = {"chapters.json": json.dumps(out, ensure_ascii=False).encode()}, {}, {}
     for f in sorted(shelf.glob("*/*.json")) if shelf else []:
         name = f"{f.parent.name}/{f.name}"
-        if not INSIDE.fullmatch(name):
+        if not INSIDE.fullmatch(name) or only is not None and f.parent.name not in only:
             continue
         pages[name] = json.loads(f.read_text(encoding="utf-8"))
+        for s in (s for p in pages[name]["page"]["paragraphs"] for s in p) if isinstance(pages[name], dict) else []:
+            s.pop("scores", None)  # nothing shows them
         for s in figures_in(pages[name]):
             pic = f.parent / f"fig{s['figure']}.jpg"
             if small and pic.exists():
@@ -138,11 +141,16 @@ def figures_in(page) -> list[dict]:
 
 
 def unpack(shelf: Path | None = None) -> int:
-    """Make the database, and fill the warehouse in shelf, from PACK when the host starts. Returns how many chapters came in; a bad file never stops the site."""
-    if PATH.exists() or not PACK.exists():
+    """Make the database, and fill the warehouse in shelf, from PACK and its neighbours (prepared-2.txt) when the host starts.
+    Returns how many chapters came in; a bad file never stops the site or the other files."""
+    if PATH.exists():
         return 0
+    return sum(_unpack(f, shelf) for f in sorted(PACK.parent.glob(f"{PACK.stem}*{PACK.suffix}")))
+
+
+def _unpack(file: Path, shelf: Path | None) -> int:
     try:
-        raw, pages = base64.b64decode("".join(PACK.read_text().split()), validate=True), {}
+        raw, pages = base64.b64decode("".join(file.read_text().split()), validate=True), {}
         if raw[:2] == b"\x1f\x8b":  # a file made before the warehouse
             chapters = json.loads(gzip.decompress(raw))
         else:

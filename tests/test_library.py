@@ -586,6 +586,23 @@ def test_warehouse_pages_travel_in_the_private_file(monkeypatch, tmp_path):
     assert store.unpack(there) == 1
 
 
+def test_the_private_file_can_be_split_and_a_bad_piece_stops_nothing(monkeypatch, tmp_path):
+    from app import store
+    monkeypatch.setattr(store, "PATH", tmp_path / "a.db")
+    monkeypatch.setattr(store, "PACK", tmp_path / "prepared.txt")
+    here, there, one, two = tmp_path / "here", tmp_path / "there", "0" * 20 + "-hi", "1" * 20 + "-en"
+    for box in (one, two):
+        (here / box).mkdir(parents=True)
+        library.write(here / box / "s0.json", {"part": {}, "lang": "hi", "name": "", "page": {"paragraphs": [[{"levels": ["क"] * 5, "scores": {"l1": .9}}]]}})
+    store.PACK.write_text(store.pack(here, only={one}))
+    (tmp_path / "prepared-2.txt").write_text("cut off")
+    (tmp_path / "prepared-3.txt").write_text(store.pack(here, only={two}, chapters=False))
+    monkeypatch.setattr(store, "PATH", tmp_path / "b.db")
+    store.unpack(there)
+    assert sorted(f.parent.name for f in there.glob("*/s0.json")) == [one, two]
+    assert library.read(there / two / "s0.json")["page"]["paragraphs"] == [[{"levels": ["क"] * 5}]]
+
+
 def test_the_code_printed_beside_a_chapters_name_is_not_part_of_the_lesson():
     text = library.without_pictures("# जीव जनन कैसे करते हैं\n\n1065CH08\n\nजीव जनन क्यों करते हैं 1065CH08?")
     assert "1065CH08" not in text and "जीव जनन क्यों करते हैं?" in text
