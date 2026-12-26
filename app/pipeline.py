@@ -28,7 +28,7 @@ def readable(x: str) -> str:
     """One LaTeX formula -> what a student would write in a notebook."""
     x = re.sub(r"\\\\|\\[()\[\]]", " ", x)  # line breaks and \\( \\) marks
     x = re.sub(r"\\d?tfrac|\\dfrac", r"\\frac", x)
-    x = re.sub(r"\^\s*\{?\s*\\circ\s*\}?", "°", x)
+    x = re.sub(r"\^\s*\{?\s*(?:\\circ|[○∘])\s*\}?", "°", x)
     x = re.sub(r"\\tag\s*\*?\{([^{}]*)\}", lambda m: f"  ({m[1].strip('() ')})", x)
     x = re.sub(r"\\(" + "|".join(sorted(GREEK, key=len, reverse=True)) + r")(?![A-Za-z])\s*", lambda g: GREEK[g[1]], x)
     x = re.sub(r"\\(sin|cos|tan|cot|sec|log|ln|max|min|lim)(?![A-Za-z])\s*", r" \1 ", x)
@@ -54,6 +54,7 @@ def readable(x: str) -> str:
 def plain_math(s: str) -> str:
     s = re.sub(r"\\\((.+?)\\\)|\\\[(.+?)\\\]", lambda m: readable(m[1] or m[2]), s, flags=re.S)
     s = re.sub(r"\$\$(.+?)\$\$|\$(.+?)\$", lambda m: readable(m[1] or m[2]), s, flags=re.S)
+    s = re.sub(r"\s*\^[○∘]", "°", s)
     s = readable(s) if re.search(r"\\[A-Za-z]{2,}", s) else s
     return re.sub(r"\^(-?\d+)", lambda n: n[1].translate(UP), s).translate(LETTERS).replace("\u20d7", "")
 
@@ -78,9 +79,13 @@ OPENING = re.compile(r"\*{0,2}((?:उदाहरण|Example)\s\d+(?:\.\d+)?|ह
 def split_paragraphs(text: str) -> list[list[str]]:
     """Text or Document AI Markdown -> paragraphs of sentences. A heading is a paragraph of its own: ["# Friction"]."""
     paras, picture, listing, joined = [], False, False, False
+    figures = []
     for block in re.split(r"\n\s*\n", text):
         lines = [l.strip() for l in block.splitlines() if l.strip()]
         block = " ".join(lines)
+        if m := re.fullmatch(r"⟦(\d+)⟧", block):
+            figures.append((len(paras), m[0]))
+            continue
         if block.startswith("!["):
             picture = True  # Document AI describes the picture next, in *italics*: not the book's words
             continue
@@ -124,7 +129,7 @@ def split_paragraphs(text: str) -> list[list[str]]:
             continue
         sentences = []
         for part in parts:
-            part = re.sub(r"\b(e\.g|i\.e|Fig|Eq|Dr|vs|etc)\.", lambda m: m[0].replace(".", "\u0001"), part)
+            part = re.sub(r"\b(e\.g|i\.e|Figs?|Eqs?|Dr|vs|etc(?=\.\s+[a-z]))\.", lambda m: m[0].replace(".", "\u0001"), part)
             for s in re.split(r"(?:(?<=[.!?])|(?<=[.!?][)\"”]))\s+(?=[A-Z(\"“])|(?<=।)\s+|(?<=[?!])\s+(?=[\u0900-\u097F])", part):
                 s = s.replace("\u0001", ".").strip()
                 if sentences and len(s.split()) < 3 and not items and "=" not in s:
@@ -138,7 +143,7 @@ def split_paragraphs(text: str) -> list[list[str]]:
             continue
         joined = False
         last = paras[-1] if paras and not paras[-1][0].startswith("# ") else None
-        if last and not re.search(r"[.!?:।…\"”)]$", last[-1]) and not is_formula(last[-1]) and (re.match(r"[a-z+\-−\d]", sentences[0]) or
+        if last and not re.search(r"[.!?:।…\"”)]$", last[-1]) and not is_formula(last[-1]) and (re.match(r"[a-z+\-−\d(]", sentences[0]) or
                 re.match(r"[\u0900-\u097F]", sentences[0]) and len(last[-1].split()) > 3) and not items and not listing and not is_formula(sentences[0]):
             last[-1] += " " + sentences[0]  # the sentence was cut by a column or a page
             last += sentences[1:]
@@ -149,6 +154,10 @@ def split_paragraphs(text: str) -> list[list[str]]:
         listing = bool(items)
     while paras and paras[-1][0].startswith("# "):
         paras.pop()
+    for at, mark in reversed(figures):
+        while 0 < at < len(paras) and paras[at - 1][0].startswith("# "):
+            at += 1  # never between a heading and its first line
+        paras.insert(min(at, len(paras)), [mark])
     return paras
 
 
@@ -162,6 +171,8 @@ def fixed(s: str) -> dict | None:
     """Headings and formulas are shown as they are."""
     if s.startswith("# "):
         return {"heading": s[2:]}
+    if s.startswith("⟦"):
+        return {"figure": int(s[1:-1])}
     return {"formula": s.rstrip(" ,.")} if is_formula(s) else None
 
 
@@ -421,7 +432,7 @@ def _build(paras, id, title, hindi, title_hi, credit, cache) -> dict:
     sentences = [s for p in out for s in p]
     glossary = drop_invented(glossary, out)
     check, recall = practice(sentences, glossary)
-    passage = " ".join(s.get("formula") or s["levels"][4] for s in sentences if "heading" not in s)
+    passage = " ".join(s.get("formula") or s["levels"][4] for s in sentences if "formula" in s or "levels" in s)
     return {"id": id, "title": title, **({"title_hi": title_hi} if title_hi else {}), "source": "hi" if hindi else "en", **({"credit": credit} if credit else {}),
             "paragraphs": out, "glossary": glossary, "terms": one_each(terms),
             "check": check, "recall": recall, "question": ask_question(passage)}

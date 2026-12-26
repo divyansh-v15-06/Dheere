@@ -88,7 +88,7 @@ def asked(chapter: str, n: int) -> tuple[str, str]:
         c = load(chapter)
     if not c.get("question"):
         raise HTTPException(404, "इस chapter में सवाल नहीं है।")
-    return c["question"]["en"], " ".join(s["formula"] if "formula" in s else s["levels"][4] for p in c["paragraphs"] for s in p if "heading" not in s)
+    return c["question"]["en"], " ".join(s.get("formula") or s["levels"][4] for p in c["paragraphs"] for s in p if "formula" in s or "levels" in s)
 
 
 @app.middleware("http")
@@ -187,6 +187,14 @@ def chapter_pdf(id: str, key: str):
     return Response(library.cut(here, c["from"], c["to"]), media_type="application/pdf")
 
 
+@app.get("/api/books/{id}/{key}/fig/{n}")
+def figure(id: str, key: str, n: int):
+    here, _, _ = mine(library.find, id, key)
+    if not (here / key / f"fig{n}.jpg").exists():
+        raise HTTPException(404, "यह चित्र नहीं मिला।")
+    return Response((here / key / f"fig{n}.jpg").read_bytes(), media_type="image/jpeg", headers={"Cache-Control": "private, max-age=86400"})
+
+
 @app.delete("/api/books/{id}")
 def remove_book(id: str):
     shutil.rmtree(mine(library.folder, id))
@@ -242,7 +250,7 @@ def get_part(id: str, key: str, k: str):
     job, made, about, ch = part(id, key, k)
     s = library.state(job, made)
     if s["state"] != "ready":
-        preview = [] if k == "exercises" else [x.removeprefix("# ") for p in ch["sections"][int(k)]["paras"] for x in p]
+        preview = [] if k == "exercises" else [x.removeprefix("# ") for p in ch["sections"][int(k)]["paras"] for x in p if not x.startswith("⟦")]
         return JSONResponse(about | s | {"preview": preview}, 202)
     data = library.read(made)
     return ({"questions": data} if k == "exercises" else data) | about | {"id": f"b/{id}/{key}/{k}"}

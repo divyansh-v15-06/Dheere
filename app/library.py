@@ -6,7 +6,7 @@
 
 Every book lives in its own folder, .library/<secret id>/, with its own cache, and is deleted after KEEP_DAYS.
 """
-import io, json, logging, re, secrets, shutil, threading, time, zipfile
+import base64, io, json, logging, re, secrets, shutil, threading, time, zipfile
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
@@ -364,6 +364,42 @@ NUMBER = re.compile(r"^[*_#\s]*(?:(?:Q|प्रश्न|प्र)\s*\.?\s*)?(
 LABEL = re.compile(r"(?:उदाहरण|अभ्यास|अध्याय|चरण|चित्र|सारणी|प्रश्न|example|exercise|chapter|step|fig(?:ure)?|table|unit|question|activity|क्रियाकलाप)\W*", re.I)
 
 
+JUNK = re.compile(r"question mark|\bQR\b|bar ?code|प्रश्न ?चिह्न|\b(?:logo|banner|decorative|(?:blank|empty|solid) (?:image|page|box|background|rectangle))\b", re.I)
+NOT_CAPTION = re.compile(r"^\W*\d*$|#|^(?:similarly|now|next|let|plug)\b", re.I)
+CAPTION = re.compile(r"^\W*((?:Figure|Fig\.?|चित्र)\s*\d+\.\d+)[\s*:.–-]*(.*?)[\s*]*$", re.M)
+
+
+def jpeg_size(data: bytes) -> tuple[int, int] | None:
+    at = 2
+    while at + 9 < len(data) and data[at] == 0xFF:
+        if data[at + 1] in (0xC0, 0xC1, 0xC2):
+            return int.from_bytes(data[at + 7:at + 9], "big"), int.from_bytes(data[at + 5:at + 7], "big")
+        at += 2 + int.from_bytes(data[at + 2:at + 4], "big")
+
+
+def take_figures(text: str, at: Path) -> str:
+    """Save the book's drawings and leave a mark where each one was. QR codes and decorations are left out."""
+    found, meta = list(re.finditer(r"!\[[^\]]*\]\(data:image/(\w+);base64,([^)]*)\)", text)), {}
+    out, last = [], 0
+    for i, m in enumerate(found):
+        about = text[m.end():found[i + 1].start() if i + 1 < len(found) else m.end() + 9000][:9000]
+        out.append(text[last:m.start()])
+        last = m.end()
+        data = base64.b64decode(m[2])
+        size = jpeg_size(data)
+        cap = CAPTION.search(about)
+        opening = not cap and i == 0 and len(re.sub(r"(?m)^\s*#.*$|\W", "", text[:m.start()])) < 40 and size[0] > size[1] * 2  # the coloured band over a chapter's first page
+        if opening or JUNK.search(about[:500]) or not size or min(size) < 60:
+            out.append("![Image]()")
+            continue
+        n = len(meta) + 1
+        (at / f"fig{n}.jpg").write_bytes(data)
+        meta[n] = {"w": size[0], "h": size[1], "caption": " ".join(filter(None, (cap[1], "" if NOT_CAPTION.search(cap[2]) else pipeline.plain_math(cap[2])))) if cap and len(cap[2]) < 200 else ""}
+        out.append(f"![fig]({n})")
+    write(at / "figures.json", meta)
+    return "".join(out) + text[last:]
+
+
 def without_pictures(text: str) -> str:
     """Document AI describes each picture in its own words, in *italics* that can run over many blocks. That is not the book."""
     out, state = [], ""
@@ -371,6 +407,8 @@ def without_pictures(text: str) -> str:
         b = block.strip()
         if b.startswith("!["):
             state = "next"
+            if m := re.match(r"!\[fig\]\((\d+)\)", b):
+                out.append(f"⟦{m[1]}⟧")
         elif state and re.match(r"#+ \d+\.\d", b):  # a numbered heading is always the book again
             state = ""
             out.append(block)
@@ -417,6 +455,8 @@ def middle_questions(text: str) -> tuple[str, list[str]]:
     for block in re.split(r"\n\s*\n", text):
         if MAYBE_END.fullmatch(bare_heading(block)):
             inside = True
+        elif inside and block.strip().startswith("⟦"):
+            continue
         elif inside and NUMBER.match(block) and not re.match(r"#+ \d+\.\d", block):  # "## 11.7 Heating" is a topic, not question 11.7
             asked += [b for b in re.split(r"\n(?=\s*\d{1,2}[.)]\s)", block) if b.strip()]
         elif block.strip():
@@ -467,7 +507,7 @@ def split_sections(paras: list[list[str]], size: int = 14) -> list[dict]:
     out, now = [], []
     for p in paras:
         n, head = lines(now), p[0].startswith("# ")
-        if n >= size * .6 and head or n >= size and now and not now[-1][0].startswith("# "):
+        if n >= size * .6 and head or n >= size and now and not now[-1][0].startswith("# ") and not p[0].startswith("⟦"):
             out.append(now)
             now = []
         for i in range(0, len(p), size):  # a very long paragraph
@@ -501,7 +541,8 @@ def read_chapter(id: str, key: str) -> None:
     spans = [(a, min(a + 4, c["to"])) for a in range(c["from"], c["to"] + 1, 5)]
     with ThreadPoolExecutor(4, initializer=sarvam.use, initargs=(here / "cache",)) as pool:
         text = "\n\n".join(pool.map(lambda s: sarvam.read_pdf(cut(here, *s), f"{book['lang']}-IN"), spans))
-    text = re.sub(r"\(data:image/[^)]*\)", "()", text)
+    (here / key).mkdir(exist_ok=True)
+    text = take_figures(text, here / key)
     hindi, latin = len(re.findall(r"[\u0900-\u097F]", text)), len(re.findall(r"[A-Za-z]", text))
     if hindi + latin < 200:
         raise Problem("इन पन्नों पर पढ़ने लायक text नहीं मिला। साफ़ PDF या photo डालो।")
@@ -509,7 +550,6 @@ def read_chapter(id: str, key: str) -> None:
     sections = split_sections(pipeline.split_paragraphs(lesson))
     if not sections and not exercises:
         raise Problem("इन पन्नों में पाठ नहीं मिला। \"Chapters ठीक करो\" से पन्ने जाँचो।")
-    (here / key).mkdir(exist_ok=True)
     write(here / key / "chapter.json", {"lang": "hi" if hindi > .4 * (hindi + latin) else "en", "sections": sections, "exercises": exercises})
     if (book.get("how") == "whole" and c["title"] == book["title"] or re.fullmatch(r"Chapter \d+", c["title"])) and (name := re.search(r"^#+ +(?:(?:chapter|अध्याय)\s*\d+[\s:.–-]*)?((?!chapter|अध्याय)[^\s\d].{2,60})$", text, re.M | re.I)):
         with _lock:  # a one-chapter PDF: its first heading is the chapter's name
@@ -523,7 +563,14 @@ def make_section(id: str, key: str, k: int) -> None:
     here, book, c = find(id, key)
     ch = read(here / key / "chapter.json")
     out = pipeline.build(ch["sections"][k]["paras"], f"b/{id}/{key}/{k}", c["title"], ch["lang"] == "hi", cache=here / "cache")
-    write(here / key / f"s{k}.json", out | {"book": book["title"]})
+    write(here / key / f"s{k}.json", with_figures(out, here / key) | {"book": book["title"]})
+
+
+def with_figures(page: dict, at: Path) -> dict:
+    """Each drawing's size and caption, for the reader."""
+    meta = read(at / "figures.json") if (at / "figures.json").exists() else {}
+    page["paragraphs"] = [[s | meta.get(str(s["figure"]), {}) if "figure" in s else s for s in p] for p in page["paragraphs"]]
+    return page
 
 
 def make_exercises(id: str, key: str) -> None:
@@ -552,7 +599,7 @@ def make_exercises(id: str, key: str) -> None:
 def passage_for(id: str, key: str, question: str, size: int = 5000) -> str:
     """The paragraphs that share most words with the question, in the book's order."""
     here, _, _ = find(id, key)
-    paras = [" ".join(s.removeprefix("# ") for s in p) for sec in read(here / key / "chapter.json")["sections"] for p in sec["paras"]]
+    paras = [" ".join(s.removeprefix("# ") for s in p if not s.startswith("⟦")) for sec in read(here / key / "chapter.json")["sections"] for p in sec["paras"]]
     words = lambda t: {w[:6] for w in re.findall(r"[\w\u0900-\u097F]{4,}", t.lower())}
     q, total, keep = words(question), 0, set()
     for i in sorted(range(len(paras)), key=lambda i: -len(q & words(paras[i]))):

@@ -209,3 +209,22 @@ def test_maths_marks_and_line_breaks_are_read():
 
 def test_chapter_number_is_not_a_topic():
     assert library.clean("## CHAPTER 11\n\nElectricity is useful.").strip() == "Electricity is useful."
+
+
+def test_drawings_are_kept_and_decorations_are_not(tmp_path):
+    import base64
+    from app import pipeline
+    img = lambda w, h: "![Image](data:image/jpeg;base64," + base64.b64encode(b"\xff\xd8\xff\xc0\x00\x11\x08" + h.to_bytes(2, "big") + w.to_bytes(2, "big") + b"\x03" + b"\0" * 12).decode() + ")"
+    text = f"Look at Fig. 1.1 below.\n\n{img(300, 200)}\n\n*The image shows a circuit.*\n\nFigure 1.1 A circuit\n\n## 1.2 Heat\n\n{img(300, 200)}\n\n*A large question mark.*\n\nWires get hot when current flows."
+    marked = library.take_figures(text, tmp_path)
+    assert library.read(tmp_path / "figures.json") == {"1": {"w": 300, "h": 200, "caption": "Figure 1.1 A circuit"}} and (tmp_path / "fig1.jpg").exists() and not (tmp_path / "fig2.jpg").exists()
+    paras = pipeline.split_paragraphs(library.clean(marked))
+    assert paras == [["Look at Fig. 1.1 below."], ["⟦1⟧"], ["# 1.2 Heat"], ["Wires get hot when current flows."]]
+    assert library.with_figures({"paragraphs": [[pipeline.fixed("⟦1⟧")]]}, tmp_path)["paragraphs"][0][0] == {"figure": 1, "w": 300, "h": 200, "caption": "Figure 1.1 A circuit"}
+
+
+def test_the_band_over_a_chapter_and_wrong_captions_are_left_out(tmp_path):
+    import base64
+    img = lambda w, h: "![Image](data:image/jpeg;base64," + base64.b64encode(b"\xff\xd8\xff\xc0\x00\x11\x08" + h.to_bytes(2, "big") + w.to_bytes(2, "big") + b"\x03" + b"\0" * 12).decode() + ")"
+    library.take_figures(f"# Plants\n\n{img(1200, 504)}\n\n*Green and orange stripes.*\n\nPlants need light.\n\n{img(300, 200)}\n\nFigure 1.1 185\n", tmp_path)
+    assert library.read(tmp_path / "figures.json") == {"1": {"w": 300, "h": 200, "caption": "Figure 1.1"}}
