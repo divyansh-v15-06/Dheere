@@ -271,7 +271,7 @@ def part(id: str, key: str, k: str):
 @app.post("/api/books/{id}/{key}/{k}")
 def make_part(request: Request, id: str, key: str, k: str):
     job, made, _, _ = part(id, key, k)
-    if library.state(job, made)["state"] in ("none", "failed"):
+    if library.state(job, made)["state"] in ("none", "failed") and not library.borrow(*job):  # a page from the warehouse costs nothing
         spend(request)
         library.start(job, *((library.make_section, id, key, int(k)) if k.isdigit() else (library.make_exercises, id, key, None if k == "exercises" else int(k[1:]))))
     return library.state(job, made)
@@ -282,9 +282,9 @@ def get_part(id: str, key: str, k: str):
     job, made, about, ch = part(id, key, k)
     s = library.state(job, made)
     if s["state"] != "ready":
-        library._seen[job] = time.monotonic()
+        library._seen[library.same(job)] = time.monotonic()
         preview = [] if not k.isdigit() else [x.removeprefix("# ") for p in ch["sections"][int(k)]["paras"] for x in p if not x.startswith("⟦")]
-        n, of = library._written.get(job, (0, 0))
+        n, of = library._written.get(library.same(job), (0, 0))
         return JSONResponse(about | s | {"preview": preview, "written": n, "lines": of}, 202)
     data = library.read(made)
     return (data if k.isdigit() else {"questions": data}) | about | {"id": f"b/{id}/{key}/{k}"}

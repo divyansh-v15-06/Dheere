@@ -110,6 +110,10 @@ Each page gets cards for questions, key ideas and activities. Prism adds one of
 our interactive drawings only when it is at least 70% sure that it fits.
 The code is in `app/library.py` and `app/dress.py`. Chapters over 45 pages must be split, and jobs run inside the one server process.
 
+**Official textbooks are written once.** When a student's PDF is exactly an official file listed in `data/known.txt` (fingerprints only, no
+text), its finished pages are kept in `.library/shared/`, without the student's names, for the next student with the same PDF. If two students
+open the same page together, it is written once and both get it. Any other PDF is never shared. `python -m tools.known` makes the list.
+
 Some chapters are prepared in advance and kept in a private database. A student who adds the same PDF gets those parts at
 once; everything else is processed live by Sarvam. The database and the textbooks are not in this repo or on the public site.
 

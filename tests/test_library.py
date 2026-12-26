@@ -4,7 +4,7 @@ import pytest
 from fastapi.testclient import TestClient
 from pypdf import PdfWriter
 
-from app import library, main, pipeline, sarvam
+from app import library, main, pipeline, sarvam, shared
 
 JPEG = bytes.fromhex("ffd8ffc0001108000200030301110002110003110000ffd9")
 
@@ -481,3 +481,84 @@ def test_a_page_full_of_drawing_is_not_searched_for_chapters():
     pages = PdfReader(f).pages
     assert library.weight(pages[0]) < 400_000 < library.weight(pages[1])
     assert library.page_texts(PdfReader(f), 2) == ["", ""]
+
+
+@pytest.fixture
+def printed(site, monkeypatch):
+    """A one-file chapter of two pages, and a count of what was read and written."""
+    did = {"read": 0, "written": 0}
+
+    def read_pdf(data, lang):
+        did["read"] += 1
+        return f"## Plants\n\nPage {data} says that plants make food."
+
+    def build(paras, id, title, hindi, cache, tell):
+        did["written"] += 1
+        time.sleep(.15)
+        return {"id": id, "title": title, "source": "en", "paragraphs": [[pipeline.fixed(s) or {"levels": [s] * 5, "words": []} for s in p] for p in paras], "glossary": {}, "terms": [], "check": [], "recall": [], "question": None}
+    monkeypatch.setattr(library, "cut", lambda here, first, last: first)
+    monkeypatch.setattr(sarvam, "read_pdf", read_pdf)
+    monkeypatch.setattr(pipeline, "build", build)
+    monkeypatch.setattr(library, "look", lambda id: library.set_chapters(id, [{"title": library.read(library.folder(id) / "book.json")["title"], "from": 1, "to": 2}]))
+
+    def add(data, title):
+        id = site.post("/api/books", files={"files": ("a.pdf", data)}, data={"title": title, "lang": "en"}).json()["id"]
+        wait(lambda: site.get(f"/api/books/{id}").json(), lambda r: r["state"] == "ready")
+        site.post(f"/api/books/{id}/1-2/read")
+        wait(lambda: site.get(f"/api/books/{id}").json(), lambda r: r["chapters"][0]["state"] == "ready")
+        return id
+    return did, add
+
+
+def official(monkeypatch, data):
+    import hashlib
+    monkeypatch.setattr(shared, "known", lambda: {hashlib.sha256(data).hexdigest()[:20]})
+
+
+def test_two_students_with_the_same_official_book_wait_for_one_writing(site, monkeypatch, printed):
+    did, add = printed
+    book = pdf(2)
+    official(monkeypatch, book)
+    a, b = add(book, "Asha's book"), add(book, "My Science")
+    for id in (a, b):
+        page = wait(lambda: site.get(f"/api/books/{id}/1-2/0"), lambda r: r.status_code == 200).json()
+        assert page["id"] == f"b/{id}/1-2/0" and page["paragraphs"][1][0]["levels"][4] == "Page 1 says that plants make food."
+    assert page["book"] == "My Science" and did["written"] == 1 and did["read"] == 2
+    kept = "".join(f.read_text("utf-8") for f in (library.ROOT / "shared").rglob("*.json"))
+    assert "Asha" not in kept and a not in kept and b not in kept
+    # later, after the first student has deleted the book, a third one finds the page ready and pays nothing for it
+    site.delete(f"/api/books/{a}")
+    c = add(book, "Third")
+    assert site.get(f"/api/books/{c}").json()["chapters"][0]["sections"][0]["state"] == "ready"
+    library.make_section(b, "1-2", 1)
+    spent = dict(main._used)
+    assert site.post(f"/api/books/{c}/1-2/1").json()["state"] == "ready"
+    assert did["written"] == 2 and spent == dict(main._used)
+
+
+def test_a_students_own_pdf_is_never_shared(site, monkeypatch, printed):
+    did, add = printed
+    book = pdf(2)
+    official(monkeypatch, b"another file")
+    for title in ("One", "Two"):
+        id = add(book, title)
+        wait(lambda: site.get(f"/api/books/{id}/1-2/0"), lambda r: r.status_code == 200)
+    assert did["written"] == 2 and not (library.ROOT / "shared").exists()
+
+
+def test_a_bad_page_is_not_kept_for_others(site, monkeypatch, printed):
+    did, add = printed
+    book, build = pdf(2), pipeline.build
+    official(monkeypatch, book)
+
+    def bad(*a, **k):
+        out = build(*a, **k)
+        return out | {"paragraphs": [[s | {"flags": {"l1": ["lost a number"]}} if "levels" in s else s for s in p] for p in out["paragraphs"]]}
+    monkeypatch.setattr(pipeline, "build", bad)
+    id = add(book, "One")
+    wait(lambda: site.get(f"/api/books/{id}/1-2/0"), lambda r: r.status_code == 200)
+    assert not list((library.ROOT / "shared").rglob("s*.json"))
+
+
+def test_the_list_of_official_books_holds_no_text():
+    assert all(len(x) == 20 and set(x) <= set("0123456789abcdef") for x in shared.LIST.read_text().split())

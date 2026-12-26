@@ -8,10 +8,10 @@ Every book lives in its own folder, .library/<secret id>/, with its own cache, a
 """
 import base64, io, json, logging, re, secrets, shutil, threading, time, zipfile
 from collections import Counter
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import Future, ThreadPoolExecutor
 from pathlib import Path
 
-from . import checks, dress, pipeline, prompts, sarvam, space, store
+from . import checks, dress, pipeline, prompts, sarvam, shared, space, store
 
 ROOT = space.DATA / ".library"
 KEEP_DAYS = 7
@@ -19,6 +19,7 @@ MAX_PAGES, MAX_CHAPTER, MAX_FILES, MAX_BYTES = 800, 45, 40, space.MAX_UPLOAD
 _pool, _jobs, _lock = ThreadPoolExecutor(6), {}, threading.RLock()
 _seen = {}  # when each page was last asked for by the reader that has it open
 _reading, _written = {}, {}  # one lock for each page; how many lines of a part are written
+_same = {}  # a page of an official book -> its place in the warehouse, so two students who open it wait for one writing
 FRONT = re.compile(r"^(?:cover|title page|contents|table of contents|index|preface|foreword|copyright|acknowledge?ments?|answers?.*|appendi.*|bibliography|"
                    r"glossary|विषय[- ]?सूची|आमुख|प्राक्कथन|प्रस्तावना|आवरण|आभार|उत्तर.*|उत्तरमाला|परिशिष्ट.*|अनुक्रमणिका|भारत का संविधान)$", re.I)
 
@@ -44,11 +45,18 @@ def folder(id: str) -> Path:
     return ROOT / id
 
 
+def same(key: tuple) -> tuple:
+    return _same.get(key, key)
+
+
 def start(key: tuple, fn, *args) -> None:
-    """Run in the background. Asking twice for the same thing does it once."""
+    """Run in the background. Asking twice for the same thing does it once, also when two students ask from their own copies."""
+    if len(key) == 3 and (mark := read(ROOT / key[0] / key[1] / "chapter.json").get("same")):
+        _same[key] = (mark, key[2])
+
     def job():
         if len(key) == 3:  # one page: it goes first only while somebody is looking at it
-            sarvam.join(None, lambda: time.monotonic() - _seen.get(key, -99) > 8)
+            sarvam.join(None, lambda: time.monotonic() - _seen.get(same(key), -99) > 8)
         try:
             fn(*args)
         except Problem:
@@ -59,8 +67,17 @@ def start(key: tuple, fn, *args) -> None:
         finally:
             sarvam.join(None)
     with _lock:
-        if key not in _jobs or _jobs[key].done():
-            _jobs[key] = _pool.submit(job)
+        if key in _jobs and not _jobs[key].done():
+            return
+        first = _jobs.get(same(key))
+        if first and not first.done():  # another student's copy is being written: take it when it is ready
+            mine = _jobs[key] = Future()
+
+            def finish(f):
+                mine.set_exception(e) if (e := f.exception()) else mine.set_result(None)
+            first.add_done_callback(lambda _: _pool.submit(job).add_done_callback(finish))
+            return
+        _jobs[key] = _jobs[same(key)] = _pool.submit(job)
 
 
 def state(key: tuple, made: Path) -> dict:
@@ -586,8 +603,14 @@ def read_chapter(id: str, key: str) -> None:
             rename(here, c, name)
         return
     (here / key).mkdir(exist_ok=True)
-    write(here / key / "chapter.json", {"lang": None, "pages": True, "exercises": [], "sections": [{"title": "", "topic": "", "lines": 0, "paras": []} for _ in range(c["from"], c["to"] + 1)]})
-    start((id, key, 0), make_section, id, key, 0)
+    mark = shared.mark(store.fingerprint(here, book, c), book["lang"])
+    ch = {"lang": None, "pages": True, "same": mark, "exercises": [], "sections": [{"title": "", "topic": "", "lines": 0, "paras": []} for _ in range(c["from"], c["to"] + 1)]}
+    for k in range(len(ch["sections"]) if mark else 0):  # pages that somebody has already opened are ready now
+        if (kept := ROOT / "shared" / mark / f"s{k}.json").exists():
+            c = take(kept, here, book, c, k, ch)
+    write(here / key / "chapter.json", ch)  # last, because this file means "open"
+    if not (here / key / "s0.json").exists():
+        start((id, key, 0), make_section, id, key, 0)
 
 
 def trim(text: str) -> str:
@@ -604,15 +627,21 @@ def trim(text: str) -> str:
 def page_text(here: Path, book: dict, c: dict, key: str, k: int) -> str:
     """One page as the book prints it, read by Document AI once."""
     kept = here / key / f"p{k}.md"
+    mark = read(here / key / "chapter.json").get("same") if (here / key / "chapter.json").exists() else None
     with _lock:
-        turn = _reading.setdefault((here.name, key, k), threading.Lock())
+        turn = _reading.setdefault((mark, "text", k) if mark else (here.name, key, k), threading.Lock())
     with turn:
+        box = ROOT / "shared" / mark if mark else None
+        if not kept.exists() and box and (box / kept.name).exists():
+            shared.copy(shared.page_files(box, k), here / key)
         if not kept.exists():
             sarvam.use(here / "cache")
             n = c["from"] + k
             text = take_figures(sarvam.read_pdf(cut(here, n, n), f"{book['lang']}-IN"), here / key, k + 1)
             kept.with_suffix(".new").write_text(text, encoding="utf-8")
             kept.with_suffix(".new").replace(kept)
+            if box:
+                shared.lend(ROOT, shared.page_files(here / key, k), box)
         return kept.read_text(encoding="utf-8")
 
 
@@ -661,7 +690,7 @@ def read_page(id: str, key: str, k: int) -> tuple[dict, dict]:
             rest.append(l)
         text += "\n" + "\n".join(rest)
     asked = split_exercises(text, True)[1]
-    if k == 0 and (book.get("how") == "whole" and c["title"] == book["title"] or re.fullmatch(r"Chapter \d+", c["title"]) or book["lang"] == "hi" and book.get("how") == "files" and not re.search(r"[\u0900-\u097F]", c["title"])) and (name := name_in(without_pictures(raw[0]))):
+    if k == 0 and unnamed(book, c) and (name := name_in(without_pictures(raw[0]))):
         rename(here, c, name)  # a one-chapter PDF: its first heading is the chapter's name
     heads = [p[0][2:] for p in paras if p and p[0].startswith("# ") and not SMALL.match(p[0][2:])]
     part = {"title": (heads or [""])[0][:90], "topic": "", "lines": sum(not pipeline.fixed(s) for p in paras for s in p), "paras": paras, "asked": asked, "read": True}
@@ -673,7 +702,80 @@ def read_page(id: str, key: str, k: int) -> tuple[dict, dict]:
     return ch, part
 
 
+def unnamed(book: dict, c: dict) -> bool:
+    """The chapter still has the file's or the book's name."""
+    return bool(book.get("how") == "whole" and c["title"] == book["title"] or re.fullmatch(r"Chapter \d+", c["title"]) or book["lang"] == "hi" and book.get("how") == "files" and not re.search(r"[\u0900-\u097F]", c["title"]))
+
+
+def borrow(id: str, key: str, k: int | str) -> bool:
+    """Take a finished page, or a page's questions ("e3"), from the warehouse. True when it is now in this student's book."""
+    here, book, c = find(id, key)
+    at = here / key
+    name = f"s{k}.json" if isinstance(k, int) else f"{k}.json"
+    if (at / name).exists():
+        return True
+    if not (at / "chapter.json").exists() or not (mark := read(at / "chapter.json").get("same")) or not (kept := ROOT / "shared" / mark / name).exists():
+        return False
+    if not isinstance(k, int):
+        shared.copy([kept], at)
+        return True
+    with _lock:
+        ch = read(at / "chapter.json")
+        take(kept, here, book, c, k, ch)
+        write(at / "chapter.json", ch)
+    return True
+
+
+def take(kept: Path, here: Path, book: dict, c: dict, k: int, ch: dict) -> dict:
+    """Copy one finished page into this student's book and note it in ch. Returns the chapter, which page 1 may have named."""
+    page, key = read(kept), f"{c['from']}-{c['to']}"
+    shared.copy(shared.page_files(kept.parent, k), here / key)
+    if k == 0 and page["name"] and unnamed(book, c):
+        rename(here, c, page["name"])
+        c = c | {"title": page["name"]}
+    ch["sections"][k], ch["lang"] = page["part"], ch["lang"] or page["lang"]
+    write(here / key / f"s{k}.json", page["page"] | {"id": f"b/{book['id']}/{key}/{k}", "title": c["title"], "book": book["title"]})
+    return c
+
+
+def lend(id: str, key: str, k: int | str, was: str) -> None:
+    """Put a finished page in the warehouse, without the names this student gave. A page where much went wrong is not kept for others."""
+    here, _, c = find(id, key)
+    at = here / key
+    ch = read(at / "chapter.json")
+    if not (mark := ch.get("same")):
+        return
+    box = ROOT / "shared" / mark
+    if not isinstance(k, int):
+        shared.lend(ROOT, [at / f"{k}.json"], box)
+        return
+    page = read(at / f"s{k}.json")
+    lines = [s for p in page["paragraphs"] for s in p if "levels" in s]
+    if sum(bool(s.get("flags")) for s in lines) * 3 > len(lines):
+        return
+    if shared.lend(ROOT, shared.page_files(at, k), box):
+        write(box / f"s{k}.json", {"part": ch["sections"][k], "lang": ch["lang"], "name": c["title"] if c["title"] != was else "", "page": {x: v for x, v in page.items() if x not in ("id", "title", "book")}})
+
+
+def once(id: str, key: str, k: int | str, make) -> None:
+    """Take it from the warehouse, or make it and leave it there. One at a time for the same page of the same book."""
+    mark = read(ROOT / id / key / "chapter.json").get("same")
+    if not mark:
+        return make()
+    with _lock:
+        turn = _reading.setdefault((mark, k), threading.Lock())
+    with turn:
+        if not borrow(id, key, k):
+            was = find(id, key)[2]["title"]
+            make()
+            lend(id, key, k, was)
+
+
 def make_section(id: str, key: str, k: int) -> None:
+    once(id, key, k, lambda: write_section(id, key, k))
+
+
+def write_section(id: str, key: str, k: int) -> None:
     here, book, c = find(id, key)
     ch = read(here / key / "chapter.json")
     if ch.get("pages"):
@@ -688,7 +790,7 @@ def make_section(id: str, key: str, k: int) -> None:
     used = {s["drawing"] for f in at.glob("s*.json") for p in read(f)["paragraphs"] for s in p if "drawing" in s}
     with ThreadPoolExecutor(1, initializer=sarvam.join, initargs=sarvam.using()) as beside:  # the cards and the drawing are chosen while the levels are written
         todo = beside.submit(dress.plan, paras, hindi, {n: f["caption"] for n, f in figures.items()}, used, here / "cache")
-        out = with_figures(pipeline.build(paras, f"b/{id}/{key}/{k}", c["title"], hindi, cache=here / "cache", tell=lambda n, of: _written.update({(id, key, k): (n, of)})), at)
+        out = with_figures(pipeline.build(paras, f"b/{id}/{key}/{k}", c["title"], hindi, cache=here / "cache", tell=lambda n, of: _written.update({same((id, key, k)): (n, of)})), at)
         dress.put_on(out, todo.result())
     write(at / f"s{k}.json", out | {"book": book["title"]})
 
@@ -706,6 +808,13 @@ def with_figures(page: dict, at: Path) -> dict:
 
 
 def make_exercises(id: str, key: str, k: int | None = None) -> None:
+    if k is None:
+        write_exercises(id, key)
+    else:
+        once(id, key, f"e{k}", lambda: write_exercises(id, key, k))
+
+
+def write_exercises(id: str, key: str, k: int | None = None) -> None:
     """Every question in both languages. A version that lost a number is not shown."""
     here, book, _ = find(id, key)
     ch = read(here / key / "chapter.json")
