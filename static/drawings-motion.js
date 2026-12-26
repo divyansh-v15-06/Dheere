@@ -13,6 +13,7 @@ Object.assign(DRAWINGS, (({ INK, T, mid, svg, btn, press }) => {
       root.querySelectorAll("button[data-k]").forEach(b => b.onclick = () => draw(+b.dataset.k)); draw(first);
     },
   });
+  window.KIT.pick = pick; // drawings-light.js uses it too
   const only = (n, body) => `<g class="only on${n}">${body}</g>`;
   const person = `<g stroke="${INK}" stroke-width="7" stroke-linecap="round" fill="none"><path d="M0 0L-7-34M0 0M12 0L4-34"/><g class="lean"><path d="M-2-34V-72" stroke="#3b6fd4" stroke-width="17"/><path d="M-2-66L16-48"/><circle cx="-2" cy="-94" r="13" fill="#c98d5e" stroke-width="3"/><path d="M-14-98q12-18 24 0" stroke-width="6"/></g></g>`;
 

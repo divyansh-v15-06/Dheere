@@ -414,3 +414,7 @@ body:has(#welcome:not([hidden])) #openCheck{display:none}
 .s0 .slide{transform:translateX(var(--s0,0))}.s1 .slide{transform:translateX(var(--s1,0))}.s2 .slide{transform:translateX(var(--s2,0))}.s3 .slide{transform:translateX(var(--s3,0))}
 .mine .lean{transform-origin:0 -34px;transition:transform .5s cubic-bezier(.3,1.6,.6,1)}
 .s1 .lean{transform:rotate(-32deg)}.s2 .lean{transform:rotate(32deg)}
+.mine .up{transition:transform .7s cubic-bezier(.3,1.5,.6,1)}.s0 .up{transform:translateY(var(--u0,0))}.s1 .up{transform:translateY(var(--u1,0))}.s2 .up{transform:translateY(var(--u2,0))}
+.mine .turn{transition:transform .8s cubic-bezier(.3,1.6,.6,1)}.s0 .turn{transform:rotate(var(--r0,0deg))}.s1 .turn{transform:rotate(var(--r1,0deg))}.s2 .turn{transform:rotate(var(--r2,0deg))}
+.mine .pin{transition:transform .5s ease-in}.s1 .few,.s2 .few,.s2 .many{transform:translateY(var(--y))}
+.slider{display:block;margin-top:.8rem;color:var(--soft)}.slider input{display:block;width:100%;height:44px;margin:0;accent-color:var(--ink);cursor:pointer}
