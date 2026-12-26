@@ -92,16 +92,16 @@ def mark(user: str) -> dict:
 
 def asked(chapter: str, n: int) -> tuple[str, str]:
     """The question a student is answering, and the part of the book that answers it."""
-    if m := re.fullmatch(r"b/([0-9a-f]{32})/(\d+-\d+)/(\d+|exercises)", chapter):
+    if m := re.fullmatch(r"b/([0-9a-f]{32})/(\d+-\d+)/(\d+|exercises|e\d+)", chapter):
         id, key, part = m.groups()
-        made = mine(library.find, id, key)[0] / key / (f"s{part}.json" if part.isdigit() else "exercises.json")
+        made = mine(library.find, id, key)[0] / key / (f"s{part}.json" if part.isdigit() else f"{part}.json")
         if not made.exists():
             raise HTTPException(404, "यह हिस्सा नहीं मिला।")
         c = library.read(made)
-        if part == "exercises":
+        if not part.isdigit():
             if n >= len(c):
                 raise HTTPException(404, "यह सवाल नहीं मिला।")
-            own = library.read(made.parent / "chapter.json")["lang"]
+            own = library.read(made.parent / "chapter.json")["lang"] or ("en" if c[n]["en"] else "hi")
             return c[n]["en"] or c[n]["hi"], library.passage_for(id, key, c[n][own])
     else:
         c = load(chapter)
@@ -210,10 +210,11 @@ def book_pdf(id: str):
 
 
 @app.get("/api/books/{id}/{key}/pdf")
-def chapter_pdf(id: str, key: str):
-    """Only this chapter's pages, so a phone does not fetch the whole book."""
+def chapter_pdf(id: str, key: str, p: int | None = None):
+    """Only this chapter's pages, or one page of it, so a phone does not fetch the whole book."""
     here, _, c = mine(library.find, id, key)
-    return Response(library.cut(here, c["from"], c["to"]), media_type="application/pdf")
+    first, last = (c["from"], c["to"]) if p is None else (min(max(p, c["from"]), c["to"]),) * 2
+    return Response(library.cut(here, first, last), media_type="application/pdf")
 
 
 @app.get("/api/books/{id}/{key}/fig/{n}")
@@ -246,7 +247,7 @@ def edit_chapters(id: str, rows: list[Row]):
 def read_chapter(request: Request, id: str, key: str):
     here, _, c = mine(library.find, id, key)
     if library.state((id, key), here / key / "chapter.json")["state"] in ("none", "failed"):
-        spend(request, 2 + (c["to"] - c["from"]) // 10)
+        spend(request, 2)
         library.start((id, key), library.read_chapter, id, key)
     return mine(library.view, id)
 
@@ -255,14 +256,16 @@ def part(id: str, key: str, k: str):
     """One section or the exercises: its place in the chapter, and how far it is."""
     here, book, c = mine(library.find, id, key)
     path = here / key / "chapter.json"
-    if not path.exists() or not re.fullmatch(r"\d{1,3}|exercises", k):
+    if not path.exists() or not re.fullmatch(r"\d{1,3}|exercises|e\d{1,3}", k):
         raise HTTPException(404, "पहले इस chapter को खोलो।")
     ch = library.read(path)
-    if k == "exercises" and not ch["exercises"] or k != "exercises" and int(k) >= len(ch["sections"]):
+    number = None if k == "exercises" else int(k.removeprefix("e"))
+    if not ch["exercises"] if number is None else number >= len(ch["sections"]) or k[0] == "e" and not ch["sections"][number].get("asked"):
         raise HTTPException(404, "यह हिस्सा नहीं मिला।")
-    job = (id, key, k if k == "exercises" else int(k))
-    made = here / key / ("exercises.json" if k == "exercises" else f"s{int(k)}.json")
-    return job, made, {"book": book["title"], "title": c["title"], "of": len(ch["sections"]), "exercises": len(ch["exercises"])}, ch
+    job = (id, key, number if k.isdigit() else k)
+    made = here / key / (f"s{number}.json" if k.isdigit() else f"{k}.json")
+    page = {"paged": True, "page": c["from"] + number, "asked": len(ch["sections"][number].get("asked", []))} if ch.get("pages") and number is not None else {}
+    return job, made, page | {"book": book["title"], "title": c["title"], "of": len(ch["sections"]), "exercises": len(ch["exercises"])}, ch
 
 
 @app.post("/api/books/{id}/{key}/{k}")
@@ -270,7 +273,7 @@ def make_part(request: Request, id: str, key: str, k: str):
     job, made, _, _ = part(id, key, k)
     if library.state(job, made)["state"] in ("none", "failed"):
         spend(request)
-        library.start(job, *((library.make_exercises, id, key) if k == "exercises" else (library.make_section, id, key, int(k))))
+        library.start(job, *((library.make_section, id, key, int(k)) if k.isdigit() else (library.make_exercises, id, key, None if k == "exercises" else int(k[1:]))))
     return library.state(job, made)
 
 
@@ -279,10 +282,12 @@ def get_part(id: str, key: str, k: str):
     job, made, about, ch = part(id, key, k)
     s = library.state(job, made)
     if s["state"] != "ready":
-        preview = [] if k == "exercises" else [x.removeprefix("# ") for p in ch["sections"][int(k)]["paras"] for x in p if not x.startswith("⟦")]
-        return JSONResponse(about | s | {"preview": preview}, 202)
+        library._seen[job] = time.monotonic()
+        preview = [] if not k.isdigit() else [x.removeprefix("# ") for p in ch["sections"][int(k)]["paras"] for x in p if not x.startswith("⟦")]
+        n, of = library._written.get(job, (0, 0))
+        return JSONResponse(about | s | {"preview": preview, "written": n, "lines": of}, 202)
     data = library.read(made)
-    return ({"questions": data} if k == "exercises" else data) | about | {"id": f"b/{id}/{key}/{k}"}
+    return (data if k.isdigit() else {"questions": data}) | about | {"id": f"b/{id}/{key}/{k}"}
 
 
 @app.post("/api/report")

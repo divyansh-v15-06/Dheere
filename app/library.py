@@ -16,7 +16,9 @@ from . import checks, dress, pipeline, prompts, sarvam, space, store
 ROOT = space.DATA / ".library"
 KEEP_DAYS = 7
 MAX_PAGES, MAX_CHAPTER, MAX_FILES, MAX_BYTES = 800, 45, 40, space.MAX_UPLOAD
-_pool, _jobs, _lock = ThreadPoolExecutor(3), {}, threading.RLock()
+_pool, _jobs, _lock = ThreadPoolExecutor(6), {}, threading.RLock()
+_seen = {}  # when each page was last asked for by the reader that has it open
+_reading, _written = {}, {}  # one lock for each page; how many lines of a part are written
 FRONT = re.compile(r"^(?:cover|title page|contents|table of contents|index|preface|foreword|copyright|acknowledge?ments?|answers?.*|appendi.*|bibliography|"
                    r"glossary|विषय[- ]?सूची|आमुख|प्राक्कथन|प्रस्तावना|आवरण|आभार|उत्तर.*|उत्तरमाला|परिशिष्ट.*|अनुक्रमणिका|भारत का संविधान)$", re.I)
 
@@ -45,6 +47,8 @@ def folder(id: str) -> Path:
 def start(key: tuple, fn, *args) -> None:
     """Run in the background. Asking twice for the same thing does it once."""
     def job():
+        if len(key) == 3:  # one page: it goes first only while somebody is looking at it
+            sarvam.join(None, lambda: time.monotonic() - _seen.get(key, -99) > 8)
         try:
             fn(*args)
         except Problem:
@@ -52,6 +56,8 @@ def start(key: tuple, fn, *args) -> None:
         except Exception:
             logging.exception("%s failed", key[1:])
             raise
+        finally:
+            sarvam.join(None)
     with _lock:
         if key not in _jobs or _jobs[key].done():
             _jobs[key] = _pool.submit(job)
@@ -306,13 +312,14 @@ def chapters_in(text: str) -> list[tuple[str, int]]:
 
 def from_contents(pdf, here: Path, lang: str) -> tuple[list[dict], bool]:
     pages = len(pdf.pages)
-    texts = page_texts(pdf, 80)
-    typed = sum(map(len, texts)) > 40 * len(texts)
-    spots = [i for i, t in enumerate(texts[:30]) if looks_like_contents(t)][:4]
+    front = page_texts(pdf, 30 if pages > MAX_CHAPTER else 5)  # a short PDF has its contents page, if any, right at the front
+    typed = sum(map(len, front)) > 40 * len(front)
+    spots = [i for i, t in enumerate(front) if looks_like_contents(t)][:4]
     if not typed and pages > MAX_CHAPTER:
         spots = list(range(min(10, pages)))  # a scanned book: its contents page is near the front
     if not spots:
         return [], True
+    texts = page_texts(pdf, 80)
     text = contents_text(here, texts, spots, 0, lang) if len(spots) < 5 else sarvam.read_pdf(cut(here, 1, len(spots)), f"{lang}-IN")
     offset = printed_offset(texts)
     guess = offset if offset is not None else spots[-1] + 1
@@ -383,7 +390,7 @@ def jpeg_size(data: bytes) -> tuple[int, int] | None:
         at += 2 + int.from_bytes(data[at + 2:at + 4], "big")
 
 
-def take_figures(text: str, at: Path) -> str:
+def take_figures(text: str, at: Path, page: int = 0) -> str:
     """Save the book's drawings and leave a mark where each one was. QR codes and decorations are left out."""
     found, meta = list(re.finditer(r"!\[[^\]]*\]\(data:image/(\w+);base64,([^)]*)\)", text)), {}
     out, last = [], 0
@@ -398,11 +405,11 @@ def take_figures(text: str, at: Path) -> str:
         if opening or JUNK.search(about[:500]) or not size or min(size) < 60:
             out.append("![Image]()")
             continue
-        n = len(meta) + 1
+        n = page * 100 + len(meta) + 1
         (at / f"fig{n}.jpg").write_bytes(data)
         meta[n] = {"w": size[0], "h": size[1], "caption": " ".join(filter(None, (cap[1], "" if NOT_CAPTION.search(cap[2]) else pipeline.plain_math(cap[2])))) if cap and len(cap[2]) < 200 else ""}
         out.append(f"![fig]({n})")
-    write(at / "figures.json", meta)
+    write(at / (f"figures{page}.json" if page else "figures.json"), meta)
     return "".join(out) + text[last:]
 
 
@@ -476,15 +483,15 @@ def middle_questions(text: str) -> tuple[str, list[str]]:
     return "\n\n".join(left), [" ".join(NUMBER.sub("", q).split()) for q in asked]
 
 
-def split_exercises(text: str) -> tuple[str, list[str]]:
-    """The lesson, and every question the chapter asks: those inside it, then those at its end."""
+def split_exercises(text: str, page: bool = False) -> tuple[str, list[str]]:
+    """The lesson, and every question the chapter asks: those inside it, then those at its end. page: the text is one page, so its end is not the chapter's end."""
     lines, at = text.splitlines(), None
     for i, l in enumerate(lines):
         bare, far = bare_heading(l), i / len(lines)
-        if far > .3 and END.fullmatch(bare):
+        if (page or far > .3) and END.fullmatch(bare):
             at = i
             break
-        if at is None and far > .75 and MAYBE_END.fullmatch(bare):
+        if at is None and not page and far > .75 and MAYBE_END.fullmatch(bare):
             at = i  # only if no clearer heading follows: some books ask "Questions" in the middle too
     lesson, asked = middle_questions("\n".join(lines if at is None else lines[:at]))
     out, skip = [], False
@@ -547,6 +554,9 @@ def split_sections(paras: list[list[str]], size: int = 14) -> list[dict]:
 
 def name_in(text: str) -> str | None:
     """A chapter's name is the first real heading near its start, before any numbered topic."""
+    top = re.match(r"(?:\s|<no_text>)*[#*\s]*(?:chapter|unit|अध्याय|इकाई)\s*[\d०-९]+\W*\n+[#*\s]*([^\n#*<|।?]{4,60}?)[*\s]*\n", text, re.I)
+    if top and not re.search(r"\d{4}|[.:]$|!\[|⟦", top[1]):  # "CHAPTER 5", then its name on the next line
+        return top[1].strip()
     for h in re.findall(r"(?m)^#+ +(.+)$", text[:len(text) // 3 + 400]):
         h = re.sub(r"^(?:chapter|अध्याय)\s*[\d०-९]+[\s:.–-]*", "", h.strip(" *#"), flags=re.I)
         if TOPIC.match(h):
@@ -562,58 +572,138 @@ def rename(here: Path, c: dict, name: str) -> None:
 
 
 def read_chapter(id: str, key: str) -> None:
+    """Open a chapter. Its pages are read one at a time, when the student reaches them, so nothing unread is paid for."""
     here, book, c = find(id, key)
     if name := store.fill(here, book, c):
         if book.get("how") == "whole" and c["title"] == book["title"]:
             rename(here, c, name)
         return
-    if c["to"] - c["from"] >= MAX_CHAPTER:
-        raise Problem(f"यह chapter {MAX_CHAPTER} पन्नों से बड़ा है। \"Chapters ठीक करो\" से इसे छोटे हिस्सों में बाँटो।")
-    spans = [(a, min(a + 4, c["to"])) for a in range(c["from"], c["to"] + 1, 5)]
-    with ThreadPoolExecutor(4, initializer=sarvam.use, initargs=(here / "cache",)) as pool:
-        text = "\n\n".join(pool.map(lambda s: sarvam.read_pdf(cut(here, *s), f"{book['lang']}-IN"), spans))
     (here / key).mkdir(exist_ok=True)
-    text = take_figures(text, here / key)
-    hindi, latin = len(re.findall(r"[\u0900-\u097F]", text)), len(re.findall(r"[A-Za-z]", text))
-    if hindi + latin < 200:
-        raise Problem("इन पन्नों पर पढ़ने लायक text नहीं मिला। साफ़ PDF या photo डालो।")
-    lesson, exercises = split_exercises(clean(text))
-    sections = split_sections(pipeline.split_paragraphs(lesson))
-    if not sections and not exercises:
-        raise Problem("इन पन्नों में पाठ नहीं मिला। \"Chapters ठीक करो\" से पन्ने जाँचो।")
-    write(here / key / "chapter.json", {"lang": "hi" if hindi > .4 * (hindi + latin) else "en", "sections": sections, "exercises": exercises})
-    if (book.get("how") == "whole" and c["title"] == book["title"] or re.fullmatch(r"Chapter \d+", c["title"]) or book["lang"] == "hi" and book.get("how") == "files" and not re.search(r"[\u0900-\u097F]", c["title"])) and (name := name_in(without_pictures(text))):
+    write(here / key / "chapter.json", {"lang": None, "pages": True, "exercises": [], "sections": [{"title": "", "topic": "", "lines": 0, "paras": []} for _ in range(c["from"], c["to"] + 1)]})
+    start((id, key, 0), make_section, id, key, 0)
+
+
+def trim(text: str) -> str:
+    """Take away the page number, and the book's or chapter's name printed next to it, at the top and bottom of a page."""
+    blocks = [b for b in re.split(r"\n\s*\n", re.sub(r"<no_text>|^\[\^\d+\]:.*$", "", text, flags=re.M)) if b.strip()]
+    number = lambda b: re.fullmatch(r"[#*\s]*[\d०-९]{1,4}[*\s]*|\W*Reprint \d{4}.*", b.strip())
+    label = lambda b: number(b) or len(b.split()) < 6 and not re.search(r"[.।?!:=⟦|<!]\s*$|^\s*(?:!\[|#+ +\d+\.\d|⟦)", b)
+    for edge in (slice(0, 3), slice(-3, None)):
+        if len(blocks) > 3 and any(map(number, blocks[edge])):
+            blocks[edge] = [b for b in blocks[edge] if not label(b)]
+    return "\n\n".join(blocks)
+
+
+def page_text(here: Path, book: dict, c: dict, key: str, k: int) -> str:
+    """One page as the book prints it, read by Document AI once."""
+    kept = here / key / f"p{k}.md"
+    with _lock:
+        turn = _reading.setdefault((here.name, key, k), threading.Lock())
+    with turn:
+        if not kept.exists():
+            sarvam.use(here / "cache")
+            n = c["from"] + k
+            text = take_figures(sarvam.read_pdf(cut(here, n, n), f"{book['lang']}-IN"), here / key, k + 1)
+            kept.with_suffix(".new").write_text(text, encoding="utf-8")
+            kept.with_suffix(".new").replace(kept)
+        return kept.read_text(encoding="utf-8")
+
+
+def joined(before: list, now: list, after: list) -> list[list[str]]:
+    """A sentence cut by the end of a page belongs to the page where it began."""
+    def cut_off(paras):
+        s = paras[-1][-1] if paras and paras[-1] else ""
+        return bool(s) and not pipeline.fixed(s) and not re.search(r"[.।?!:;][\"'”’)*\]]*$", s)
+
+    def goes_on(paras):
+        s = paras[0][0] if paras and paras[0] else ""
+        return bool(s) and not pipeline.fixed(s) and not re.match(r"[A-Z\d(•*-]", s)
+    now = [list(p) for p in now]
+    open_end = cut_off(now) and goes_on(after)
+    if cut_off(before) and goes_on(now):
+        alone = len(now) == 1 and len(now[0]) == 1
+        now[0].pop(0)
+        open_end = open_end and not alone
+        now = [p for p in now if p]
+    if open_end and now:
+        now[-1][-1] += " " + after[0][0]
+    return now
+
+
+def read_page(id: str, key: str, k: int) -> tuple[dict, dict]:
+    """Page k of the chapter: its lines and its questions. The pages beside it are read too, for sentences that cross over."""
+    here, book, c = find(id, key)
+    last = c["to"] - c["from"]
+    near = [n for n in (k, k + 1, k - 1) if 0 <= n <= last]
+    with ThreadPoolExecutor(3) as pool:
+        raw = dict(zip(near, pool.map(lambda n: page_text(here, book, c, key, n), near)))
+    body = {n: clean(trim(t)) for n, t in raw.items()}
+    seen = " ".join(body.values())
+    hindi, latin = len(re.findall(r"[\u0900-\u097F]", seen)), len(re.findall(r"[A-Za-z]", seen))
+    # once the chapter's exercises have begun, every later page holds questions
+    is_end = lambda text: any(END.fullmatch(bare_heading(l)) for l in text.splitlines())
+    ended = lambda n: any(is_end(clean(trim((here / key / f"p{j}.md").read_text("utf-8")))) for j in range((last + 1) // 3, n) if (here / key / f"p{j}.md").exists())
+    lines = {n: [] if ended(n) else pipeline.split_paragraphs(split_exercises(t, True)[0]) for n, t in body.items()}
+    paras = joined(lines.get(k - 1, []), lines[k], lines.get(k + 1, []))
+    text = ("## Exercises\n\n" if ended(k) else "") + body[k]
+    if k + 1 in body and is_end(text):  # the last question may finish on the next page
+        rest = []
+        for l in body[k + 1].splitlines():
+            if NUMBER.match(l) or l.startswith("#"):
+                break
+            rest.append(l)
+        text += "\n" + "\n".join(rest)
+    asked = split_exercises(text, True)[1]
+    if k == 0 and (book.get("how") == "whole" and c["title"] == book["title"] or re.fullmatch(r"Chapter \d+", c["title"]) or book["lang"] == "hi" and book.get("how") == "files" and not re.search(r"[\u0900-\u097F]", c["title"])) and (name := name_in(without_pictures(raw[0]))):
         rename(here, c, name)  # a one-chapter PDF: its first heading is the chapter's name
-    if sections:
-        start((id, key, 0), make_section, id, key, 0)
+    heads = [p[0][2:] for p in paras if p and p[0].startswith("# ") and not SMALL.match(p[0][2:])]
+    part = {"title": (heads or [""])[0][:90], "topic": "", "lines": sum(not pipeline.fixed(s) for p in paras for s in p), "paras": paras, "asked": asked, "read": True}
+    with _lock:
+        ch = read(here / key / "chapter.json")
+        ch["sections"][k] = part
+        ch["lang"] = ch["lang"] or ("hi" if hindi > .4 * (hindi + latin) else "en") if hindi + latin > 200 else ch["lang"]
+        write(here / key / "chapter.json", ch)
+    return ch, part
 
 
 def make_section(id: str, key: str, k: int) -> None:
     here, book, c = find(id, key)
     ch = read(here / key / "chapter.json")
-    paras, hindi, at = ch["sections"][k]["paras"], ch["lang"] == "hi", here / key
-    figures = read(at / "figures.json") if (at / "figures.json").exists() else {}
+    if ch.get("pages"):
+        ch, _ = read_page(id, key, k)
+        here, book, c = find(id, key)  # the first page may have named the chapter
+    paras, hindi, at = ch["sections"][k]["paras"], (ch["lang"] or book["lang"]) == "hi", here / key
+    figures = captions(at)
+    if not ch["sections"][k]["lines"]:  # only pictures, or only questions
+        page = {"id": f"b/{id}/{key}/{k}", "title": c["title"], "source": "hi" if hindi else "en", "paragraphs": [[f for s in p if (f := pipeline.fixed(s))] for p in paras], "glossary": {}, "terms": [], "check": [], "recall": [], "question": None}
+        write(at / f"s{k}.json", with_figures(page, at) | {"book": book["title"]})
+        return
     used = {s["drawing"] for f in at.glob("s*.json") for p in read(f)["paragraphs"] for s in p if "drawing" in s}
-    with ThreadPoolExecutor(1) as beside:  # the cards and the drawing are chosen while the levels are written
+    with ThreadPoolExecutor(1, initializer=sarvam.join, initargs=sarvam.using()) as beside:  # the cards and the drawing are chosen while the levels are written
         todo = beside.submit(dress.plan, paras, hindi, {n: f["caption"] for n, f in figures.items()}, used, here / "cache")
-        out = with_figures(pipeline.build(paras, f"b/{id}/{key}/{k}", c["title"], hindi, cache=here / "cache"), at)
+        out = with_figures(pipeline.build(paras, f"b/{id}/{key}/{k}", c["title"], hindi, cache=here / "cache", tell=lambda n, of: _written.update({(id, key, k): (n, of)})), at)
         dress.put_on(out, todo.result())
     write(at / f"s{k}.json", out | {"book": book["title"]})
 
 
+def captions(at: Path) -> dict:
+    """The size and caption of every drawing found so far."""
+    return {n: f for part in sorted(at.glob("figures*.json")) for n, f in read(part).items()}
+
+
 def with_figures(page: dict, at: Path) -> dict:
     """Each drawing's size and caption, for the reader."""
-    meta = read(at / "figures.json") if (at / "figures.json").exists() else {}
+    meta = captions(at)
     page["paragraphs"] = [[s | meta.get(str(s["figure"]), {}) if "figure" in s else s for s in p] for p in page["paragraphs"]]
     return page
 
 
-def make_exercises(id: str, key: str) -> None:
+def make_exercises(id: str, key: str, k: int | None = None) -> None:
     """Every question in both languages. A version that lost a number is not shown."""
-    here, _, _ = find(id, key)
+    here, book, _ = find(id, key)
     ch = read(here / key / "chapter.json")
-    own, other = ("hi", "en") if ch["lang"] == "hi" else ("en", "hi")
-    qs = ch["exercises"]
+    own, other = ("hi", "en") if (ch["lang"] or book["lang"]) == "hi" else ("en", "hi")
+    qs = ch["exercises"] if k is None else ch["sections"][k]["asked"]
 
     def ask(at: int, size: int = 4) -> list[dict]:
         part = qs[at:at + size]
@@ -627,8 +717,8 @@ def make_exercises(id: str, key: str) -> None:
             ok = isinstance(v, str) and v.strip() and not checks.problems(q, v) + checks.language_problems(v, other == "en") + (checks.wrong_names(q, v) if own == "hi" else [])
             out.append({own: q, other: v.strip() if ok else ""} if ok or size == 1 else ask(at + i - 1, 1)[0])  # long ones work better alone
         return out
-    with ThreadPoolExecutor(4, initializer=sarvam.use, initargs=(here / "cache",)) as pool:
-        write(here / key / "exercises.json", [q for part in pool.map(ask, range(0, len(qs), 4)) for q in part])
+    with ThreadPoolExecutor(4, initializer=sarvam.join, initargs=(here / "cache", sarvam.using()[1])) as pool:
+        write(here / key / ("exercises.json" if k is None else f"e{k}.json"), [q for part in pool.map(ask, range(0, len(qs), 4)) for q in part])
 
 
 def passage_for(id: str, key: str, question: str, size: int = 5000) -> str:
@@ -661,7 +751,7 @@ def view(id: str) -> dict:
         row = c | {"key": key} | state((id, key), here / key / "chapter.json")
         if row["state"] == "ready":
             ch = read(here / key / "chapter.json")
-            row |= {"sections": [{"title": s["title"], "topic": s.get("topic", ""), "lines": s["lines"]} | state((id, key, k), here / key / f"s{k}.json") for k, s in enumerate(ch["sections"])],
-                    "exercises": len(ch["exercises"])}
+            row |= {"sections": [{"title": s["title"], "topic": s.get("topic", ""), "lines": s["lines"], "asked": len(s.get("asked", []))} | state((id, key, k), here / key / f"s{k}.json") for k, s in enumerate(ch["sections"])],
+                    "exercises": len(ch["exercises"]), "paged": bool(ch.get("pages"))}
         out["chapters"].append(row)
     return out

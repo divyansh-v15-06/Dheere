@@ -195,6 +195,7 @@ function inside(c, level, done) {
   const box = el("div", "inside");
   if (c.state === "failed") { box.append(el("p", "", c.message)); const b = el("button", "btn quiet small", "फिर से कोशिश करो"); b.type = "button"; b.onclick = () => begin(c); box.append(b); return box; }
   if (c.state !== "ready") { box.append(el("p", "busy", `पन्ने ${c.from} से ${c.to} पढ़ रहे हैं…`)); return box; }
+  if (c.paged) return pages(c, level, done, box);
   const next = c.sections.findIndex((_, k) => !done.includes(k)), row = el("div", "parts");
   const card = (cls, href, head, text, note) => { const a = el("a", "part " + cls); a.href = href; a.append(el("b", "", head), el("span", "", text), el("small", "", note)); row.append(a); };
   const partUrl = k => `read.html?${new URLSearchParams({ book: id, c: c.key, s: k, ...(level !== null ? { lv: level } : {}) })}`;
@@ -211,6 +212,16 @@ function inside(c, level, done) {
     `हिस्सा ${k + 1}`, s.title || `${s.lines} lines`, done.includes(k) ? "खोल चुके हो" : s.state === "ready" ? "तैयार है" : s.state === "making" ? "लिखा जा रहा है…" : `${s.lines} lines`));
   if (c.exercises) card("ex", `read.html?${new URLSearchParams({ book: id, c: c.key, s: "exercises" })}`, "अभ्यास", `${c.exercises} सवाल`, "पहले खुद जवाब दो");
   box.append(row); const a = el("a", "pdf", "किताब का असली पन्ना देखो"); a.href = `${api}/${c.key}/pdf`; a.target = "_blank"; a.rel = "noopener"; box.append(a); return box;
+}
+function pages(c, level, done, box) { // one tile for each page of the book; a page is prepared when the student opens it
+  const url = s => `read.html?${new URLSearchParams({ book: id, c: c.key, s, ...(level !== null ? { lv: level } : {}) })}`, next = c.sections.findIndex((_, k) => !done.includes(k)), grid = el("div", "pages");
+  if (next >= 0) { const go = el("a", "btn link", done.length ? `आगे पढ़ो: पन्ना ${c.from + next}` : "पहला पन्ना पढ़ो"); go.href = url(next); box.append(go); }
+  box.append(el("p", "under", "एक पन्ना पढ़ो, तब तक अगला तैयार होता है। कोई भी पन्ना सीधे खोल सकते हो।"));
+  c.sections.forEach((s, k) => {
+    const how = done.includes(k) ? "done" : s.state === "ready" ? "ready" : s.state === "making" ? "making" : "", a = el("a", `leaf ${how}${k === next ? " next" : ""}`), note = { done: "पढ़ लिया", ready: "तैयार", making: "बन रहा है" }[how] || "";
+    a.href = url(k); a.append(el("i"), el("b", "", c.from + k), el("small", "", note)); a.setAttribute("aria-label", `पन्ना ${c.from + k}${s.title ? `, ${s.title}` : ""}${note ? `, ${note}` : ""}`); if (s.title) a.title = s.title; grid.append(a);
+  });
+  const real = el("a", "pdf", "किताब का असली पन्ना देखो"); real.href = `${api}/${c.key}/pdf`; real.target = "_blank"; real.rel = "noopener"; box.append(grid, real); return box;
 }
 async function begin(c) {
   c.state = "making"; drawBook();

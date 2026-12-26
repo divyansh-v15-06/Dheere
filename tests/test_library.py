@@ -83,10 +83,11 @@ def test_photos_become_pages():
 
 
 def test_a_book_from_upload_to_delete(site, monkeypatch):
-    page = "## घर्षण\n\n" + "\n\n".join(f"घर्षण बल गति का विरोध करता है और सतह {n} पर लगता है।" for n in range(1, 31)) + "\n\n## अभ्यास\n\n1. घर्षण बल किस दिशा में लगता है?"
+    body = "## घर्षण\n\n" + "\n\n".join(f"घर्षण बल गति का विरोध करता है और सतह {n} पर लगता है।" for n in range(1, 9))
     reads, built = [], []
-    monkeypatch.setattr(sarvam, "read_pdf", lambda data, lang: reads.append(lang) or page)
-    monkeypatch.setattr(library.pipeline, "build", lambda paras, id, title, hindi, cache: built.append(cache) or {
+    monkeypatch.setattr(library, "cut", lambda here, first, last: f"{first}-{last}")
+    monkeypatch.setattr(sarvam, "read_pdf", lambda data, lang: reads.append(data) or body + ("\n\n## अभ्यास\n\n1. घर्षण बल किस दिशा में लगता है?" if data == "20-20" else ""))
+    monkeypatch.setattr(library.pipeline, "build", lambda paras, id, title, hindi, cache, tell: tell(3, 8) or built.append(cache) or {
         "id": id, "title": title, "source": "hi" if hindi else "en", "paragraphs": [], "question": {"en": "Why?", "hi": "क्यों?"}})
     monkeypatch.setattr(sarvam, "chat_json", lambda s, u, **k: {"1": "In which direction does friction act?"} if "exercise" in s else {"exam_english": "It acts opposite."})
     r = site.post("/api/books", data={"title": "भौतिकी", "lang": "hi"}, files={"files": ("b.pdf", pdf(20, [("गति", 1), ("घर्षण", 9)]), "application/pdf")})
@@ -95,12 +96,17 @@ def test_a_book_from_upload_to_delete(site, monkeypatch):
     assert [c["key"] for c in b["chapters"]] == ["1-8", "9-20"] and not reads  # nothing is read before it is opened
     site.post(url + "/9-20/read")
     b = wait(lambda: site.get(url).json(), lambda b: b["chapters"][1]["state"] == "ready")
-    assert len(reads) == 3 and b["chapters"][0]["state"] == "none" and b["chapters"][1]["exercises"] == 1
+    assert b["chapters"][0]["state"] == "none" and b["chapters"][1]["paged"]
     s = wait(lambda: site.get(url + "/9-20/0"), lambda r: r.status_code == 200).json()
-    assert s["source"] == "hi" and s["of"] == len(b["chapters"][1]["sections"]) > 1 and built[0].parent.name == r.json()["id"]
-    assert site.get(url + "/9-20/1").json()["preview"] and len(built) == 1  # looking does not start paid work
-    site.post(url + "/9-20/exercises")
-    q = wait(lambda: site.get(url + "/9-20/exercises"), lambda r: r.status_code == 200).json()
+    assert s["source"] == "hi" and s["of"] == 12 and s["page"] == 9 and built[0].parent.name == r.json()["id"]
+    assert sorted(reads) == ["10-10", "9-9"]  # only this page, and the next one for a sentence that crosses over
+    assert site.get(url + "/9-20/5").json()["preview"] == [] and len(built) == 1  # looking does not start paid work
+    site.post(url + "/9-20/11")
+    last = wait(lambda: site.get(url + "/9-20/11"), lambda r: r.status_code == 200).json()
+    assert last["asked"] == 1 and last["page"] == 20 and len(reads) == 4
+    assert site.get(url + "/9-20/e0").status_code == 404
+    site.post(url + "/9-20/e11")
+    q = wait(lambda: site.get(url + "/9-20/e11"), lambda r: r.status_code == 200).json()
     assert q["questions"] == [{"hi": "घर्षण बल किस दिशा में लगता है?", "en": "In which direction does friction act?"}]
     assert site.post("/api/answer", data={"chapter": q["id"], "n": 0, "text": "ulta"}).json()["exam_english"] == "It acts opposite."
     assert site.post("/api/answer", data={"chapter": q["id"], "n": 5, "text": "ulta"}).status_code == 404
@@ -109,6 +115,42 @@ def test_a_book_from_upload_to_delete(site, monkeypatch):
     assert site.put(url + "/chapters", json=[{"title": "सब", "start": 1, "end": 20}]).json()["chapters"][0]["key"] == "1-20"
     assert site.delete(url).status_code == 200 and site.get(url).status_code == 404
     assert not list(library.ROOT.iterdir())
+
+
+def test_a_sentence_that_crosses_two_pages_is_kept_whole():
+    one, two = [["Heat moves.", "It flows from hot"]], [["to cold things.", "Then it stops."], ["The end."]]
+    assert library.joined([], one, two) == [["Heat moves.", "It flows from hot to cold things."]]
+    assert library.joined(one, two, []) == [["Then it stops."], ["The end."]]
+    assert library.joined([], [["Heat moves."]], two) == [["Heat moves."]]  # nothing was cut
+    assert library.joined([], one, [["Heat is energy."]]) == one  # a new sentence is not a continuation
+    assert library.joined([["घर्षण बल गति का"]], [["विरोध करता है।", "यह सतह पर लगता है।"]], []) == [["यह सतह पर लगता है।"]]
+
+
+def test_page_numbers_and_running_names_are_taken_off():
+    lesson = "Blood carries food.\n\nIt also carries oxygen to every part of the body and"
+    assert library.trim(f"<no_text>\n\n{lesson}\n\n80\n\nReprint 2026-27\n\nScience") == lesson
+    assert library.trim(f"{lesson}\n\nmore food.\n\n81\n\nLife Processes\n\nReprint 2026-27").endswith("more food.")
+    assert library.trim(lesson + "\n\nThe heart pumps it.\n\nIt never rests.") .endswith("It never rests.")
+
+
+def test_a_name_under_the_chapter_number_is_found():
+    assert library.name_in("<no_text>\n\n## CHAPTER 5\nLife Processes\n\nHow do we tell what is alive?\n") == "Life Processes"
+    assert library.name_in("अध्याय 5\nजैव प्रक्रम\n1065CH06\n\nहम पढ़ेंगे।") == "जैव प्रक्रम"
+
+
+def test_pages_after_the_exercises_begin_hold_only_questions(site, monkeypatch):
+    texts = {"1-1": "Plants make food.\n\nThey need light.", "2-2": "They need water too.\n\n## EXERCISES\n\n1. Why do plants need light and what do", "3-3": "they make with it?\n\n2. Name the gas that plants take in."}
+    monkeypatch.setattr(library, "cut", lambda here, first, last: f"{first}-{last}")
+    monkeypatch.setattr(sarvam, "read_pdf", lambda data, lang: texts[data])
+    monkeypatch.setattr(library, "start", lambda *a: None)
+    id = library.add([("a.pdf", pdf(3))], "Plants", "en")
+    library.set_chapters(id, [{"title": "Plants", "from": 1, "to": 3}])
+    library.read_chapter(id, "1-3")
+    got = [library.read_page(id, "1-3", k)[1] for k in range(3)]
+    assert [g["lines"] for g in got] == [2, 1, 0]
+    assert got[1]["asked"] == ["Why do plants need light and what do they make with it?"] and got[2]["asked"] == ["Name the gas that plants take in."]
+    library.make_section(id, "1-3", 2)  # nothing to write, so Sarvam is not asked
+    assert site.get(f"/api/books/{id}/1-3/2").json()["asked"] == 1
 
 
 def test_bad_uploads_and_ids(site):

@@ -124,3 +124,14 @@ fieldset input:focus-visible+span{outline:3px solid var(--ink);outline-offset:3p
 .listed .art svg{stroke:var(--tone)}
 .listed.long .name b{font-size:.86rem;line-height:1.25;-webkit-line-clamp:4}
 .listed .name small{font-size:.78rem}
+/* the pages of a chapter: small sheets of paper with faint lines; yellow is where to read next, blue is done */
+.pages{display:grid;grid-template-columns:repeat(auto-fill,minmax(4.6rem,1fr));gap:.8rem;margin:.4rem 0 1rem}
+.leaf{position:relative;display:grid;grid-template-rows:1fr auto auto;justify-items:center;aspect-ratio:3/4;padding:.5rem .3rem .4rem;border:1.5px solid #c3cfe4;border-radius:3px 12px 3px 3px;background:#fff;color:var(--soft);text-decoration:none;transition:transform .2s,box-shadow .2s}
+.leaf:hover,.leaf:focus-visible{transform:translateY(-3px) rotate(-1deg);box-shadow:0 6px 12px #14234222}
+.leaf i{align-self:stretch;width:80%;background:repeating-linear-gradient(#d6e0f0 0 2px,transparent 2px 9px)}
+.leaf b{font:400 1.35rem/1.2 Book,serif;color:var(--lead)}.leaf small{min-height:1.2em;font-size:.74rem;line-height:1.2}
+.leaf.ready{border-color:#2f8f5b}.leaf.ready small{color:#1d6b41}
+.leaf.next{border:2.5px solid #d6a916;background:#fff8dc}
+.leaf.done{background:var(--ink);border-color:var(--ink);color:#fff}.leaf.done b{color:#fff}.leaf.done i{background:repeating-linear-gradient(#ffffff66 0 2px,transparent 2px 9px)}
+.leaf.making i{animation:write 1.4s linear infinite}@keyframes write{from{clip-path:inset(0 0 100% 0)}to{clip-path:inset(0)}}
+@media(prefers-reduced-motion:reduce){.leaf,.leaf.making i{animation:none;transition:none}}

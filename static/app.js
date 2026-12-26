@@ -365,6 +365,7 @@ CARD.do = CARD.steps;
 
 /* ---------- a section of the student's own book ---------- */
 const place = { c: query.get("c"), s: query.get("s") || "0" };
+const asks = /^e/.test(place.s); // questions, of the chapter or of one page
 const partUrl = s => `api/books/${encodeURIComponent(own)}/${encodeURIComponent(place.c)}/${encodeURIComponent(s)}`;
 const goTo = (s, n) => `read.html?${new URLSearchParams({ book: own, c: place.c, s, ...(n ? { n } : {}) })}`;
 // A free host sleeps when nobody asks it for anything, and would forget the book this student is still reading.
@@ -378,28 +379,33 @@ async function waitForPart() {
     if (!r.ok) throw Error(j.detail);
     if (!shown) {
       shown = true; $("title").textContent = j.title; $("meta").textContent = j.book; $("writing").hidden = false; document.body.classList.add("waiting");
-      if (place.s === "exercises") $("writingText").textContent = "सवाल हिंदी और English, दोनों में लिखे जा रहे हैं। कुछ seconds रुको।";
-      j.preview.forEach((t, i) => { const p = el("p", "sent ghost"); p.style.setProperty("--i", i); inked(p, t); $("page").append(p); });
+      if (asks) $("writingText").textContent = "सवाल हिंदी और English, दोनों में लिखे जा रहे हैं। कुछ seconds रुको।";
     }
+    if (j.preview.length && !$("page").firstChild) j.preview.forEach((t, i) => { const p = el("p", "sent ghost"); p.style.setProperty("--i", Math.min(i, 14)); inked(p, t); $("page").append(p); });
+    if (j.paged && !asks) $("writingText").textContent = !j.preview.length ? `पन्ना ${j.page} पढ़ा जा रहा है…` : j.written ? `${j.lines} में से ${j.written} lines आसान हो गईं…` : "यह तुम्हारा पन्ना है। अब हर line के आसान levels लिखे जा रहे हैं।";
     if (j.state === "failed" && asked) throw Error(j.message);
     if (j.state !== "making") { asked = true; await post(partUrl(place.s), {}); }
     await new Promise(f => setTimeout(f, 1500));
   }
 }
 function around() { // where the student is in the chapter, and the next step
-  const k = +place.s, nav = $("around"), back = el("a", "btn quiet", "Chapter की सूची"); nav.hidden = false; back.href = `library.html?book=${encodeURIComponent(own)}`;
+  const k = +place.s.replace("e", ""), nav = $("around"), back = el("a", "btn quiet", "Chapter की सूची"); nav.hidden = false; back.href = `library.html?book=${encodeURIComponent(own)}`;
   const link = (href, text) => { const a = el("a", "btn", text); a.href = href; return a; };
-  if (place.s === "exercises") {
+  const next = () => k + 1 < chapter.of && link(goTo(k + 1), chapter.paged ? `अगला पन्ना (${k + 2}/${chapter.of})` : `अगला हिस्सा (${k + 2}/${chapter.of})`);
+  if (asks) {
     const n = chapter.n; nav.append(back);
-    if (n > 0) { const p = link(goTo("exercises", n - 1), "पिछला सवाल"); p.classList.add("quiet"); nav.append(p); }
-    if (n + 1 < chapter.questions.length) nav.append(link(goTo("exercises", n + 1), "अगला सवाल"));
+    if (n > 0) { const p = link(goTo(place.s, n - 1), "पिछला सवाल"); p.classList.add("quiet"); nav.append(p); }
+    if (n + 1 < chapter.questions.length) nav.append(link(goTo(place.s, n + 1), "अगला सवाल"));
+    else if (chapter.paged && next()) nav.append(next());
     return;
   }
   nav.append(back);
   if (k + 1 < chapter.of) {
-    nav.append(link(goTo(k + 1), `अगला हिस्सा (${k + 2}/${chapter.of})`));
+    if (chapter.asked) { const a = link(goTo("e" + k), `इस पन्ने के ${chapter.asked} सवाल`); a.classList.add("quiet"); nav.append(a); }
+    nav.append(next());
     post(partUrl(k + 1), {}).catch(() => {}); // written while this one is being read
-  } else if (chapter.exercises) nav.append(link(goTo("exercises"), `अभ्यास: ${chapter.exercises} सवाल`));
+  } else if (chapter.asked) nav.append(link(goTo("e" + k), `इस पन्ने के ${chapter.asked} सवाल`));
+  else if (chapter.exercises) nav.append(link(goTo("exercises"), `अभ्यास: ${chapter.exercises} सवाल`));
   const seen = store.get("read:" + own, {}); seen[place.c] = [...new Set([...(seen[place.c] || []), k])]; store.set("read:" + own, seen);
 }
 (async () => {
@@ -407,7 +413,7 @@ function around() { // where the student is in the chapter, and the next step
   try {
     if (own) {
       chapter = await waitForPart(); document.body.classList.remove("waiting"); live = true;
-      if (place.s === "exercises") {
+      if (asks) {
         const n = Math.min(Math.max(0, +query.get("n") || 0), chapter.questions.length - 1), q = chapter.questions[n];
         document.body.classList.add("exercise");
         chapter = { ...chapter, n, paragraphs: [], glossary: {}, terms: [], check: [], question: { hi: powers(q.hi || q.en), en: q.hi ? powers(q.en) : "" } };
@@ -437,11 +443,14 @@ function around() { // where the student is in the chapter, and the next step
   $("title").textContent = chapter.title_hi || chapter.title;
   $("meta").textContent = [chapter.title, chapter.class && `कक्षा ${chapter.class}`, chapter.subject].filter(Boolean).join(", ");
   if (own) {
-    $("meta").textContent = place.s === "exercises" ? `अभ्यास: सवाल ${chapter.n + 1}/${chapter.questions.length}` : `${chapter.book}, हिस्सा ${+place.s + 1}/${chapter.of}`;
+    $("meta").textContent = asks ? `${chapter.paged ? `पन्ना ${chapter.page}: ` : "अभ्यास: "}सवाल ${chapter.n + 1}/${chapter.questions.length}` : `${chapter.book}, ${chapter.paged ? "पन्ना" : "हिस्सा"} ${+place.s + 1}/${chapter.of}`;
     $("written").textContent = chapter.source === "hi" ? "हर level की English और मिली-जुली हिंदी AI ने लिखी है, किताब ने नहीं। गलती हो सकती है। शक हो तो अपनी किताब को सही मानो।"
       : "आसान levels AI ने लिखे हैं। गलती हो सकती है। शक हो तो आख़िरी level देखो, वह तुम्हारी किताब की अपनी line है।";
-    $("realPage").hidden = false; $("realPage").firstChild.href = partUrl("pdf");
-    $("written").hidden = place.s === "exercises"; $("finish").textContent = $("finish").textContent.replace("पूरा पन्ना", "पूरा हिस्सा"); around();
+    $("realPage").hidden = false; $("realPage").firstChild.href = partUrl("pdf") + (chapter.paged ? `?p=${chapter.page}` : "");
+    $("written").hidden = asks; if (!chapter.paged) $("finish").textContent = $("finish").textContent.replace("पूरा पन्ना", "पूरा हिस्सा"); around();
+    if (chapter.paged && !asks && !chapter.paragraphs.some(p => p.some(s => s.levels))) {
+      $("written").hidden = true; $("page").append(el("p", "sent", chapter.asked ? "इस पन्ने पर सिर्फ़ सवाल हैं। नीचे से उन्हें खोलो।" : "इस पन्ने पर पढ़ने लायक lines नहीं हैं। नीचे से असली पन्ना देखो या आगे बढ़ो।"));
+    }
   }
   if (chapter.ink && Object.keys(chapter.ink).length) {
     const words = [];
