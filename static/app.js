@@ -349,12 +349,12 @@ $("checkDone").onclick = () => {
 const CARD = { ask: ["सोचो", "सोचो: question", "Think"], idea: ["याद रखो", "Main idea", "Remember"], how: ["एक-एक कदम", "Step by step", "Step by step"], points: ["खास बातें", "Key points", "Key points"], steps: ["करके देखो", "Activity: try करो", "Try it"], example: ["सवाल और हल", "Example", "Example"], eg: ["उदाहरण", "Example", "Example"] };
 const tidy = h => /[a-z\u0900-\u097F]/.test(h) ? h : h.replace(/[A-Z']{2,}|\b[A-Z]\b/g, (w, at) => /^(OF|AND|THE|IN|ON|A|TO|FOR|BY|WITH)$/.test(w) && at > 5 ? w.toLowerCase() : w[0] + w.slice(1).toLowerCase());
 function cards(ps) { // a book that came without cards still gets them for its activities and examples
-  if (ps.some(p => p[0]?.block)) return ps;
+  if (!chapter.dressed && ps.some(p => p[0]?.block)) return ps;
   const out = [];
   for (let i = 0; i < ps.length; i++) {
     const h = ps[i].length === 1 && ps[i][0].heading || "", kind = /^(activity|क्रियाकलाप)/i.test(h) ? "do" : /^(example|उदाहरण)/i.test(h) ? "example" : "";
     out.push(ps[i]);
-    if (!kind || !ps[i + 1] || ps[i + 1][0].heading) continue;
+    if (!kind || !ps[i + 1] || ps[i + 1][0].heading || ps[i + 1][0].block || ps[i + 1][0].drawing) continue;
     const card = [{ block: kind }, ...ps[++i]];
     if (kind === "example" && /^(solution|हल)/i.test(ps[i + 1]?.[0].heading || "") && ps[i + 2] && !ps[i + 2][0].heading) { card.push(...ps[i + 1], ...ps[i + 2]); i += 2; }
     out.push(card);

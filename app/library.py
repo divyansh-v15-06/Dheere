@@ -11,7 +11,7 @@ from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-from . import checks, pipeline, prompts, sarvam, store
+from . import checks, dress, pipeline, prompts, sarvam, store
 
 ROOT = Path(".library")
 KEEP_DAYS = 7
@@ -361,7 +361,7 @@ def cut(here: Path, first: int, last: int) -> bytes:
 
 
 END = re.compile(r"(?:end[- ]of[- ]chapter |review |additional |practice )?exercises?|(?:review|practice) questions|अभ्यास(?: कार्य)?|अभ्यास (?:के )?प्रश्न|प्रश्नावली|अतिरिक्त अभ्यास", re.I)
-MAYBE_END = re.compile(r"questions|problems|प्रश्न", re.I)
+MAYBE_END = re.compile(r"questions?|problems|प्रश्न", re.I)
 NUMBER = re.compile(r"^[*_#\s]*(?:(?:Q|प्रश्न|प्र)\s*\.?\s*)?(\d{1,2}(?:\.\d{1,2})?)(?:\s*[.):]+|(?<=\.\d)|(?<=\.\d\d))[*_]*\s+(?=\S)")
 
 
@@ -392,7 +392,7 @@ def take_figures(text: str, at: Path) -> str:
         data = base64.b64decode(m[2])
         size = jpeg_size(data)
         cap = CAPTION.search(about)
-        opening = not cap and i == 0 and len(re.sub(r"(?m)^\s*#.*$|\W", "", text[:m.start()])) < 40 and size[0] > size[1] * 2  # the coloured band over a chapter's first page
+        opening = not cap and i == 0 and len(re.sub(r"(?m)^\s*#.*$|\W", "", text[:m.start()])) < 40 and (size[0] > size[1] * 2 or re.search(r"(?im)^#+\s*(?:chapter|अध्याय)\s*\d+\W*$", text[:m.start()]))  # the coloured band over a chapter's first page
         if opening or JUNK.search(about[:500]) or not size or min(size) < 60:
             out.append("![Image]()")
             continue
@@ -428,6 +428,7 @@ def clean(text: str) -> str:
     """Take away what is printed around the lesson: page headers, reprint notes, and the chapter's own list of topics."""
     head = lambda l: re.fullmatch(r"[#*\s]*(?:(\d{1,3})\s+(\D{3,50}?)|(\D{3,50}?)\s+(\d{1,3}))[*\s]*", l)
     text = without_pictures(text)
+    text = re.sub(r"(?m)^\*+\s*([^*।\n]{0,60}=[^*।\n]{1,90}?)\s*\*+$", r"\n\1\n", text)  # "* W = VQ *" is a worked line of its own
 
     def boxed(m):  # a box of questions that was read as a table
         rows = [" ".join(re.sub(r"<[^>]+>", " ", c).strip() for c in re.findall(r"<t[dh][^>]*>(.*?)</t[dh]>", r, re.S)) for r in re.findall(r"<tr.*?</tr>", m[0], re.S)]
@@ -444,7 +445,11 @@ def clean(text: str) -> str:
         if len(lines) > 3 and "।" not in block and sum(bool(re.match(r"\W*\d{1,2}\.\s?\d{1,2}\s*[^\W\d]", l)) for l in lines) > .6 * len(lines):
             continue
         out.append("\n".join(lines))
-    return "\n\n".join(out)
+    text = "\n\n".join(out)
+    first, _, rest = text.lstrip().partition("\n\n")
+    if rest and len(first.split()) < 6 and not re.search(r"[#.।?=⟦<|]", first):
+        text = rest  # a label in the corner of the first page
+    return text
 
 
 def bare_heading(l: str) -> str:
@@ -533,9 +538,19 @@ def split_sections(paras: list[list[str]], size: int = 14) -> list[dict]:
         elif here and heads:
             title = heads[0]
         if lines(ps):
-            made.append({"title": (title or topic)[:90], "topic": topic[:90], "lines": lines(ps), "paras": ps})
+            made.append({"title": (title or topic or (heads or [""])[0])[:90], "topic": topic[:90], "lines": lines(ps), "paras": ps})
         topic, title = big[-1] if big else topic, heads[-1] if heads else title
     return made
+
+
+def name_in(text: str) -> str | None:
+    """A chapter's name is the first real heading near its start, before any numbered topic."""
+    for h in re.findall(r"(?m)^#+ +(.+)$", text[:len(text) // 3 + 400]):
+        h = re.sub(r"^(?:chapter|अध्याय)\s*[\d०-९]+[\s:.–-]*", "", h.strip(" *#"), flags=re.I)
+        if TOPIC.match(h):
+            return None
+        if 3 < len(h) < 62 and not re.match(r"[\d!\[]", h) and not SMALL.match(h) and not LABEL.match(h) and not MAYBE_END.fullmatch(h) and not END.fullmatch(h):
+            return h
 
 
 def read_chapter(id: str, key: str) -> None:
@@ -557,10 +572,10 @@ def read_chapter(id: str, key: str) -> None:
     if not sections and not exercises:
         raise Problem("इन पन्नों में पाठ नहीं मिला। \"Chapters ठीक करो\" से पन्ने जाँचो।")
     write(here / key / "chapter.json", {"lang": "hi" if hindi > .4 * (hindi + latin) else "en", "sections": sections, "exercises": exercises})
-    if (book.get("how") == "whole" and c["title"] == book["title"] or re.fullmatch(r"Chapter \d+", c["title"]) or book["lang"] == "hi" and book.get("how") == "files" and not re.search(r"[\u0900-\u097F]", c["title"])) and (name := re.search(r"^#+ +(?:(?:chapter|अध्याय)\s*\d+[\s:.–-]*)?((?!chapter|अध्याय)[^\s\d].{2,60})$", text, re.M | re.I)):
+    if (book.get("how") == "whole" and c["title"] == book["title"] or re.fullmatch(r"Chapter \d+", c["title"]) or book["lang"] == "hi" and book.get("how") == "files" and not re.search(r"[\u0900-\u097F]", c["title"])) and (name := name_in(text)):
         with _lock:  # a one-chapter PDF: its first heading is the chapter's name
             now = read(here / "book.json")
-            write(here / "book.json", now | {"chapters": [x | {"title": name[1].strip(" *#")} if x == c else x for x in now["chapters"]]})
+            write(here / "book.json", now | {"chapters": [x | {"title": name} if x == c else x for x in now["chapters"]]})
     if sections:
         start((id, key, 0), make_section, id, key, 0)
 
@@ -568,8 +583,14 @@ def read_chapter(id: str, key: str) -> None:
 def make_section(id: str, key: str, k: int) -> None:
     here, book, c = find(id, key)
     ch = read(here / key / "chapter.json")
-    out = pipeline.build(ch["sections"][k]["paras"], f"b/{id}/{key}/{k}", c["title"], ch["lang"] == "hi", cache=here / "cache")
-    write(here / key / f"s{k}.json", with_figures(out, here / key) | {"book": book["title"]})
+    paras, hindi, at = ch["sections"][k]["paras"], ch["lang"] == "hi", here / key
+    figures = read(at / "figures.json") if (at / "figures.json").exists() else {}
+    used = {s["drawing"] for f in at.glob("s*.json") for p in read(f)["paragraphs"] for s in p if "drawing" in s}
+    with ThreadPoolExecutor(1) as beside:  # the cards and the drawing are chosen while the levels are written
+        todo = beside.submit(dress.plan, paras, hindi, {n: f["caption"] for n, f in figures.items()}, used, here / "cache")
+        out = with_figures(pipeline.build(paras, f"b/{id}/{key}/{k}", c["title"], hindi, cache=here / "cache"), at)
+        dress.put_on(out, todo.result())
+    write(at / f"s{k}.json", out | {"book": book["title"]})
 
 
 def with_figures(page: dict, at: Path) -> dict:

@@ -259,7 +259,7 @@ def rewrite_hindi(original: str, before: str = "") -> dict:
     good, stiff, scores, bad, extra = {}, {}, {}, {}, {}
     for _ in range(3):
         try:
-            r = sarvam.chat_json(prompts.FROM_HINDI, ask)
+            r = sarvam.chat_json(prompts.FROM_HINDI, ask, room=900 + 6 * len(original))
             v = {k: str(r[k]) for k in keys if k not in good}
             v |= {k: checks.tidy_gloss(v[k]) for k in ("l3", "en") if k in v}
         except (KeyError, ValueError, TypeError):
@@ -414,7 +414,7 @@ def build(text: str | list[list[str]], id: str, title: str, hindi: bool = False,
 
 
 def _build(paras, id, title, hindi, title_hi, credit, cache) -> dict:
-    with ThreadPoolExecutor(6, initializer=sarvam.use, initargs=(cache,)) as pool:
+    with ThreadPoolExecutor(12, initializer=sarvam.use, initargs=(cache,)) as pool:
         if hindi:
             flat = [s for p in paras for s in p]
             done = iter(list(pool.map(lambda s, b: rewrite_hindi(s, "" if fixed(b) else b), flat, ["# ", *flat])))

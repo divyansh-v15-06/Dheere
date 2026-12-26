@@ -57,13 +57,13 @@ def _cached(kind: str, key: bytes, make) -> bytes:
     return data
 
 
-def chat_json(system: str, user: str, cache: bool = True, effort: str = "low") -> dict:
-    """Sarvam 105B, JSON reply."""
+def chat_json(system: str, user: str, cache: bool = True, effort: str = "low", room: int = 0) -> dict:
+    """Sarvam 105B, JSON reply. room: the most tokens a short answer needs, so one that runs on is cut off after seconds and asked for again."""
     def make():
         r = client().chat.completions(
             model="sarvam-105b",
             messages=[{"role": "system", "content": system}, {"role": "user", "content": user}],
-            temperature=0.2, reasoning_effort=effort, max_tokens=4000 if effort == "low" else 8000,
+            temperature=0.2, reasoning_effort=effort, max_tokens=room or (4000 if effort == "low" else 8000),
             response_format={"type": "json_object"},
         )
         text = r.choices[0].message.content or ""
@@ -94,6 +94,23 @@ def same_meaning(original: str, versions: dict[str, str]) -> dict[str, float]:
         return json.dumps(score).encode()
     key = json.dumps(["adds+grammar", original, versions], ensure_ascii=False, sort_keys=True).encode()
     return json.loads(_cached("prism", key, make))
+
+
+def choose(state: dict[str, str], ask: str, options: dict[str, str]) -> dict[str, float]:
+    """Sarvam Prism: a probability for every option."""
+    def make():
+        r = client().decisions.create(model="sarvam-prism", state=state, questions={"q": {"type": "choice", "instructions": ask, "criteria": options}})
+        return json.dumps(r.answers["q"].probabilities).encode()
+    return json.loads(_cached("prism", json.dumps(["choose", state, ask, options], ensure_ascii=False).encode(), make))
+
+
+def each(lines: list[str], ask: str) -> list[float]:
+    """Sarvam Prism: one yes/no question about every line, in one call. '{}' in the question is the line's name."""
+    def make():
+        state = {f"line{i}": l for i, l in enumerate(lines)}
+        r = client().decisions.create(model="sarvam-prism", state=state, questions={k: {"type": "noul", "instructions": ask.replace("{}", k)} for k in state})
+        return json.dumps([r.answers[k].noul for k in state]).encode()
+    return json.loads(_cached("prism", json.dumps(["each", lines, ask], ensure_ascii=False).encode(), make)) if lines else []
 
 
 def answerable(passage: str, question: str) -> float:

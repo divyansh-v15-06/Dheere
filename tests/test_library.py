@@ -23,6 +23,8 @@ def pdf(pages=6, marks=()):
 def site(monkeypatch, tmp_path):
     monkeypatch.setattr(library, "ROOT", tmp_path / "lib")
     monkeypatch.setattr(sarvam, "live", lambda: True)
+    monkeypatch.setattr(sarvam, "choose", lambda state, ask, options: {"none": 1.0})
+    monkeypatch.setattr(sarvam, "each", lambda lines, ask: [0.0] * len(lines))
     monkeypatch.setattr(main, "LIMIT", 40)
     main._used.clear()
     return TestClient(main.app)
@@ -315,3 +317,56 @@ def test_a_chemical_equation_is_shown_as_a_formula():
     assert pipeline.is_formula("2Cu + O₂ →[Heat] 2CuO   (1.28)")
     assert pipeline.is_formula("Magnesium + Oxygen → Magnesium oxide")
     assert not pipeline.is_formula("The arrow → shows what the reactants turn into.")
+
+
+def test_an_uploaded_page_gets_cards_a_drawing_and_headings_in_each_language(monkeypatch):
+    from app import dress
+    paras = [["# 11.4 OHM'S LAW"], ["Is there a relation between V and I?", "Let us find out."], ["# Activity 11.1"], ["Is the bulb on?"],
+             ["We saw this earlier in class.", "Ohm's law says that V is proportional to I at a constant temperature.", "It is useful."], ["⟦1⟧"]]
+    monkeypatch.setattr(sarvam, "each", lambda lines, ask: [.95 if ("Ohm's law says" if "definition" in ask else "bulb") in l else .1 for l in lines])
+    monkeypatch.setattr(sarvam, "choose", lambda state, ask, options: {"ohm": .9, "none": .1} if "none" in options else {k: float(k == "p4") for k in options})
+    answers = {"1. 11.4 Ohm's law": {"hindi": "1. 11.4 ओम का नियम", "mixed": "11.4 Ohm का law", "english": "x"}, "1. A circuit in Fig 2": {"hindi": "एक circuit", "mixed": "", "english": "A circuit"},
+               "1. A circuit": {"hindi": "एक circuit", "mixed": "एक circuit", "english": "A circuit"}}
+    monkeypatch.setattr(sarvam, "chat_json", lambda s, u, **k: {"1": answers[u]})
+    todo = dress.plan(paras, False, {"1": "A circuit"}, set(), None)
+    page = {"paragraphs": [[{"heading": s[2:]} if s[0] == "#" else {"figure": 1, "caption": "A circuit"} if s[0] == "⟦" else {"levels": [s] * 5} for s in p] for p in paras]}
+    dress.put_on(page, todo)
+    said = [[s.get("block") or s.get("drawing") or s.get("heading") or s.get("figure") or s["levels"][0][:10] for s in p] for p in page["paragraphs"]]
+    assert said == [["11.4 OHM'S LAW"], ["ask", "Is there a"], ["Let us fin"], ["Activity 11.1"], ["steps", "Is the bul"], ["We saw thi"], ["idea", "Ohm's law "], ["It is usef"], ["ohm"], [1]]
+    assert page["paragraphs"][0][0]["names"] == ["11.4 ओम का नियम", "11.4 Ohm का law", "11.4 Ohm's law"]
+    assert page["paragraphs"][3][0]["names"] == ["क्रियाकलाप 11.1", "Activity 11.1", "Activity 11.1"]
+    assert dress.name_one("A circuit in Fig 2", False) is None  # its number was lost
+    assert page["paragraphs"][-1][0]["caption_hi"] == "एक circuit"
+    monkeypatch.setattr(sarvam, "choose", lambda *a: {"ohm": .6, "none": .4})
+    assert dress.pick_drawing(paras, set()) is None  # not sure enough
+
+
+def test_every_drawing_prism_may_choose_exists():
+    import re
+    from pathlib import Path
+    from app import dress
+    made = set(re.findall(r"^    (\w+): ", "\n".join(f.read_text("utf-8") for f in Path("static").glob("drawings*.js")), re.M))
+    assert set(dress.DRAWINGS) <= made
+
+
+def test_a_chapter_is_named_after_its_real_heading():
+    assert library.name_in("## CHAPTER 9\n\n![fig](1)\n\n## Light – Reflection and Refraction\n\nWe see.") == "Light – Reflection and Refraction"
+    assert library.name_in("## हल\n\nV = 12\n\n## 11.3 विद्युत परिपथ आरेख\n\nपाठ।") is None
+    assert library.name_in("## QUESTION\n\n1. Why?\n\n## Activity 12.2\n\nTake a magnet.") is None
+
+
+def test_worked_lines_and_corner_labels():
+    text = library.clean("More to Know!\n\nकार्य है—\n* W = VQ *\n* = 12 V × 2 C = 24 J *\n\nयह ऊर्जा है।")
+    assert [l for l in text.splitlines() if l.strip()] == ["कार्य है—", "W = VQ", "= 12 V × 2 C = 24 J", "यह ऊर्जा है।"]
+
+
+def test_a_drawing_waits_for_the_end_of_an_activity():
+    from app import dress
+    page = {"paragraphs": [[{"heading": "Activity 1"}], [{"levels": ["a"]}], [{"levels": ["b"]}], [{"levels": ["c"]}]]}
+    dress.put_on(page, {"names": None, "cards": None, "steps": {1: 2}, "drawing": ("ohm", 1)})
+    assert page["paragraphs"][1:] == [[{"block": "steps"}, {"levels": ["a"]}, {"levels": ["b"]}], [{"drawing": "ohm"}], [{"levels": ["c"]}]]
+
+
+def test_hindi_in_english_letters_is_sent_back():
+    from app import checks
+    assert checks.language_problems("Chalo, इन laws को याद कर लें।", False) and not checks.language_problems("चलो, इन laws को याद कर लें।", False)
