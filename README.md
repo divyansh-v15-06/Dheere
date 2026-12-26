@@ -68,8 +68,21 @@ to the Hindi or English go in `data/corrections/<id>.json` and are kept every ti
 
 Tests: `python -m pytest`
 
-Behind a reverse proxy, run uvicorn with `--proxy-headers --forwarded-allow-ips=<proxy ip>`.
-Otherwise all visitors share one daily limit.
+## Put it online
+
+The `Dockerfile` runs anywhere that gives a container about 512 MB of memory. Give it a disk that survives a restart, run
+**one** copy only, and set:
+
+| Variable | Example | Why |
+|---|---|---|
+| `SARVAM_API_KEY` | your key | Set it in the host's own settings, never in the repo |
+| `DATA_DIR` | `/data` | Where the disk is mounted. Without it, uploaded books vanish on a restart |
+| `MAX_UPLOAD_MB` | `40` | Biggest upload. 40 suits 512 MB of memory |
+| `MAX_STORE_MB` | `400` | Stops visitors from filling a 500 MB disk |
+| `VISITOR_HEADER` | `x-real-ip` | The header in which the host puts the visitor's address. Without it, all visitors may share one limit |
+| `DAILY_LIMIT`, `DAILY_TOTAL` | `40`, `600` | Paid requests a day, for one visitor and for everyone |
+
+Try it on your computer first: `docker build -t dheere . && docker run --rm -p 8000:8000 --env-file .env dheere`
 
 ## Bring your own book
 
@@ -85,7 +98,12 @@ book (the way NCERT books download, up to 120 MB), or photos of up to 12 pages, 
 
 Each book has a secret link and its own folder in `.library/`, with its own cache, and is deleted after 7 days. Nothing a
 student uploads joins the public samples or this repo. `DAILY_LIMIT` and `DAILY_TOTAL` in `.env` cap the paid requests.
-The code is in `app/library.py`. Chapters over 45 pages must be split, and jobs run inside the one server process.
+Each page gets cards for questions, key ideas and activities. Prism adds one of
+our interactive drawings only when it is at least 70% sure that it fits.
+The code is in `app/library.py` and `app/dress.py`. Chapters over 45 pages must be split, and jobs run inside the one server process.
+
+Some chapters are prepared in advance and kept in a private database. A student who adds the same PDF gets those parts at
+once; everything else is processed live by Sarvam. The database and the textbooks are not in this repo or on the public site.
 
 ## Limits today
 
@@ -94,7 +112,7 @@ The code is in `app/library.py`. Chapters over 45 pages must be split, and jobs 
   has not checked the whole page yet.
 - Generated levels can still have a wrong word meaning or a stiff line. Someone should read them before a class does.
 - For a Hindi book, the English is written by Sarvam, not taken from a published book. The page says so.
-- Tables and pictures in a PDF are skipped. Headings and formulas are kept.
+- Tables in a PDF are skipped. Pictures, headings and formulas are kept, but an equation inside a sentence can be misread.
 - Learning gains have not been measured.
 
 ## Book used

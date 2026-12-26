@@ -1,0 +1,8 @@
+# Nothing goes in unless it is named here, so keys, books and private files cannot.
+*
+!requirements.txt
+!app
+!static
+!data
+data/chapters/test.json
+**/__pycache__
