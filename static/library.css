@@ -114,3 +114,13 @@ fieldset input:focus-visible+span{outline:3px solid var(--ink);outline-offset:3p
 .tab[aria-pressed=true]{background:var(--ink);color:#fff}.tab:focus-visible{outline:3px solid var(--ink);outline-offset:-5px}.tab[aria-pressed=true]:focus-visible{outline-color:#fff}
 .rack{font:400 1.2rem/1.4 Pencil,cursive;color:var(--ink);margin:1.2rem 0 -.6rem}
 .opening{animation:pull .5s ease-in-out infinite alternate}@keyframes pull{to{transform:translateY(-.9rem)}}
+
+.name .ready{display:block;width:max-content;margin:.35rem auto 0;padding:.05rem .5rem;border-radius:1rem;background:#dcf5e6;color:#14593a;font:600 .8rem/1.5 Ui,sans-serif}
+.readyNote{margin:.2rem 0 .8rem;padding:.6rem .8rem;border-radius:6px;background:#dcf5e6;color:#14593a}
+/* a book in the library that the student has not brought yet: pencil in its subject's colour */
+.listed::before{border-color:var(--tone);background:color-mix(in srgb,var(--tone) 9%,var(--paper))}
+.listed .name{padding-inline:.15rem}
+.listed .name b{color:var(--tone);font-size:1.02rem;line-height:1.3;overflow-wrap:normal;hyphens:none}
+.listed .art svg{stroke:var(--tone)}
+.listed.long .name b{font-size:.86rem;line-height:1.25;-webkit-line-clamp:4}
+.listed .name small{font-size:.78rem}

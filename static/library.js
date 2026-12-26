@@ -41,7 +41,7 @@ const SCHOOL = [
 ];
 let slot, maxMb = 120, keeps = true;
 fetch("api/health").then(r => r.json()).then(h => { maxMb = h.max_mb || maxMb; if ($("maxMb")) $("maxMb").textContent = maxMb; if (h.keeps === false) { keeps = false; if ($("gone")) $("gone").textContent = "server के रुकने पर हट जाती है, इसलिए अपनी PDF संभालकर रखो"; if (book?.state === "ready") drawBook(); } }).catch(() => {});
-/* ---------- the digital library: only on a computer that has the books ---------- */
+/* ---------- the digital library. A public site has only the names: a book there is in pencil until the student brings its PDF ---------- */
 const LOOK = { Science: ["atom", 4], Physics: ["wave", 0], Chemistry: ["flask", 2], Biology: ["leaf", 1], Mathematics: ["maths", 3] };
 const RACKS = [["Science और Maths", s => LOOK[s]], ["बाकी विषय", s => !LOOK[s]]];
 async function drawLibrary() {
@@ -53,13 +53,20 @@ async function drawLibrary() {
   const draw = () => {
     tabs("classes", "class", [...new Set(all.map(b => b.class))].map(c => [c, `कक्षा ${c}`])); tabs("langs", "lang", [["hi", "हिंदी की किताबें"], ["en", "English की किताबें"]]);
     const here = all.filter(b => b.class === want.class && b.lang === want.lang);
-    $("digitalNote").textContent = `${here.length} किताबें। कोई भी chapter खोलो, Dheere उसे छोटे हिस्सों में तैयार करेगा।`; $("racks").replaceChildren();
+    $("digitalNote").textContent = here[0]?.here ? `${here.length} किताबें। कोई भी chapter खोलो, Dheere उसे छोटे हिस्सों में तैयार करेगा।` : `${here.length} किताबें। अपनी किताब चुनो और उसकी PDF डालो। NCERT की PDF ncert.nic.in पर मुफ़्त मिलती है।`; $("racks").replaceChildren();
     for (const [name, fits] of RACKS) {
       const some = here.filter(b => fits(b.subject)); if (!some.length) continue;
       const row = el("div", "shelf"); $("racks").append(el("h3", "rack", name), row);
       some.forEach((b, i) => {
         const [art, cloth] = LOOK[b.subject] || [pick(b.subject, ["slide", "coil", "apple", "wave"]), [...b.subject].length % CLOTH.length];
-        const c = cover({ title: b.title, sub: `${b.subject}, ${b.chapters} chapters`, art, color: CLOTH[cloth], tag: "button", lean: i % 4 === 2 ? -1.5 : 0, tall: i % 3 * .35 });
+        const subject = b.name || b.subject, sub = b.title.startsWith(subject.slice(0, 6)) ? `${b.chapters} chapters` : `${subject}, ${b.chapters} chapters`, title = `${b.title}, ${b.lang === "hi" ? "कक्षा" : "Class"} ${b.class}`;
+        if (!b.here) {
+          const c = pencil(b.title, sub, art, e => ask({ title, lang: b.lang, art, from: e.currentTarget, ready: b.ready }));
+          c.classList.add("listed"); c.classList.toggle("long", b.title.length > 26 || b.title.split(" ").some((w) => w.length > 10)); c.style.setProperty("--tone", CLOTH[cloth]);
+          if (b.ready.length) c.querySelector(".name").append(el("em", "ready", `${b.ready.length} तैयार`));
+          return row.append(c);
+        }
+        const c = cover({ title: b.title, sub, art, color: CLOTH[cloth], tag: "button", lean: i % 4 === 2 ? -1.5 : 0, tall: i % 3 * .35 });
         c.onclick = async () => {
           c.disabled = true; c.classList.add("opening"); $("digitalNote").textContent = `${b.title} खुल रही है…`;
           try { const r = await fetch(`api/library/${b.id}`, { method: "POST" }), j = await r.json(); if (!r.ok) throw Error(j.detail); location.href = `library.html?book=${j.id}`; }
@@ -93,6 +100,7 @@ function pencil(title, sub, art, onclick) {
 let want = {}, files = [];
 function ask(w) {
   want = w; files = []; $("addForm").reset(); $("addError").textContent = ""; showFiles();
+  $("readyNote").hidden = !w.ready?.length; $("readyNote").textContent = w.ready?.length ? `पहले से तैयार: ${w.ready.join(", ")}। इनमें से किसी एक chapter की NCERT PDF डालो, वह तुरंत खुलेगा।` : "";
   $("name").value = w.title || ""; document.querySelector(`[name=lang][value=${w.lang || "hi"}]`).checked = true; $("add").showModal();
 }
 function showFiles() {
