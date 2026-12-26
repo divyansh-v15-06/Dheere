@@ -584,3 +584,8 @@ def test_warehouse_pages_travel_in_the_private_file(monkeypatch, tmp_path):
     monkeypatch.setattr(store, "PATH", tmp_path / "c.db")  # a file made before the warehouse still opens
     store.PACK.write_text(base64.b64encode(gzip.compress(json.dumps([{"sha": "x", "book": "B", "title": "T", "data": "{}", "parts": []}]).encode())).decode())
     assert store.unpack(there) == 1
+
+
+def test_the_code_printed_beside_a_chapters_name_is_not_part_of_the_lesson():
+    text = library.without_pictures("# जीव जनन कैसे करते हैं\n\n1065CH08\n\nजीव जनन क्यों करते हैं 1065CH08?")
+    assert "1065CH08" not in text and "जीव जनन क्यों करते हैं?" in text

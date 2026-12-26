@@ -439,6 +439,7 @@ def take_figures(text: str, at: Path, page: int = 0) -> str:
 
 def without_pictures(text: str) -> str:
     """Document AI describes each picture in its own words, in *italics* that can run over many blocks. That is not the book."""
+    text = re.sub(r"[ \t]*\b\d{4,5}CH\d{2}\b", "", text)  # the code NCERT prints beside a chapter's name
     out, state = [], ""
     for block in re.split(r"\n\s*\n", text):
         b = block.strip()
