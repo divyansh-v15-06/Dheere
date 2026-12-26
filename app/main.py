@@ -121,7 +121,7 @@ async def guard(request: Request, call_next):
 
 @app.get("/api/health")
 def health():
-    return {"live": sarvam.live(), "max_mb": MAX_UPLOAD // 1_000_000}
+    return {"live": sarvam.live(), "max_mb": MAX_UPLOAD // 1_000_000, "keeps": space.KEEPS}
 
 
 @app.get("/api/chapters/{id}")
@@ -161,7 +161,7 @@ def mine(fn, *args):
     try:
         return fn(*args)
     except KeyError:
-        raise HTTPException(404, "यह किताब नहीं मिली। शायद उसके 7 दिन पूरे हो गए।")
+        raise HTTPException(404, "यह किताब नहीं मिली। शायद वह server से हट गई। PDF फिर से डालो।")
     except library.Problem as e:
         raise HTTPException(422, str(e))
 

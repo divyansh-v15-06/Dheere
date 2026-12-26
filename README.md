@@ -70,8 +70,8 @@ Tests: `python -m pytest`
 
 ## Put it online
 
-The `Dockerfile` runs anywhere that gives a container about 512 MB of memory. Give it a disk that survives a restart, run
-**one** copy only, and set:
+The `Dockerfile` runs anywhere that gives a container about 512 MB of memory. A disk that survives a restart is better, but not
+required. Run **one** copy only, and set:
 
 | Variable | Example | Why |
 |---|---|---|
@@ -79,6 +79,7 @@ The `Dockerfile` runs anywhere that gives a container about 512 MB of memory. Gi
 | `DATA_DIR` | `/data` | Where the disk is mounted. Without it, uploaded books vanish on a restart |
 | `MAX_UPLOAD_MB` | `40` | Biggest upload. 40 suits 512 MB of memory |
 | `MAX_STORE_MB` | `400` | Stops visitors from filling a 500 MB disk |
+| `KEEPS_FILES` | `no` | Only on a host without a lasting disk: the pages then tell students that a book can go at any time |
 | `VISITOR_HEADER` | `x-real-ip` | The header in which the host puts the visitor's address. Without it, all visitors may share one limit |
 | `DAILY_LIMIT`, `DAILY_TOTAL` | `40`, `600` | Paid requests a day, for one visitor and for everyone |
 

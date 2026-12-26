@@ -367,6 +367,8 @@ CARD.do = CARD.steps;
 const place = { c: query.get("c"), s: query.get("s") || "0" };
 const partUrl = s => `api/books/${encodeURIComponent(own)}/${encodeURIComponent(place.c)}/${encodeURIComponent(s)}`;
 const goTo = (s, n) => `read.html?${new URLSearchParams({ book: own, c: place.c, s, ...(n ? { n } : {}) })}`;
+// A free host sleeps when nobody asks it for anything, and would forget the book this student is still reading.
+if (own) setInterval(() => { if (!document.hidden) fetch("api/health").catch(() => {}); }, 600000);
 async function waitForPart() {
   let asked = false, shown = false;
   for (;;) {

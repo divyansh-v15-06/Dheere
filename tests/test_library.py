@@ -382,6 +382,8 @@ def test_a_full_shelf_and_a_small_host_say_so(site, monkeypatch):
     monkeypatch.setattr(main, "MAX_UPLOAD", 100)
     r = send()
     assert r.status_code == 413 and site.get("/api/health").json()["max_mb"] == 0
+    monkeypatch.setattr(space, "KEEPS", False)
+    assert site.get("/api/health").json()["keeps"] is False
 
 
 def test_the_days_total_outlives_a_restart(site, monkeypatch):

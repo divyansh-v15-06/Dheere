@@ -38,8 +38,8 @@ const SCHOOL = [
   ["भौतिकी", "कक्षा 11", "apple", "hi"], ["Physics", "Class 11", "wave", "en"], ["रसायन विज्ञान", "कक्षा 11", "flask", "hi"], ["जीव विज्ञान", "कक्षा 11", "leaf", "hi"],
   ["गणित", "कक्षा 11", "maths", "hi"], ["विज्ञान", "कक्षा 10", "coil", "hi"], ["Science", "Class 10", "atom", "en"], ["विज्ञान", "कक्षा 9", "slide", "hi"],
 ];
-let slot, maxMb = 120;
-fetch("api/health").then(r => r.json()).then(h => { maxMb = h.max_mb || maxMb; if ($("maxMb")) $("maxMb").textContent = maxMb; }).catch(() => {});
+let slot, maxMb = 120, keeps = true;
+fetch("api/health").then(r => r.json()).then(h => { maxMb = h.max_mb || maxMb; if ($("maxMb")) $("maxMb").textContent = maxMb; if (h.keeps === false) { keeps = false; if ($("gone")) $("gone").textContent = "server के रुकने पर हट जाती है, इसलिए अपनी PDF संभालकर रखो"; if (book?.state === "ready") drawBook(); } }).catch(() => {});
 /* ---------- the digital library: only on a computer that has the books ---------- */
 const LOOK = { Science: ["atom", 4], Physics: ["wave", 0], Chemistry: ["flask", 2], Biology: ["leaf", 1], Mathematics: ["maths", 3] };
 const RACKS = [["Science और Maths", s => LOOK[s]], ["बाकी विषय", s => !LOOK[s]]];
@@ -159,7 +159,7 @@ function drawBook() {
   $("bookStatus").classList.toggle("busy", looking);
   $("bookStatus").textContent = looking ? "किताब के chapters ढूँढ रहे हैं…" : book.sure ? "" : book.how === "whole"
     ? "इस किताब के chapters अपने आप नहीं मिले। \"Chapters ठीक करो\" दबाकर उनके नाम और पन्ने लिख दो।" : "पन्नों के numbers हमारा अंदाज़ा हैं। पढ़ने से पहले एक बार मिला लो।";
-  $("tools").hidden = looking || editing; $("keep").hidden = looking; $("keep").textContent = `यह किताब ${book.days} दिन बाद server से हट जाएगी। यह सिर्फ़ इसी browser की shelf पर दिखती है।`;
+  $("tools").hidden = looking || editing; $("keep").hidden = looking; $("keep").textContent = `${keeps ? `यह किताब ${book.days} दिन बाद server से हट जाएगी।` : "Server रुकने पर यह किताब हट जाएगी, इसलिए अपनी PDF संभालकर रखो।"} यह सिर्फ़ इसी browser की shelf पर दिखती है।`;
   if (editing) return;
   const list = $("chapters"), n = book.chapters.length, had = document.activeElement?.closest?.("[data-key]")?.dataset.key; list.textContent = "";
   book.chapters.forEach((c, i) => {
