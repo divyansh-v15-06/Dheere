@@ -468,3 +468,16 @@ def test_saved_sound_leaves_room_for_books(monkeypatch, tmp_path):
     assert sarvam._cached("tts", b"a", lambda: b"123456") == b"123456"
     assert sarvam._cached("tts", b"b", lambda: b"123456") == b"123456"
     assert space.size(tmp_path) == 6
+
+
+def test_a_page_full_of_drawing_is_not_searched_for_chapters():
+    from pypdf import PdfReader, PdfWriter
+    from pypdf.generic import DecodedStreamObject, NameObject
+    w = PdfWriter()
+    for data in (b"0 0 m 1 1 l S\n", b"0 0 m 1 1 l S\n" * 40000):
+        s = DecodedStreamObject(); s.set_data(data)
+        w.add_blank_page(100, 100)[NameObject("/Contents")] = w._add_object(s)
+    f = io.BytesIO(); w.write(f)
+    pages = PdfReader(f).pages
+    assert library.weight(pages[0]) < 400_000 < library.weight(pages[1])
+    assert library.page_texts(PdfReader(f), 2) == ["", ""]

@@ -232,12 +232,19 @@ def from_bookmarks(pdf) -> list[dict]:
     return ranges(starts, len(pdf.pages)) if len(starts) <= 80 else []
 
 
+def weight(page) -> int:
+    """How many bytes of drawing a page holds. A contents page has a few thousand; a detailed picture has millions."""
+    c = page.get("/Contents")
+    c = c.get_object() if c is not None else []
+    return sum(len(x.get_object().get_data()) for x in (c if isinstance(c, list) else [c]))
+
+
 def page_texts(pdf, last: int) -> list[str]:
-    """The PDF's own text, page by page. A page that is too heavy to read counts as empty."""
+    """The PDF's own text, page by page. A page that is too heavy to read counts as empty: on a small host it takes half a minute."""
     out = []
     for p in pdf.pages[:last]:
         try:
-            out.append(p.extract_text() or "")
+            out.append((p.extract_text() or "") if weight(p) < 400_000 else "")
         except Exception:
             out.append("")
     return out
