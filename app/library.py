@@ -11,7 +11,7 @@ from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-from . import checks, pipeline, prompts, sarvam
+from . import checks, pipeline, prompts, sarvam, store
 
 ROOT = Path(".library")
 KEEP_DAYS = 7
@@ -536,6 +536,8 @@ def split_sections(paras: list[list[str]], size: int = 14) -> list[dict]:
 
 def read_chapter(id: str, key: str) -> None:
     here, book, c = find(id, key)
+    if store.fill(here, book, c):
+        return
     if c["to"] - c["from"] >= MAX_CHAPTER:
         raise Problem(f"यह chapter {MAX_CHAPTER} पन्नों से बड़ा है। \"Chapters ठीक करो\" से इसे छोटे हिस्सों में बाँटो।")
     spans = [(a, min(a + 4, c["to"])) for a in range(c["from"], c["to"] + 1, 5)]

@@ -223,6 +223,32 @@ def test_drawings_are_kept_and_decorations_are_not(tmp_path):
     assert library.with_figures({"paragraphs": [[pipeline.fixed("⟦1⟧")]]}, tmp_path)["paragraphs"][0][0] == {"figure": 1, "w": 300, "h": 200, "caption": "Figure 1.1 A circuit"}
 
 
+def test_a_prepared_chapter_opens_without_sarvam(site, monkeypatch, tmp_path):
+    from app import store
+    monkeypatch.setattr(store, "PATH", tmp_path / "books.db")
+    monkeypatch.setattr(library, "start", lambda *a: None)
+    monkeypatch.setattr(sarvam, "read_pdf", lambda *a: pytest.fail("a prepared chapter was read again"))
+    data = pdf(3)
+    def book(raw):
+        id = library.add([("a.pdf", raw)], "Science", "en")
+        library.set_chapters(id, [{"title": "Heat", "from": 1, "to": 3}])
+        return id, tmp_path / "lib" / id
+    first, here = book(data)
+    at = here / "1-3"
+    at.mkdir()
+    library.write(at / "chapter.json", {"lang": "en", "sections": [{"title": "Heat", "topic": "", "lines": 1, "paras": [["It is hot."]]}], "exercises": []})
+    library.write(at / "figures.json", {"1": {"w": 9, "h": 9, "caption": ""}}); (at / "fig1.jpg").write_bytes(JPEG)
+    library.write(at / "s0.json", {"id": "old", "book": "old", "paragraphs": []})
+    store.save(*library.find(first, "1-3"), "claude", ["s0"])
+    second, there = book(data)
+    library.read_chapter(second, "1-3")
+    page = library.read(there / "1-3" / "s0.json")
+    assert page["id"] == f"b/{second}/1-3/0" and page["book"] == "Science" and site.get(f"/api/books/{second}/1-3/fig/1").content == JPEG
+    assert site.get(f"/api/books/{second}/1-3/fig/2").status_code == 404
+    other, _ = book(pdf(3, [("x", 1)]))
+    assert not store.fill(*library.find(other, "1-3"))
+
+
 def test_the_band_over_a_chapter_and_wrong_captions_are_left_out(tmp_path):
     import base64
     img = lambda w, h: "![Image](data:image/jpeg;base64," + base64.b64encode(b"\xff\xd8\xff\xc0\x00\x11\x08" + h.to_bytes(2, "big") + w.to_bytes(2, "big") + b"\x03" + b"\0" * 12).decode() + ")"
