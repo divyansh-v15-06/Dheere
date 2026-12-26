@@ -4,7 +4,7 @@ import pytest
 from fastapi.testclient import TestClient
 from pypdf import PdfWriter
 
-from app import library, main, sarvam
+from app import library, main, pipeline, sarvam
 
 JPEG = bytes.fromhex("ffd8ffc0001108000200030301110002110003110000ffd9")
 
@@ -298,3 +298,20 @@ def test_the_band_over_a_chapter_and_wrong_captions_are_left_out(tmp_path):
     img = lambda w, h: "![Image](data:image/jpeg;base64," + base64.b64encode(b"\xff\xd8\xff\xc0\x00\x11\x08" + h.to_bytes(2, "big") + w.to_bytes(2, "big") + b"\x03" + b"\0" * 12).decode() + ")"
     library.take_figures(f"# Plants\n\n{img(1200, 504)}\n\n*Green and orange stripes.*\n\nPlants need light.\n\n{img(300, 200)}\n\nFigure 1.1 185\n", tmp_path)
     assert library.read(tmp_path / "figures.json") == {"1": {"w": 300, "h": 200, "caption": "Figure 1.1"}}
+
+
+def test_a_pdf_is_read_on_this_computer():
+    from tools import readpdf
+    word = lambda x, x2, y, y2, t: (str(x), str(y), str(x2), str(y2), t)
+    assert readpdf.join([word(0, 8, 0, 10, "H"), word(8, 11, 6, 12, "2"), word(11.2, 18, 0, 10, "O")]) == "H₂O"
+    assert readpdf.join([word(0, 12, 0, 10, "Ba"), word(12, 18, -2, 4, "2+")]) == "Ba²⁺"
+    assert readpdf.join([word(0, 12, 0, 10, "Zn"), word(15, 19, -2, 4, "+"), word(22, 30, 0, 10, "CO")]) == "Zn + CO"  # a small plus is not a charge
+    ch = readpdf.chapter("# 1.1 Salts\n\nSalt is common.\n\n# QUESTIONS\n\n1. What is the salt that we eat every day?\n\n# 1.2 Acids\n\nLemon juice is sour.")
+    assert ch["exercises"] == ["What is the salt that we eat every day?"]
+    assert not any("we eat" in s for sec in ch["sections"] for p in sec["paras"] for s in p)
+
+
+def test_a_chemical_equation_is_shown_as_a_formula():
+    assert pipeline.is_formula("2Cu + O₂ →[Heat] 2CuO   (1.28)")
+    assert pipeline.is_formula("Magnesium + Oxygen → Magnesium oxide")
+    assert not pipeline.is_formula("The arrow → shows what the reactants turn into.")

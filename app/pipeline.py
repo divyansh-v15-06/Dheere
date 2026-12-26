@@ -164,6 +164,8 @@ def split_paragraphs(text: str) -> list[list[str]]:
 def is_formula(s: str) -> bool:
     words = LONG.findall(s)
     hindi = re.findall(r"(?<![_\u0900-\u097F])[\u0900-\u097F]{2,}", s)
+    if re.search(r"→|⟶", s) and not re.search(r"[.?!।]$", s) and len(re.sub(r"\([^)]*\)|\[[^\]]*\]", "", s).split()) < 20:
+        return True  # a chemical equation, in symbols or in words
     return any(c in s for c in "=≈∝≤≥") and len(words) <= 2 and (not hindi or len(hindi) < 3 and "।" not in s and len(s) > 4 * len(" ".join(hindi)))
 
 
