@@ -1,13 +1,15 @@
 """The digital library: books kept in book/Class 11/Physics/Physics Part-1 [English]/04 Laws Of Motion.pdf
 
-It is only for a computer that has that folder. The folder is not in the repo, so a public site shows no library.
+A computer that has that folder opens a book at once. The folder is not in the repo, so a public site shows only the names, from
+data/library.json, and asks the student for their own PDF.
 """
-import hashlib, re, time
+import hashlib, json, re, time
 from pathlib import Path
 
 from . import library, store
 
 ROOT = Path("book")
+LIST = Path("data/library.json")  # names of the books, and nothing from inside them
 LANGS = {"English": "en", "Hindi": "hi"}  # Dheere works between these two
 LANGUAGE_SUBJECTS = re.compile(r"^(?:hindi|english|sanskrit|urdu|footprints)", re.I)  # poems and stories are not what the levels are for
 FIRST = ["Science", "Physics", "Chemistry", "Biology", "Mathematics"]
@@ -40,7 +42,10 @@ def books() -> dict[str, dict]:
 
 
 def shelf() -> list[dict]:
-    return [{"id": id} | {k: v for k, v in b.items() if k != "files"} for id, b in books().items()]
+    named, here, ready = {b["id"]: b for b in json.loads(LIST.read_text(encoding="utf-8"))}, books(), store.ready()
+    full = lambda b: f"{b['title']}, {'कक्षा' if b['lang'] == 'hi' else 'Class'} {b['class']}"
+    rows = [{"id": id} | {k: v for k, v in b.items() if k != "files"} for id, b in here.items()] if here else list(named.values())
+    return [b | {k: named[b["id"]][k] for k in ("title", "name") if b["id"] in named} | {"here": bool(here), "ready": ready.get(full(b), [])} for b in rows]
 
 
 def name(file: Path) -> str:

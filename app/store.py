@@ -72,6 +72,19 @@ def save(here: Path, book: dict, c: dict, author: str, parts: list[str]) -> None
         db.close()
 
 
+def ready() -> dict[str, list[str]]:
+    """The names of the prepared chapters of each book."""
+    out = {}
+    if PATH.exists():
+        db = connect()
+        try:
+            for book, title in db.execute("SELECT book, title FROM chapter ORDER BY id"):
+                out.setdefault(book, []).append(title)
+        finally:
+            db.close()
+    return out
+
+
 def pack() -> str:
     """Every prepared chapter as text. Pictures from the books are left out: a chapter that needs them cannot be packed."""
     db = connect()
