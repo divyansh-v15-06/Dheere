@@ -3,13 +3,15 @@
   python -m tools.readpdf "book/.../01 Chapter.pdf"            prints the parts, numbered line by line
   python -m tools.readpdf "book/.../01 Chapter.pdf" <book id> <pages>   also saves chapter.json for tools.stored
 
-It works for books whose fonts hold real letters (NCERT's English books). A file next to the written parts, fix.py, may hold
+It works for NCERT's English books, and for the Hindi ones through oldhindi.py. A file next to the written parts, fix.py, may hold
 FIX = [(regular expression, "put instead"), ...] for places where the page's layout confuses the reader.
 """
-import html, re, subprocess, sys
+import html, itertools, re, subprocess, sys
+from collections import Counter
 from pathlib import Path
 
 from app import library, pipeline
+from tools import oldhindi
 
 LINE = re.compile(r'<line xMin="([\d.]+)" yMin="([\d.]+)" xMax="([\d.]+)" yMax="([\d.]+)">(.*?)</line>', re.S)
 WORD = re.compile(r'<word xMin="([\d.]+)" yMin="([\d.]+)" xMax="([\d.]+)" yMax="([\d.]+)">(.*?)</word>', re.S)
@@ -66,7 +68,86 @@ def lines(pdf: str) -> list[dict]:
     return out
 
 
+TEXT = re.compile(r'<text top="(-?\d+)" left="(-?\d+)" width="(-?\d+)" height="(\d+)" font="(\d+)">(.*?)</text>')
+
+
+def hindi_lines(pdf: str) -> list[dict]:
+    """The same for a Hindi book in the old font. Each piece of a line comes with its font, so its English and maths are left alone."""
+    page_text = subprocess.run(["pdftohtml", "-xml", "-i", "-stdout", "-fontfullname", pdf], capture_output=True, text=True, check=True).stdout
+    fonts = dict(re.findall(r'<fontspec id="(\d+)" size="[^"]*" family="([^"]*)"', page_text))
+    out = []
+    for n, page in enumerate(re.split(r"<page ", page_text)[1:]):
+        wide = int(re.search(r'width="(\d+)"', page)[1])
+        bits = []
+        for y, x, w, h, font, body in TEXT.findall(page):
+            old = "hanakya" in fonts[font]
+            s = html.unescape(re.sub(r"<[^>]+>", "", body))
+            bold = "Bold" in fonts[font] or "<b>" in body
+            if s.strip() and int(h) < 60:
+                bits.append({"x": int(x), "y": int(y) + int(h) * (.62 if old else .5), "x2": int(x) + int(w), "h": int(h), "t": s, "old": old, "bold": bold})
+        middle, rows = wide / 2, []
+        if n:  # the running head
+            bits = [b for b in bits if b["y"] > 140]
+        elif bits:  # the first page has the chapter's contents in its margin
+            edge = Counter(b["x"] for b in bits if b["old"]).most_common(1)[0][0]
+            bits = [b for b in bits if edge < wide * .35 or b["x"] > edge - 12]
+        if sum(b["x"] < middle - 20 and b["x2"] > middle + 20 for b in bits) > len(bits) * .4:
+            middle = wide  # one column
+        for b in sorted(bits, key=lambda b: (b["y"], b["x"])):
+            side = 0 if b["x"] < middle - 8 else 1
+            row = next((r for r in reversed(rows[-12:]) if r["side"] == side and abs(r["y"] - b["y"]) < 7 and b["x"] - max(m["x2"] for m in r["bits"]) < 60), None)
+            if row:
+                row["bits"].append(b)
+            else:
+                rows.append({"side": side, "y": b["y"], "bits": [b]})
+        for r in sorted(rows, key=lambda r: (r["side"], r["y"])):
+            s, end = "", None
+            for old, group in itertools.groupby(sorted(r["bits"], key=lambda b: b["x"]), key=lambda b: b["old"]):
+                group = list(group)
+                piece = "".join((" " if i and g["x"] - group[i - 1]["x2"] > 2 else "") + g["t"] for i, g in enumerate(group))
+                s += (" " if end is not None and group[0]["x"] - end > 2 else "") + (oldhindi.unicode(piece) if old else piece)
+                end = group[-1]["x2"]
+            s = re.sub(r"\s+([,।;)])", r"\1", re.sub(r"\s+", " ", s)).replace("( ", "(").strip()
+            if not FURNITURE.search(s):
+                out.append({"page": n, "block": r["side"], "x": r["bits"][0]["x"], "y": r["y"], "x2": end, "h": max(b["h"] for b in r["bits"]), "t": s, "bold": all(b["bold"] for b in r["bits"])})
+    return out
+
+
+def hindi_markdown(pdf: str, fix=()) -> str:
+    out, last, edges, asking, asked = [], None, {}, False, 0
+    all_lines = hindi_lines(pdf)
+    for l in all_lines:  # where each column's text begins
+        edges.setdefault((l["page"], l["block"]), Counter())[l["x"]] += 1
+    for l in all_lines:
+        t, edge = l["t"], edges[l["page"], l["block"]].most_common(1)[0][0]
+        if asking:
+            if (m := re.match(r"\d{1,2}\s?\.?\s?(\d{1,2})[\s.]+", t)) and int(m[1]) == asked + 1:
+                asked += 1
+                out.append(f"{asked}. {t[m.end():]}")
+            elif out[-1].startswith("# "):
+                pass  # a note under the heading
+            else:
+                out[-1] += " " + t
+        elif l["page"] > 0 and re.match(r"अभ्यास(?:\s*\(|$)", t):
+            asking = True
+            out.append("# अभ्यास")
+        elif re.match(r"\d{1,2}\s?\.\s?\d{1,2}(?:\.\d)?\s*[\u0900-\u097F]", t) and l["x"] - edge < 14 and len(t) < 60 and not re.search(r"[।:?,]", t) or re.match(r"(?:सारांश|अभ्यास|विचारणीय विषय|आपने क्या सीखा)$", t):
+            out.append("# " + re.sub(r"\s?\.\s?", ".", t, count=1))
+        elif not out or out[-1].startswith("# ") or l["x"] - edge > 8 and last and re.search(r"[।?!:.”’)]\s*$", last["t"]) or re.match(r"(?:\([a-z]+\)|\d{1,2}\.\s|उदाहरण|हल|चित्र\s*\d)", t):
+            out.append(t)
+        elif not re.search(r"[\u0900-\u097F]", t) and re.search(r"[=≤≥∝]", t):
+            out.append(t)
+        elif last and not re.search(r"[\u0900-\u097F]", last["t"]):
+            out.append(t)
+        else:
+            out[-1] += " " + t
+        last = l
+    return repair("\n\n".join(out), fix)
+
+
 def markdown(pdf: str, title: str = "", fix=()) -> str:
+    if b"hanakya" in subprocess.run(["pdffonts", pdf], capture_output=True).stdout:
+        return hindi_markdown(pdf, fix)
     all_lines = lines(pdf)
     sizes = [round(l["h"], 1) for l in all_lines for _ in range(len(l["t"]) // 20)]
     body = max(set(sizes), key=sizes.count)
@@ -97,7 +178,10 @@ def markdown(pdf: str, title: str = "", fix=()) -> str:
         else:
             out[-1] += " " + t
         last = l
-    text = "\n\n".join(out)
+    return repair("\n\n".join(out), fix)
+
+
+def repair(text: str, fix) -> str:
     for a, b in fix:
         text, n = re.subn(a, lambda m: m.expand(b) if "\\" in b else b, text, flags=re.S)
         if n != 1:
@@ -108,7 +192,7 @@ def markdown(pdf: str, title: str = "", fix=()) -> str:
 
 def chapter(text: str) -> dict:
     lesson, exercises = library.split_exercises(text)
-    return {"lang": "en", "sections": library.split_sections(pipeline.split_paragraphs(lesson)), "exercises": exercises}
+    return {"lang": "hi" if len(re.findall(r"[\u0900-\u097F]", text)) > .4 * len(re.findall(r"\w", text)) else "en", "sections": library.split_sections(pipeline.split_paragraphs(lesson)), "exercises": exercises}
 
 
 def main(pdf: str, folder: str, id: str = "", key: str = "") -> None:
