@@ -6,7 +6,9 @@ Parts that are not prepared yet are written by Sarvam, as for any other book.
 import hashlib, json, os, sqlite3
 from pathlib import Path
 
-PATH = Path(os.getenv("DHEERE_DB", "private/dheere.db"))
+from . import space
+
+PATH = Path(os.getenv("DHEERE_DB") or space.DATA / "private/dheere.db")
 TABLES = """
 CREATE TABLE IF NOT EXISTS chapter(id INTEGER PRIMARY KEY, sha TEXT UNIQUE NOT NULL, book TEXT NOT NULL, title TEXT NOT NULL, data TEXT NOT NULL, figures TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS part(chapter INTEGER NOT NULL REFERENCES chapter ON DELETE CASCADE, name TEXT NOT NULL, author TEXT NOT NULL, data TEXT NOT NULL, PRIMARY KEY(chapter, name));

@@ -26,6 +26,7 @@ def site(monkeypatch, tmp_path):
     monkeypatch.setattr(sarvam, "choose", lambda state, ask, options: {"none": 1.0})
     monkeypatch.setattr(sarvam, "each", lambda lines, ask: [0.0] * len(lines))
     monkeypatch.setattr(main, "LIMIT", 40)
+    monkeypatch.setattr(main, "SPENT", tmp_path / "spent.json")
     main._used.clear()
     return TestClient(main.app)
 
@@ -370,3 +371,34 @@ def test_a_drawing_waits_for_the_end_of_an_activity():
 def test_hindi_in_english_letters_is_sent_back():
     from app import checks
     assert checks.language_problems("Chalo, इन laws को याद कर लें।", False) and not checks.language_problems("चलो, इन laws को याद कर लें।", False)
+
+
+def test_a_full_shelf_and_a_small_host_say_so(site, monkeypatch):
+    from app import space
+    send = lambda: site.post("/api/books", files={"files": ("a.pdf", pdf(), "application/pdf")}, data={"title": "A", "lang": "en"})
+    monkeypatch.setattr(space, "MAX_STORE", 10)
+    r = send()
+    assert r.status_code == 422 and "shelf" in r.json()["detail"]
+    monkeypatch.setattr(main, "MAX_UPLOAD", 100)
+    r = send()
+    assert r.status_code == 413 and site.get("/api/health").json()["max_mb"] == 0
+
+
+def test_the_days_total_outlives_a_restart(site, monkeypatch):
+    monkeypatch.setattr(main, "TOTAL", 1)
+    monkeypatch.setattr(main, "VISITOR", "x-real-ip")
+    monkeypatch.setattr(sarvam, "speak", lambda *a: b"x")
+    say = lambda ip: site.post("/api/speak", data={"text": "a", "lang": "en-IN"}, headers={"x-real-ip": ip}).status_code
+    assert say("1.1.1.1") == 200
+    main._used.clear()  # a restart
+    assert say("2.2.2.2") == 429
+    assert "1.1.1.1" not in main.SPENT.read_text()
+
+
+def test_saved_sound_leaves_room_for_books(monkeypatch, tmp_path):
+    from app import space
+    monkeypatch.setattr(sarvam, "CACHE", tmp_path)
+    monkeypatch.setattr(space, "MAX_STORE", 40)
+    assert sarvam._cached("tts", b"a", lambda: b"123456") == b"123456"
+    assert sarvam._cached("tts", b"b", lambda: b"123456") == b"123456"
+    assert space.size(tmp_path) == 6

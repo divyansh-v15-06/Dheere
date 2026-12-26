@@ -1,4 +1,4 @@
-import asyncio, json, logging, os, re, shutil, time
+import asyncio, json, logging, os, re, shutil, threading, time
 from collections import defaultdict
 from contextlib import asynccontextmanager
 from pathlib import Path
@@ -8,7 +8,7 @@ from fastapi.responses import FileResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
-from . import catalog, library, prompts, sarvam
+from . import catalog, library, prompts, sarvam, space
 
 
 @asynccontextmanager
@@ -31,21 +31,39 @@ CHAPTERS = Path("data/chapters")
 LIMIT = int(os.getenv("DAILY_LIMIT") or 40)
 TOTAL = int(os.getenv("DAILY_TOTAL") or 600)  # all visitors together
 MAX_UPLOAD = library.MAX_BYTES
+VISITOR = os.getenv("VISITOR_HEADER")  # the header in which the host puts a visitor's address
+SPENT = space.DATA / ".library" / "spent.json"
 _used: dict = defaultdict(int)
+_count = threading.Lock()
+
+
+def spent_today(day: int) -> int:
+    """The day's total outlives a restart, or a host that restarts often would have no daily limit. No addresses are saved."""
+    try:
+        saved = json.loads(SPENT.read_text())
+        return int(saved["total"]) if saved["day"] == day else 0
+    except (OSError, ValueError, KeyError, TypeError):
+        return 0
 
 
 def spend(request: Request, cost: int = 1):
-    """Protects your credits on a public link. In memory, so it resets on restart."""
+    """Protects your credits on a public link."""
     if not sarvam.live():
         raise HTTPException(503, "Server पर Sarvam key नहीं है।")
     day = int(time.time() // 86400)
     for k in [k for k in _used if k[0] != day]:
         del _used[k]
-    key = (day, request.client.host if request.client else "?")
-    if _used[key] + cost > LIMIT or _used[(day, "all")] + cost > TOTAL:
-        raise HTTPException(429, "आज की limit पूरी हो गई। कल फिर कोशिश करो।")
-    _used[key] += cost
-    _used[(day, "all")] += cost
+    who = VISITOR and request.headers.get(VISITOR) or (request.client.host if request.client else "?")
+    key, everyone = (day, who), (day, "all")
+    with _count:
+        if everyone not in _used:
+            _used[everyone] = spent_today(day)
+        if _used[key] + cost > LIMIT or _used[everyone] + cost > TOTAL:
+            raise HTTPException(429, "आज की limit पूरी हो गई। कल फिर कोशिश करो।")
+        _used[key] += cost
+        _used[everyone] += cost
+        SPENT.parent.mkdir(parents=True, exist_ok=True)
+        library.write(SPENT, {"day": day, "total": _used[everyone]})
 
 
 def load(id: str) -> dict:
@@ -94,7 +112,7 @@ def asked(chapter: str, n: int) -> tuple[str, str]:
 @app.middleware("http")
 async def guard(request: Request, call_next):
     if int(request.headers.get("content-length") or 0) > MAX_UPLOAD + 100_000:
-        return JSONResponse({"detail": "120 MB से छोटी file डालो।"}, 413)
+        return JSONResponse({"detail": f"{MAX_UPLOAD // 1_000_000} MB से छोटी file डालो।"}, 413)
     r = await call_next(request)
     r.headers["Referrer-Policy"] = "same-origin"  # a book's link is its key
     r.headers["X-Content-Type-Options"] = "nosniff"
@@ -103,7 +121,7 @@ async def guard(request: Request, call_next):
 
 @app.get("/api/health")
 def health():
-    return {"live": sarvam.live()}
+    return {"live": sarvam.live(), "max_mb": MAX_UPLOAD // 1_000_000}
 
 
 @app.get("/api/chapters/{id}")
@@ -155,7 +173,7 @@ def add_book(request: Request, files: list[UploadFile] = File(max_length=library
         data.append(f.file.read(left + 1))
         left -= len(data[-1])
         if left < 0:
-            raise HTTPException(413, "120 MB से छोटी file डालो।")
+            raise HTTPException(413, f"{MAX_UPLOAD // 1_000_000} MB से छोटी file डालो।")
     spend(request, 2)
     if all(d.startswith(b"\xff\xd8") for d in data):
         books = [("photos.pdf", mine(library.photos_to_pdf, data))]

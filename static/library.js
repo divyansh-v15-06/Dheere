@@ -38,7 +38,8 @@ const SCHOOL = [
   ["भौतिकी", "कक्षा 11", "apple", "hi"], ["Physics", "Class 11", "wave", "en"], ["रसायन विज्ञान", "कक्षा 11", "flask", "hi"], ["जीव विज्ञान", "कक्षा 11", "leaf", "hi"],
   ["गणित", "कक्षा 11", "maths", "hi"], ["विज्ञान", "कक्षा 10", "coil", "hi"], ["Science", "Class 10", "atom", "en"], ["विज्ञान", "कक्षा 9", "slide", "hi"],
 ];
-let slot;
+let slot, maxMb = 120;
+fetch("api/health").then(r => r.json()).then(h => { maxMb = h.max_mb || maxMb; if ($("maxMb")) $("maxMb").textContent = maxMb; }).catch(() => {});
 /* ---------- the digital library: only on a computer that has the books ---------- */
 const LOOK = { Science: ["atom", 4], Physics: ["wave", 0], Chemistry: ["flask", 2], Biology: ["leaf", 1], Mathematics: ["maths", 3] };
 const RACKS = [["Science और Maths", s => LOOK[s]], ["बाकी विषय", s => !LOOK[s]]];
@@ -115,7 +116,7 @@ async function small(photo) { // a phone photo is far bigger than the reader nee
 $("addForm").onsubmit = async e => {
   e.preventDefault();
   if (!files.length) { $("addError").textContent = "पहले PDF या photo चुनो।"; return; }
-  if (!files[0].type.startsWith("image/") && files.reduce((n, f) => n + f.size, 0) > 120e6) { $("addError").textContent = "कुल 120 MB तक की files डालो।"; return; }
+  if (!files[0].type.startsWith("image/") && files.reduce((n, f) => n + f.size, 0) > maxMb * 1e6) { $("addError").textContent = `कुल ${maxMb} MB तक की files डालो।`; return; }
   const title = $("name").value.trim(), lang = document.querySelector("[name=lang]:checked").value, color = pick(title, CLOTH), target = want.from || slot, body = new FormData();
   $("addGo").disabled = true;
   try {

@@ -1,9 +1,13 @@
+import tempfile
+from pathlib import Path
+
 from fastapi.testclient import TestClient
 from app import main, sarvam
 
 
 def setup(monkeypatch, live=True, limit=40):
     main._used.clear()
+    monkeypatch.setattr(main, "SPENT", Path(tempfile.mkdtemp()) / "spent.json")
     monkeypatch.setattr(sarvam, "live", lambda: live)
     monkeypatch.setattr(main, "LIMIT", limit)
     return TestClient(main.app)

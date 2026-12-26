@@ -11,11 +11,11 @@ from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-from . import checks, dress, pipeline, prompts, sarvam, store
+from . import checks, dress, pipeline, prompts, sarvam, space, store
 
-ROOT = Path(".library")
+ROOT = space.DATA / ".library"
 KEEP_DAYS = 7
-MAX_PAGES, MAX_CHAPTER, MAX_FILES, MAX_BYTES = 800, 45, 40, 120_000_000
+MAX_PAGES, MAX_CHAPTER, MAX_FILES, MAX_BYTES = 800, 45, 40, space.MAX_UPLOAD
 _pool, _jobs, _lock = ThreadPoolExecutor(3), {}, threading.RLock()
 FRONT = re.compile(r"^(?:cover|title page|contents|table of contents|index|preface|foreword|copyright|acknowledge?ments?|answers?.*|appendi.*|bibliography|"
                    r"glossary|विषय[- ]?सूची|आमुख|प्राक्कथन|प्रस्तावना|आवरण|आभार|उत्तर.*|उत्तरमाला|परिशिष्ट.*|अनुक्रमणिका|भारत का संविधान)$", re.I)
@@ -136,6 +136,8 @@ def add(files: list[tuple[str, bytes]], title: str, lang: str, names: list[str] 
     names: the chapters are already known, one for each file, so nothing has to look for them."""
     from pypdf import PdfReader
     sweep()
+    if not space.fits(ROOT, sum(len(f[1]) for f in files), .75):
+        raise Problem("अभी shelf पूरी भरी है। कल फिर कोशिश करो, या कोई sample chapter पढ़ो।")
     called = dict(zip((f[0] for f in files), names or []))
     order = {"front": 0, "chapter": 1, "back": 2}
     natural = lambda name: [int(x) if x.isdigit() else x for x in re.split(r"(\d+)", name.lower())]

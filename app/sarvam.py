@@ -1,12 +1,11 @@
 """The only file that talks to Sarvam. Every paid result is cached on disk."""
-import base64, hashlib, io, json, os, threading, time, urllib.request, zipfile
+import base64, hashlib, io, json, os, secrets, threading, time, urllib.request, zipfile
 from functools import lru_cache
 from pathlib import Path
 
-from dotenv import load_dotenv
+from . import space
 
-load_dotenv()
-CACHE = Path(".cache")
+CACHE = space.DATA / ".cache"
 _mine = threading.local()
 
 
@@ -52,8 +51,12 @@ def _cached(kind: str, key: bytes, make) -> bytes:
     data = patient(kind, make)
     if (home := getattr(_mine, "cache", None)) and not home.parent.exists():
         return data  # the book was deleted while this was being written
+    if not home and not space.fits(CACHE, len(data), .25):
+        return data  # saved sound must not take the room that students' books need
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_bytes(data)
+    tmp = path.with_name(f"{path.name}.{secrets.token_hex(4)}")
+    tmp.write_bytes(data)
+    tmp.replace(path)  # a restart never leaves half a reply
     return data
 
 
