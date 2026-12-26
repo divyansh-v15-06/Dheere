@@ -60,8 +60,17 @@ function colourful(node) {
     t.replaceWith(...parts.map((x, i) => i % 2 ? el("b", "q q-" + inkOf.get(x.toLowerCase()), x) : x));
   }
 }
+const powers = t => t.replace(/\b(kg|m|s|K)[-–]([1-3])\b/g, (_, unit, n) => unit + "⁻" + "¹²³"[n - 1]); // m s-2 is set as m s⁻²
+function lower(node) { // vmax, fs, µk and F1 get a real subscript
+  const texts = [], walk = document.createTreeWalker(node, NodeFilter.SHOW_TEXT);
+  while (walk.nextNode()) texts.push(walk.currentNode);
+  for (const t of texts) {
+    const parts = t.data.split(/(?<![A-Za-z])((?:[avθ)]max|v0|[µμf][sk]|[FTRV]\d{1,2}|p[gb])(?![A-Za-z\d]))/); if (parts.length < 2) continue;
+    t.replaceWith(...parts.flatMap((x, i) => i % 2 ? [x[0], el("sub", "", x.slice(1))] : x));
+  }
+}
 function draw() {
-  for (const s of sentences) s.vers.forEach((v, i) => { v.lang = i < hindiLevels ? "hi" : "en"; fill(v, s.levels[i], i, rx); colourful(v); together(v); });
+  for (const s of sentences) s.vers.forEach((v, i) => { v.lang = i < hindiLevels ? "hi" : "en"; fill(v, powers(s.levels[i]), i, rx); colourful(v); lower(v); together(v); });
 }
 function together(v) { // a full stop or a bracket stays beside its word
   for (const w of v.querySelectorAll(".w")) {
@@ -82,7 +91,7 @@ function formula(text) { // a/b is set as a fraction, but not a unit such as m/s
   for (const n of [...f.childNodes]) if (n.nodeType === 3 && /→\[/.test(n.data)) { // →[Heat]: what the reaction needs is written over its arrow
     n.replaceWith(...n.data.split(/→\[([^\]]+)\]/).map((t, k) => { if (!(k % 2)) return t; const a = el("span", "over-arrow"); a.append(el("small", "", t), el("span", "", "⟶")); return a; }));
   }
-  colourful(f); return f;
+  colourful(f); lower(f); return f;
 }
 
 /* ---------- one line: tap it to hear it or make only that line easier ---------- */
@@ -337,7 +346,7 @@ $("checkDone").onclick = () => {
 };
 
 /* ---------- start ---------- */
-const CARD = { ask: ["सोचो", "सोचो: question", "Think"], idea: ["याद रखो", "Main idea", "Remember"], steps: ["करके देखो", "Activity: try करो", "Try it"], example: ["सवाल और हल", "Example", "Example"], eg: ["उदाहरण", "Example", "Example"] };
+const CARD = { ask: ["सोचो", "सोचो: question", "Think"], idea: ["याद रखो", "Main idea", "Remember"], how: ["एक-एक कदम", "Step by step", "Step by step"], points: ["खास बातें", "Key points", "Key points"], steps: ["करके देखो", "Activity: try करो", "Try it"], example: ["सवाल और हल", "Example", "Example"], eg: ["उदाहरण", "Example", "Example"] };
 const tidy = h => /[a-z\u0900-\u097F]/.test(h) ? h : h.replace(/[A-Z']{2,}|\b[A-Z]\b/g, (w, at) => /^(OF|AND|THE|IN|ON|A|TO|FOR|BY|WITH)$/.test(w) && at > 5 ? w.toLowerCase() : w[0] + w.slice(1).toLowerCase());
 function cards(ps) { // a book that came without cards still gets them for its activities and examples
   if (ps.some(p => p[0]?.block)) return ps;
@@ -399,7 +408,7 @@ function around() { // where the student is in the chapter, and the next step
       if (place.s === "exercises") {
         const n = Math.min(Math.max(0, +query.get("n") || 0), chapter.questions.length - 1), q = chapter.questions[n];
         document.body.classList.add("exercise");
-        chapter = { ...chapter, n, paragraphs: [], glossary: {}, terms: [], check: [], question: { hi: q.hi || q.en, en: q.hi ? q.en : "" } };
+        chapter = { ...chapter, n, paragraphs: [], glossary: {}, terms: [], check: [], question: { hi: powers(q.hi || q.en), en: q.hi ? powers(q.en) : "" } };
       }
     }
     else if (window.DHEERE_CHAPTER) chapter = window.DHEERE_CHAPTER;

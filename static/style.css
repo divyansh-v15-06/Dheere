@@ -331,11 +331,13 @@ body:has(#welcome:not([hidden])) #openCheck{display:none}
 .card-idea .sent{font-size:1.42rem}
 .card-steps,.card-do{--bg:#dcf5e6;--fg:#17633a}
 .card-example{--bg:#ffe6ea;--fg:#a01f44}.card-eg{--bg:#efe6fb;--fg:#5b2d9c}
-.card-steps{counter-reset:s}
-.card-steps .sent:not(.note){counter-increment:s}
-.card-steps .note::before{display:none!important}
-.card-steps .sent{padding:.35rem 0 .35rem 2.9rem}
-.card-steps .sent::before{content:counter(s);position:absolute;left:0;top:.5rem;width:2.1rem;height:2.1rem;border-radius:50%;background:#17633a;color:#fff;display:grid;place-items:center;font:600 1.1rem/1 Ui,sans-serif}
+.card-how{--bg:#e6f3f5;--fg:#14566b}.card-points{--bg:#e2ecff;--fg:#1b3fb5}
+:is(.card-how,.card-points) .sent::before{background:var(--fg)!important}
+:is(.card-steps,.card-how,.card-points){counter-reset:s}
+:is(.card-steps,.card-how,.card-points) .sent:not(.note){counter-increment:s}
+:is(.card-steps,.card-how,.card-points) .note::before{display:none!important}
+:is(.card-steps,.card-how,.card-points) .sent{padding:.35rem 0 .35rem 2.9rem}
+:is(.card-steps,.card-how,.card-points) .sent::before{content:counter(s);position:absolute;left:0;top:.5rem;width:2.1rem;height:2.1rem;border-radius:50%;background:#17633a;color:#fff;display:grid;place-items:center;font:600 1.1rem/1 Ui,sans-serif}
 .formula{background:#fff;border-radius:10px;padding:.35rem 1rem;margin:.5rem 0;font-size:1.65rem;line-height:1.7;width:fit-content;max-width:100%;box-shadow:inset 0 0 0 1.5px #d5deee}
 .formula.says{font-size:1.25rem;font-style:normal;text-align:left}
 .frac{display:inline-grid;vertical-align:middle;text-align:center;line-height:1.15;margin:0 .2em}
@@ -407,8 +409,8 @@ body:has(#welcome:not([hidden])) #openCheck{display:none}
 
 /* force and motion: each button shows its own state */
 .mine .only{opacity:0;transition:opacity .4s}
-.s0 .on0,.s1 .on1,.s2 .on2{opacity:1}
+.s0 .on0,.s1 .on1,.s2 .on2,.s3 .on3{opacity:1}
 .mine .slide{transition:transform 1s ease-out}
-.s0 .slide{transform:translateX(var(--s0,0))}.s1 .slide{transform:translateX(var(--s1,0))}.s2 .slide{transform:translateX(var(--s2,0))}
+.s0 .slide{transform:translateX(var(--s0,0))}.s1 .slide{transform:translateX(var(--s1,0))}.s2 .slide{transform:translateX(var(--s2,0))}.s3 .slide{transform:translateX(var(--s3,0))}
 .mine .lean{transform-origin:0 -34px;transition:transform .5s cubic-bezier(.3,1.6,.6,1)}
 .s1 .lean{transform:rotate(-32deg)}.s2 .lean{transform:rotate(32deg)}

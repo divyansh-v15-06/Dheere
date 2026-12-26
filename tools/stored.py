@@ -12,11 +12,12 @@ A fourth line that starts with "=" corrects a line the scanner misread. A block 
 Last come "W: word=मतलब; ...", "Q: question | सवाल", and "F: 3 | caption | हिंदी caption" for drawings.
 
 Cards and drawings: a line that starts with "::" above a block opens a card there. It stays open until the next one, or the
-next heading. ":: ask", ":: idea", ":: steps", ":: example" (a solved problem), ":: eg" and ":: text" (no card). ":: draw ohm" puts in one of our own
+next heading. ":: ask", ":: idea", ":: steps" (an activity), ":: how" (a working, step by step), ":: points", ":: example" (a solved problem), ":: eg" and ":: text" (no card). ":: draw ohm" puts in one of our own
 drawings from static/drawings*.js. "X: 1,3" leaves out the book's pictures that they replace. "I: I=current,ampere; ..." gives
 a quantity its colour. "H: 11.4 OHM'S LAW | हिंदी | mixed | English" names a heading, or a formula line with words in it, at each level.
 "E: 2 | V = IR" repairs the second formula of the part (or gives it three wordings); "E: 2 | -" leaves it out.
-exercises.txt, if there is one, has the Hindi of each exercise, one a line.
+exercises.txt, if there is one, has the Hindi of each exercise, one a line. For a Hindi book it has the book's question and its
+English below it, with an empty line between questions.
 Every line must pass the checks that Sarvam's lines must pass.
 """
 import re, sys
@@ -25,7 +26,7 @@ from pathlib import Path
 from app import checks, library, pipeline, store
 
 
-CARDS = {"ask", "idea", "steps", "example", "eg", "text"}
+CARDS = {"ask", "idea", "steps", "how", "points", "example", "eg", "text"}
 
 
 def build(section: dict, text: str, figures: dict, hindi: bool = False) -> tuple[dict, list[str]]:
@@ -91,6 +92,8 @@ def build(section: dict, text: str, figures: dict, hindi: bool = False) -> tuple
                 if "heading" in f:
                     if (name := heads.get(f["heading"])) == ["-"]:
                         continue
+                    if not name and hindi and re.match("हल", f["heading"]):
+                        name = [f["heading"], f["heading"], "Solution"]
                     if name:
                         f["names"] = name
                     if not re.match(r"solution|हल", f["heading"], re.I):
@@ -147,7 +150,15 @@ def main(id: str, key: str, folder: str) -> None:
         if not wrong:
             done.append((f"s{f.stem}", page))
     library.write(at / "figures.json", figures)
-    if (f := Path(folder) / "exercises.txt").exists():
+    if book["lang"] == "hi" and (f := Path(folder) / "exercises.txt").exists():
+        pairs = [[l.strip() for l in b.splitlines() if l.strip()] for b in re.split(r"\n\s*\n", f.read_text(encoding="utf-8").strip())]
+        wrong = [f"exercise {i}: {'; '.join(bad)}" for i, (hi, en) in enumerate(pairs, 1) if (bad := checks.problems(hi, en) + checks.language_problems(en, True))]
+        print("\n".join(wrong) or f"{len(pairs)} exercises stored")
+        if not wrong:
+            library.write(at / "chapter.json", library.read(at / "chapter.json") | {"exercises": [hi for hi, _ in pairs]})
+            library.write(at / "exercises.json", [{"en": en, "hi": hi} for hi, en in pairs])
+            done.append(("exercises", None))
+    elif (f := Path(folder) / "exercises.txt").exists():
         book_q, hindi = library.read(at / "chapter.json")["exercises"], [l.strip() for l in f.read_text(encoding="utf-8").splitlines() if l.strip()]
         wrong = [f"{len(book_q)} exercises in the book, {len(hindi)} written"] if len(book_q) != len(hindi) else [f"exercise {i}: {'; '.join(bad)}" for i, (q, hi) in enumerate(zip(book_q, hindi), 1) if (bad := checks.problems(q, hi) + checks.language_problems(hi, False))]
         print("\n".join(wrong) or "exercises stored")
