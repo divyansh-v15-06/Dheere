@@ -58,9 +58,9 @@ def test_hindi_reader_gets_level_two_before_english(monkeypatch):
 
 
 def test_only_the_failed_line_is_asked_again(monkeypatch):
-    calls = book(monkeypatch, "यह सदैव गर्म है।", "यह hot है।", "It is hot.")
+    calls = book(monkeypatch, "यह ऊष्मा उत्पन्न करता है।", "यह hot है।", "It is hot.")
     out = pipeline.rewrite_paragraph(["It is always hot."])[0]
-    assert len(calls) == 6 and out["levels"][0] == "यह सदैव गर्म है।" and "flags" not in out  # stiff but correct: kept
+    assert len(calls) == 6 and out["levels"][0] == "यह ऊष्मा उत्पन्न करता है।" and "flags" not in out  # stiff but correct: kept
     assert "too bookish" in calls[-1]
 
 
@@ -264,9 +264,9 @@ def test_a_page_nobody_has_open_lets_the_open_page_go_first(monkeypatch):
     monkeypatch.setattr(sarvam, "_left", {})
     monkeypatch.setattr(sarvam, "_queue", {})
     monkeypatch.setitem(sarvam.PACE, "chat", (10, 1.0))
-    assert [sarvam.turn("chat", behind=True) for _ in range(8)] == [True] * 7 + [False]  # some places are kept free
-    assert [sarvam.turn("chat") for _ in range(4)] == [True] * 3 + [False]
-    clock[0] += 6
+    assert [sarvam.turn("chat", behind=True) for _ in range(5)] == [True] * 4 + [False]  # most places are kept free
+    assert [sarvam.turn("chat") for _ in range(7)] == [True] * 6 + [False]
+    clock[0] += 8
     assert not sarvam.turn("chat", behind=True)  # one call for the open page is still waiting
     assert sarvam.turn("chat", waiting=True) and sarvam.turn("chat", behind=True)
 
@@ -301,3 +301,18 @@ def test_we_and_half_written_words_are_not_hindi():
     assert language_problems("Previous classes में we यह देख चुके हैं।", False)
     assert language_problems("पichkari से हवा डालो।", False)
     assert not language_problems("Pichkari से हवा डालो। Atoms टकराते हैं।", False)
+
+
+def test_bookish_joining_words_are_swapped_without_asking_again():
+    assert checks.plain("अतः V तथा I समानुपाती हैं।") == "इसलिए V और I proportional हैं।"
+    assert checks.plain("यथातथा यद्यपि") == "यथातथा यद्यपि"  # only whole words
+
+
+def test_part_of_a_hindi_reply_is_kept(monkeypatch):
+    asked = []
+    replies = [{"l1": "यह गर्म है।", "l3": "It is hot.", "en": "It is hot."}, {"l2": "यह hot है।"}]
+    monkeypatch.setattr(sarvam, "chat_json", lambda s, u, **k: (asked.append(u), replies[len(asked) - 1])[1])
+    monkeypatch.setattr(sarvam, "same_meaning", lambda o, v: {k: .97 for k in v})
+    r = pipeline.rewrite_hindi("यह उष्ण है।", "तार में धारा है।")
+    assert len(asked) == 2 and r["levels"] == ["यह उष्ण है।", "यह गर्म है।", "यह hot है।", "It is hot.", "It is hot."] and "flags" not in r
+    assert asked[0].startswith("Sentence:\nयह उष्ण है।")

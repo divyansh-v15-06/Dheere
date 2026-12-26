@@ -210,7 +210,7 @@ def rewrite_paragraph(book: list[str]) -> list[dict]:
                 continue
             for i, n in enumerate(todo, 1):
                 if isinstance(v := reply.get(str(i)), str):
-                    fresh[n][key] = checks.tidy_gloss(v) if key == "l3" else v.split("=>")[-1].strip()
+                    fresh[n][key] = checks.tidy_gloss(v) if key == "l3" else checks.plain(v.split("=>")[-1].strip())
         ready = {}
         for n, v in fresh.items():
             bad[n] = {k: ["no reply for this line"] for k in ("l1", "l2", "l3") if k not in good[n] and k not in v}
@@ -257,20 +257,23 @@ def rewrite_hindi(original: str, before: str = "") -> dict:
     if f := fixed(original):
         return f
     keys = ("l1", "l2", "l3", "en")
-    first = ask = (f"The line before it, only so you know what it refers to. Do not rewrite it:\n{before}\n\n" if before else "") + f"Sentence:\n{original}"
+    # The sentence comes first: given the other way round, the line before it was often rewritten instead.
+    first = ask = f"Sentence:\n{original}" + (f"\n\n(The line before it on the page was: {before} Keep words like यह, वे and इसे as they are. Put nothing from that line into your reply.)" if before else "")
     if names := checks.names_in(original):
         first = ask = f"In this book: {', '.join(f'{hi} = {en}' for hi, en in names.items())}.\n\n{ask}"
     good, stiff, scores, bad, extra = {}, {}, {}, {}, {}
-    for _ in range(3):
+    for turn in range(3):
         try:
             r = sarvam.chat_json(prompts.FROM_HINDI, ask, room=900 + 6 * len(original))
-            v = {k: str(r[k]) for k in keys if k not in good}
-            v |= {k: checks.tidy_gloss(v[k]) for k in ("l3", "en") if k in v}
-        except (KeyError, ValueError, TypeError):
+            v = {k: r[k] for k in keys if k not in good and isinstance(r.get(k), str)}  # part of a reply is still worth keeping
+            v |= {k: checks.tidy_gloss(v[k]) for k in ("l3", "en") if k in v} | {k: checks.plain(v[k]) for k in ("l1", "l2") if k in v}
+        except (AttributeError, ValueError, TypeError):
+            v = {}
+        if not v:
             ask += f"\n\nReply with valid JSON containing {', '.join(keys)} and words."
             continue
         extra = {k: r.get(k) or extra.get(k, []) for k in ("words", "terms")}
-        bad = {k: p for k, t in v.items()
+        bad = {k: ["no reply for this one"] for k in keys if k not in good and k not in v} | {k: p for k, t in v.items()
                if (p := checks.problems(original, t) + checks.language_problems(t, k in ("l3", "en")) + checks.wrong_names(original, t))}
         plain = {k: checks.strip_gloss(t) for k, t in v.items() if k not in bad}
         judged = sarvam.same_meaning(original, plain) if plain else {}
@@ -278,13 +281,11 @@ def rewrite_hindi(original: str, before: str = "") -> dict:
             s = scores[k] = judged[k]
             if s < THRESHOLD:
                 bad[k] = [f"meaning changed, something was added, or the Hindi grammar is broken ({s:.2f})"]
-            elif k in ("l1", "l2") and (p := checks.bookish(v[k]) + (
-                    ["almost the same as l1; use more English study words"]
-                    if k == "l2" and checks.too_alike(v[k], good.get("l1") or v.get("l1", "")) else [])):
+            elif k in ("l1", "l2") and (p := checks.bookish(v[k])):
                 bad[k], stiff[k] = p, v[k]
             else:
                 good[k] = v[k]
-        if len(good) == len(keys):
+        if len(good) == len(keys) or turn and len(stiff | good) == len(keys):  # a line that is only stiff gets one more try, not two
             break
         ask = f"{first}\n\nYour last try had problems, fix them: {json.dumps(bad, ensure_ascii=False)}"
     good = stiff | good

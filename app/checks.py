@@ -134,7 +134,7 @@ def tidy_gloss(text: str) -> str:
     return re.sub(r"(\{[^{}]*\})\}+", r"\1", GLOSS.sub(fix, re.sub(r"\}{2,}", "}", text))).replace("।", ".").replace("..", ".")
 
 
-_ROMAN = re.compile(r"\b(?:chalo|hai|hain|karo|kare|karna|kya|kyun|nahi|nahin|aur|lekin|phir|agar|toh|yeh|woh|hota|hoti|wala|wali|isliye)\b", re.I)
+_ROMAN = re.compile(r"\b(?:ghar|chalo|hai|hain|karo|kare|karna|kya|kyun|nahi|nahin|aur|lekin|phir|agar|toh|yeh|woh|hota|hoti|wala|wali|isliye)\b", re.I)
 
 
 def language_problems(version: str, english: bool) -> list[str]:
@@ -160,6 +160,16 @@ def language_problems(version: str, english: bool) -> list[str]:
     if half := re.findall(r"[\u0900-\u097F]+[A-Za-z]+", version):
         return [f"one word in two scripts: {', '.join(half)}"]
     return [f"English grammar words in a Hindi sentence: {', '.join(found)}"] if found else []
+
+
+_PLAIN = {"तथा": "और", "एवं": "और", "अतः": "इसलिए", "सदैव": "हमेशा", "यदि": "अगर", "अथवा": "या", "परंतु": "लेकिन", "परन्तु": "लेकिन", "किंतु": "लेकिन", "किन्तु": "लेकिन", "समानुपाती": "proportional"}
+_PLAIN_AT = re.compile(rf"(?<![\u0900-\u0963])(?:{'|'.join(_PLAIN)})(?![\u0900-\u0963])")
+
+
+def plain(version: str) -> str:
+    """A textbook's joining words, said the way people speak. No need to ask Sarvam again for these."""
+    version = re.sub(r"(?<= )(and|or)(?= )", lambda m: {"and": "और", "or": "या"}[m[0]], version)
+    return _PLAIN_AT.sub(lambda m: _PLAIN[m[0]], version)
 
 
 def bookish(version: str) -> list[str]:

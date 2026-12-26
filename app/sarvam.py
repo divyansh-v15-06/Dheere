@@ -47,7 +47,7 @@ def turn(kind: str, behind: bool = False, waiting: bool = False) -> bool:
         now = time.monotonic()
         left, then = _left.get(kind, (burst, now))
         left = min(burst, left + (now - then) * rate)
-        ok = left >= 1 if not behind else left >= 1 + burst * .3 and not _queue.get(kind)
+        ok = left >= 1 if not behind else left >= 1 + burst * .6 and not _queue.get(kind)
         _left[kind] = left - ok, now
         if not behind:
             _queue[kind] = _queue.get(kind, 0) + (not ok and not waiting) - (ok and waiting)
@@ -120,7 +120,8 @@ def same_meaning(original: str, versions: dict[str, str]) -> dict[str, float]:
                     "wrong, reversed or missing? Simpler wording or another language is fine."),
                 (k + "_adds", f"Does '{k}' make any claim, reason or definition that 'original' does not make?"),
                 (k + "_grammar", f"Is '{k}' a complete sentence with correct grammar? Hindi with English science words is fine."
-                    + (" It introduces a formula, so ending with a colon is correct." if original.rstrip().endswith(":") else "")),
+                    + (" It introduces a formula, so ending with a colon is correct." if original.rstrip().endswith(":") else
+                       " It leads into the next line, so stopping at a dash is correct." if original.rstrip().endswith(("—", "–", "-")) else "")),
             )},
         )
         score = {k: min(r.answers[k].noul, 1 - r.answers[k + "_adds"].noul) for k in versions}
