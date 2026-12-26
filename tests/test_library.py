@@ -136,6 +136,8 @@ def test_page_numbers_and_running_names_are_taken_off():
 def test_a_name_under_the_chapter_number_is_found():
     assert library.name_in("<no_text>\n\n## CHAPTER 5\nLife Processes\n\nHow do we tell what is alive?\n") == "Life Processes"
     assert library.name_in("अध्याय 5\nजैव प्रक्रम\n1065CH06\n\nहम पढ़ेंगे।") == "जैव प्रक्रम"
+    assert library.name_in("अध्याय 2\nअम्ल, क्षारक एवं\nलवण\n1065CH02\n\nआपने पढ़ा है।") == "अम्ल, क्षारक एवं लवण"
+    assert library.name_in("अध्याय 1\n\n![Image]()\n\n## अध्याय I\n\nरासायनिक अभिक्रियाएँ\nएवं समीकरण\n\nThis image") == "रासायनिक अभिक्रियाएँ एवं समीकरण"
 
 
 def test_pages_after_the_exercises_begin_hold_only_questions(site, monkeypatch):

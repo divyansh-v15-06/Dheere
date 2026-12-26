@@ -578,13 +578,20 @@ def split_sections(paras: list[list[str]], size: int = 14) -> list[dict]:
 
 def name_in(text: str) -> str | None:
     """A chapter's name is the first real heading near its start, before any numbered topic."""
-    top = re.match(r"(?:\s|<no_text>)*[#*\s]*(?:chapter|unit|अध्याय|इकाई)\s*[\d०-९]+\W*\n+[#*\s]*([^\n#*<|।?]{4,60}?)[*\s]*\n", text, re.I)
-    if top and not re.search(r"\d{4}|[.:]$|!\[|⟦", top[1]):  # "CHAPTER 5", then its name on the next line
-        return top[1].strip()
+    number = r"(?:chapter|unit|अध्याय|इकाई)\s*(?:[\d०-९]+|[IVX]+)"
+    joins = r"एवं|तथा|और|उसके|उनके|के|का|की|and|of|the|in|to|its"
+    for m in re.finditer(rf"(?im)^[#*\s]*{number}[^\w\n]*\n(?=[#*\s]*([^\n#*<|।?!\[\]]{{4,60}}?)[*\s]*\n(?:[#*\s]*([^\n#*<|।?!\[\]]{{3,40}}?)[*\s]*\n)?)", text[:1500]):  # "CHAPTER 5", then its name on the next line
+        name, more = m[1].strip(), (m[2] or "").strip()
+        if re.search(r"\d{4}|[.:]$|!\[|⟦", name) or re.match(number + r"\W*$", name, re.I):
+            continue
+        cut = re.search(rf"(?:^|\s)(?:{joins})$|[,–-]$", name, re.I) or re.match(rf"(?:{joins})\s", more, re.I)
+        return f"{name} {more}" if cut and more and not re.search(r"\d{3}|[.:]$|!\[|⟦", more) else name
     for h in re.findall(r"(?m)^#+ +(.+)$", text[:len(text) // 3 + 400]):
         h = re.sub(r"^(?:chapter|अध्याय)\s*[\d०-९]+[\s:.–-]*", "", h.strip(" *#"), flags=re.I)
         if TOPIC.match(h):
             return None
+        if re.fullmatch(number + r"\W*", h, re.I):
+            continue
         if 3 < len(h) < 62 and not re.match(r"[\d!\[]", h) and not SMALL.match(h) and not LABEL.match(h) and not MAYBE_END.fullmatch(h) and not END.fullmatch(h):
             return h
 
