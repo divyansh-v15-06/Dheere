@@ -179,7 +179,7 @@ def _named(own: str, v, hindi: bool, must: dict) -> list[str] | None:
 
 def plan(paras: list[list[str]], hindi: bool, captions: dict[str, str], used: set[str], cache) -> dict:
     names = [s[2:] for p in paras for s in p if s.startswith("# ")] + [captions[s[1:-1]] for p in paras for s in p if s.startswith("⟦") and captions.get(s[1:-1])]
-    with ThreadPoolExecutor(6, initializer=sarvam.use, initargs=(cache,)) as pool:
+    with ThreadPoolExecutor(6, initializer=sarvam.join, initargs=(cache, sarvam.using()[1])) as pool:
         jobs = {"drawing": pool.submit(pick_drawing, paras, used), "cards": pool.submit(find_cards, paras), "steps": pool.submit(find_steps, paras)}
         named = {n: pool.submit(name_one, n, hindi) for n in dict.fromkeys(names)}
         out = {}

@@ -60,7 +60,7 @@ NO_GLOSS = set("a an the of and or to in on at is are was it its by for from whe
                "not here there see give do don't things thing says some think try understand make get two "
                "first second only stop stops answer asked tells find begin forces "
                "force motion mass weight friction energy speed velocity acceleration momentum current resistance newton newtons block box".split())
-_EN_GRAMMAR = re.compile(r"\b(?:the|is|are|was|at|and|but|unless|if|when|because|with|an|in|or|do|does|this|these|say|gives?|ab)\b|(?-i:\ba\b(?= [a-z]{3})|^A(?= [a-z]))", re.I)
+_EN_GRAMMAR = re.compile(r"\b(?:we|they|our|their|the|is|are|was|at|and|but|unless|if|when|because|with|an|in|or|do|does|this|these|say|gives?|ab)\b|(?-i:\ba\b(?= [a-z]{3})|^A(?= [a-z]))", re.I)
 
 
 # Words whose science meaning is not their everyday meaning. A model often picks the wrong one.
@@ -157,6 +157,8 @@ def language_problems(version: str, english: bool) -> list[str]:
     if roman := _ROMAN.findall(version):
         return [f"write these Hindi words in Devanagari: {', '.join(roman)}"]
     found = sorted(set(_EN_GRAMMAR.findall(version)))
+    if half := re.findall(r"[\u0900-\u097F]+[A-Za-z]+", version):
+        return [f"one word in two scripts: {', '.join(half)}"]
     return [f"English grammar words in a Hindi sentence: {', '.join(found)}"] if found else []
 
 

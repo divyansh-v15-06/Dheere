@@ -1,3 +1,4 @@
+import re
 import json
 from app import checks, pipeline, sarvam
 from app.checks import language_problems, problems, strip_gloss, tidy_gloss
@@ -244,3 +245,59 @@ def test_faults_found_in_a_real_class_10_book():
     assert checks.tidy_gloss("the {potential difference|संभावित अंतर} is V") == "the {potential difference|विभवांतर} is V"
     long = "The chemical reaction within the cell generates the potential difference between its two terminals that sets the electrons in motion"
     assert checks.not_simpler(long, long) and not checks.not_simpler("We often see this.", "We often see this.")
+
+
+def test_calls_start_together_then_keep_to_sarvams_pace(monkeypatch):
+    clock = [100.0]
+    monkeypatch.setattr(sarvam.time, "monotonic", lambda: clock[0])
+    monkeypatch.setattr(sarvam, "_left", {})
+    monkeypatch.setitem(sarvam.PACE, "chat", (3, 1.0))
+    monkeypatch.setattr(sarvam, "_queue", {})
+    assert [sarvam.turn("chat") for _ in range(4)] == [True, True, True, False]
+    clock[0] += 60
+    assert [sarvam.turn("chat", waiting=True), *(sarvam.turn("chat") for _ in range(3))] == [True, True, True, False]  # resting never saves up more than one burst
+
+
+def test_a_page_nobody_has_open_lets_the_open_page_go_first(monkeypatch):
+    clock = [100.0]
+    monkeypatch.setattr(sarvam.time, "monotonic", lambda: clock[0])
+    monkeypatch.setattr(sarvam, "_left", {})
+    monkeypatch.setattr(sarvam, "_queue", {})
+    monkeypatch.setitem(sarvam.PACE, "chat", (10, 1.0))
+    assert [sarvam.turn("chat", behind=True) for _ in range(8)] == [True] * 7 + [False]  # some places are kept free
+    assert [sarvam.turn("chat") for _ in range(4)] == [True] * 3 + [False]
+    clock[0] += 6
+    assert not sarvam.turn("chat", behind=True)  # one call for the open page is still waiting
+    assert sarvam.turn("chat", waiting=True) and sarvam.turn("chat", behind=True)
+
+
+def test_short_paragraphs_share_a_call_and_keep_their_order():
+    paras = [["# Heat"], ["a."], ["b.", "c."], ["1.", "2.", "3.", "4.", "5.", "6.", "7.", "8.", "9."], ["d.", "e.", "f.", "g."], ["h.", "i.", "j.", "k."]]
+    got = pipeline.groups(paras)
+    assert [s for g in got for s in g] == [s for p in paras for s in p] and max(map(len, got)) <= 8
+    assert got[0] == ["# Heat", "a.", "b.", "c."] and got[-1] == ["h.", "i.", "j.", "k."]
+
+
+
+def test_lines_after_a_heading_are_numbered_from_one(monkeypatch):
+    """Sarvam numbers its reply from 1, so a heading before the lines must not shift them."""
+    asked = []
+
+    def chat(system, user, **_):
+        asked.append(user)
+        if system == pipeline.prompts.HARD_WORDS:
+            return {"words": []}
+        hindi = {"Heat a wire.": "एक wire गरम करो।", "Note the time.": "Time note करो।"}
+        lines = [m[1] for m in re.finditer(r"(?m)^\d+\. (.+?\.)(?= =>|$)", user)]
+        return {str(i): s if system == pipeline.prompts.SIMPLE else hindi[s] for i, s in enumerate(lines, 1)}
+    monkeypatch.setattr(pipeline.sarvam, "chat_json", chat)
+    monkeypatch.setattr(pipeline.sarvam, "same_meaning", lambda original, versions: {k: .99 for k in versions})
+    out = pipeline.rewrite_paragraph(["# Activity", "Heat a wire.", "Note the time."])
+    assert out[1]["levels"][0] == "एक wire गरम करो।" and out[2]["levels"][0] == "Time note करो।"
+    assert any("1. Heat a wire." in a for a in asked) and not any("3. " in a for a in asked)
+
+
+def test_we_and_half_written_words_are_not_hindi():
+    assert language_problems("Previous classes में we यह देख चुके हैं।", False)
+    assert language_problems("पichkari से हवा डालो।", False)
+    assert not language_problems("Pichkari से हवा डालो। Atoms टकराते हैं।", False)

@@ -14,6 +14,16 @@ def use(folder: Path | None) -> None:
     _mine.cache = folder
 
 
+def using() -> tuple:
+    """What a helper thread needs to work for the same book: join(*using())."""
+    return getattr(_mine, "cache", None), getattr(_mine, "behind", None)
+
+
+def join(folder: Path | None, behind=None) -> None:
+    """behind() says whether this work should let other work go first."""
+    _mine.cache, _mine.behind = folder, behind
+
+
 def live() -> bool:
     return bool(os.getenv("SARVAM_API_KEY"))
 
@@ -24,18 +34,41 @@ def client():
     return SarvamAI(api_subscription_key=os.environ["SARVAM_API_KEY"], timeout=90)
 
 
-GAP = 60 / 130  # the pay-as-you-go plan allows 150 requests a minute for each product
-_turn, _next = threading.Lock(), {}
+# Sarvam refills each product's allowance steadily, so a page may start with a burst and then keep to the pace.
+# (calls at once, calls a second), inside the pay-as-you-go limits: 105B 60 a minute, Prism 120 a minute. A bigger plan can set CHAT_PER_MINUTE.
+PACE = {"chat": (40, int(os.getenv("CHAT_PER_MINUTE", 60)) / 60), "prism": (60, 2.0)}
+_turn, _left, _queue = threading.Lock(), {}, {}
+
+
+def turn(kind: str, behind: bool = False, waiting: bool = False) -> bool:
+    """Take a place if there is one. A page nobody has open yet stays behind the page on screen, and leaves it some places."""
+    burst, rate = PACE.get(kind, (10, 1.0))
+    with _turn:
+        now = time.monotonic()
+        left, then = _left.get(kind, (burst, now))
+        left = min(burst, left + (now - then) * rate)
+        ok = left >= 1 if not behind else left >= 1 + burst * .3 and not _queue.get(kind)
+        _left[kind] = left - ok, now
+        if not behind:
+            _queue[kind] = _queue.get(kind, 0) + (not ok and not waiting) - (ok and waiting)
+    return ok
+
+
+def wait_turn(kind: str) -> None:
+    counted = False  # is this call in the front queue?
+    while True:
+        behind = bool((f := getattr(_mine, "behind", None)) and f()) and not counted
+        if turn(kind, behind, counted):
+            return
+        counted = counted or not behind
+        time.sleep(.1)
 
 
 def patient(kind: str, make):
     """Space the calls out, and wait when Sarvam says there were too many."""
     from sarvamai.errors import TooManyRequestsError
     for wait in (2, 5, 10, 20, 30, None):
-        with _turn:
-            start = max(time.monotonic(), _next.get(kind, 0.0))
-            _next[kind] = start + GAP
-        time.sleep(max(0.0, start - time.monotonic()))
+        wait_turn(kind)
         try:
             return make()
         except TooManyRequestsError:

@@ -4,7 +4,7 @@
   python -m app.pipeline book.pdf  --id heat --title "Heat" --pages 3-6
   python -m app.pipeline page.txt  --id gharshan --title "Friction" --title-hi "घर्षण" --hindi
 """
-import argparse, io, json, re
+import argparse, io, json, re, threading
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
@@ -197,9 +197,9 @@ def rewrite_paragraph(book: list[str]) -> list[dict]:
             if not todo:
                 continue
             ask = []
-            for n in todo:
+            for i, n in enumerate(todo, 1):  # always numbered from 1: Sarvam numbers its reply that way, whatever it was given
                 hindi = good[n].get("l1") or fresh[n].get("l1")
-                ask.append(f"{n}. {lines[n]}" + (f" => {hindi}" if key == "l2" and hindi else "")
+                ask.append(f"{i}. {lines[n]}" + (f" => {hindi}" if key == "l2" and hindi else "")
                            + (f"\n   Your last try had a problem: {'; '.join(bad[n][key])}" if key in bad[n] else ""))
             text = "\n".join(ask)
             if len(todo) < len(lines):
@@ -208,15 +208,19 @@ def rewrite_paragraph(book: list[str]) -> list[dict]:
                 reply = sarvam.chat_json(prompt, text, effort="medium" if key == "l1" else "low")
             except (ValueError, TypeError):
                 continue
-            for n in todo:
-                if isinstance(v := reply.get(str(n)), str):
+            for i, n in enumerate(todo, 1):
+                if isinstance(v := reply.get(str(i)), str):
                     fresh[n][key] = checks.tidy_gloss(v) if key == "l3" else v.split("=>")[-1].strip()
+        ready = {}
         for n, v in fresh.items():
             bad[n] = {k: ["no reply for this line"] for k in ("l1", "l2", "l3") if k not in good[n] and k not in v}
             bad[n] |= {k: p for k, s in v.items() if (p := checks.problems(lines[n], s) + checks.language_problems(s, k == "l3"))}
-            plain = {k: checks.strip_gloss(s) for k, s in v.items() if k not in bad[n]}
-            judged = sarvam.same_meaning(lines[n], plain) if plain else {}
-            for k in plain:
+            ready[n] = {k: checks.strip_gloss(s) for k, s in v.items() if k not in bad[n]}
+        with ThreadPoolExecutor(4, initializer=sarvam.join, initargs=sarvam.using()) as pool:  # Prism judges the lines side by side
+            marks = dict(zip(ready, pool.map(lambda n: sarvam.same_meaning(lines[n], ready[n]) if ready[n] else {}, ready)))
+        for n, v in fresh.items():
+            judged = marks[n]
+            for k in ready[n]:
                 scores[n][k] = judged[k]
                 soft = checks.bookish(v[k]) if k != "l3" else []
                 soft += checks.lazy_hindi(lines[n], v[k]) if k == "l1" else []
@@ -403,24 +407,46 @@ def correct(chapter: dict, fixes: dict) -> int:
 
 
 def build(text: str | list[list[str]], id: str, title: str, hindi: bool = False, title_hi: str | None = None, credit: dict | None = None,
-          cache: Path | None = None) -> dict:
-    """Text, or paragraphs that are already split. cache keeps an uploaded book's results in its own folder."""
+          cache: Path | None = None, tell=None) -> dict:
+    """Text, or paragraphs that are already split. cache keeps an uploaded book's results in its own folder. tell(n, of) is called as lines are finished."""
     paras = split_paragraphs(text) if isinstance(text, str) else text
     sarvam.use(cache)
     try:
-        return _build(paras, id, title, hindi, title_hi, credit, cache)
+        return _build(paras, id, title, hindi, title_hi, credit, cache, tell or (lambda n, of: None))
     finally:
         sarvam.use(None)
 
 
-def _build(paras, id, title, hindi, title_hi, credit, cache) -> dict:
-    with ThreadPoolExecutor(12, initializer=sarvam.use, initargs=(cache,)) as pool:
+def groups(paras: list[list[str]], size: int = 8) -> list[list[str]]:
+    """What is sent together: at most 8 lines. Very short paragraphs share a call, so a page needs fewer of them."""
+    out = []
+    for p in paras:
+        for i in range(0, len(p), size):
+            part = p[i:i + size]
+            if out and len(out[-1]) + len(part) <= size and min(len(out[-1]), len(part)) < 4:
+                out[-1] = out[-1] + part
+            else:
+                out.append(part)
+    return out
+
+
+def _build(paras, id, title, hindi, title_hi, credit, cache, tell) -> dict:
+    of, n, lock = sum(not fixed(s) for p in paras for s in p), 0, threading.Lock()
+
+    def counted(fn, lines, *rest):
+        nonlocal n
+        made = fn(lines, *rest)
+        with lock:
+            n += sum(not fixed(s) for s in ([lines] if isinstance(lines, str) else lines))
+            tell(n, of)
+        return made
+    with ThreadPoolExecutor(12, initializer=sarvam.join, initargs=sarvam.using()) as pool:
         if hindi:
             flat = [s for p in paras for s in p]
-            done = iter(list(pool.map(lambda s, b: rewrite_hindi(s, "" if fixed(b) else b), flat, ["# ", *flat])))
+            done = iter(list(pool.map(lambda s, b: counted(rewrite_hindi, s, "" if fixed(b) else b), flat, ["# ", *flat])))
         else:
-            parts = [p[i:i + 8] for p in paras for i in range(0, len(p), 8)]
-            done = (s for part in list(pool.map(rewrite_paragraph, parts)) for s in part)
+            parts = groups(paras)
+            done = (s for part in list(pool.map(lambda p: counted(rewrite_paragraph, p), parts)) for s in part)
     out, glossary, terms = [], {}, {}
     for p in paras:
         out.append([next(done) for _ in p])
