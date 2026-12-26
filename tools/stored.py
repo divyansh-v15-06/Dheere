@@ -6,6 +6,8 @@ A file holds one block for each line of the book, in order, with an empty line b
   Hindi with science terms in English
   the same with more of the book's English words
   simple English with {word|मतलब}
+For a Hindi book the three are: the book's Hindi with science words in English, then half English, then simple English with
+{word|मतलब}. The book's own line comes first and needs no writing.
 A fourth line that starts with "=" corrects a line the scanner misread. A block that is only "-" drops the line.
 Last come "W: word=मतलब; ...", "Q: question | सवाल", and "F: 3 | caption | हिंदी caption" for drawings.
 
@@ -26,7 +28,7 @@ from app import checks, library, pipeline, store
 CARDS = {"ask", "idea", "steps", "example", "eg", "text"}
 
 
-def build(section: dict, text: str, figures: dict) -> tuple[dict, list[str]]:
+def build(section: dict, text: str, figures: dict, hindi: bool = False) -> tuple[dict, list[str]]:
     blocks, words, question, wrong = [], {}, None, []
     skip, heads, ink, formulas = set(), {}, {}, {}
     for b in re.split(r"\n\s*\n", text.strip()):
@@ -57,7 +59,7 @@ def build(section: dict, text: str, figures: dict) -> tuple[dict, list[str]]:
     todo = [s for p in section["paras"] for s in p if not pipeline.fixed(s)]
     if len(todo) != len(blocks):
         return {}, [f"{len(todo)} lines in the book, {len(blocks)} blocks written"]
-    known = set(re.findall(r"^    (\w+): (?:\{$|change\(|balance\()", "\n".join(f.read_text("utf-8") for f in sorted(Path("static").glob("drawings*.js"))), re.M))
+    known = set(re.findall(r"^    (\w+): (?:\{$|change\(|balance\(|pick\()", "\n".join(f.read_text("utf-8") for f in sorted(Path("static").glob("drawings*.js"))), re.M))
     paras, out, card, given, seen = [], [], None, iter(blocks), 0
 
     def close():
@@ -120,18 +122,18 @@ def build(section: dict, text: str, figures: dict) -> tuple[dict, list[str]]:
             for name, v, english in (("1", l1, False), ("2", l2, False), ("3", l3, True)):
                 if bad := checks.problems(s, v) + checks.language_problems(v, english):
                     wrong.append(f"{s[:60]} | level {name}: {'; '.join(bad)}")
-            out.append({"levels": [l1, l2, l3, checks.strip_gloss(l3), s]})
+            out.append({"levels": [s, l1, l2, l3, checks.strip_gloss(l3)] if hindi else [l1, l2, l3, checks.strip_gloss(l3), s]})
     direct(after)
     card = None
     close()
     lines = [s for p in paras for s in p if "levels" in s]
     glossary = {w: hi for w, hi in words.items()}
     for s in lines:
-        glossary |= {w: hi for w, hi in checks.GLOSS.findall(s["levels"][2]) if w not in glossary}
+        glossary |= {w: hi for w, hi in checks.GLOSS.findall(s["levels"][3 if hindi else 2]) if w not in glossary}
     book = " ".join(s["levels"][4] + " " + s["levels"][3] for s in lines).lower()
     wrong += [f"word not in this part: {w}" for w in words if w.lower() not in book]
     check, recall = pipeline.practice(lines, glossary)
-    return {"source": "en", "paragraphs": paras, "glossary": glossary, "terms": [], "check": check, "recall": recall, "question": question, "ink": ink, "author": "claude"}, wrong
+    return {"source": "hi" if hindi else "en", "paragraphs": paras, "glossary": glossary, "terms": [], "check": check, "recall": recall, "question": question, "ink": ink, "author": "claude"}, wrong
 
 
 def main(id: str, key: str, folder: str) -> None:
@@ -139,7 +141,7 @@ def main(id: str, key: str, folder: str) -> None:
     at, done = here / key, []
     sections, figures = library.read(at / "chapter.json")["sections"], library.read(at / "figures.json")
     for f in sorted(Path(folder).glob("[0-9]*.txt"), key=lambda f: int(f.stem)):
-        page, wrong = build(sections[int(f.stem)], f.read_text(encoding="utf-8"), figures)
+        page, wrong = build(sections[int(f.stem)], f.read_text(encoding="utf-8"), figures, book["lang"] == "hi")
         for w in wrong:
             print(f"part {f.stem}: {w}")
         if not wrong:

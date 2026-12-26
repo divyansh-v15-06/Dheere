@@ -404,3 +404,11 @@ body:has(#welcome:not([hidden])) #openCheck{display:none}
 .mine .rise{animation:rise 1.8s linear infinite}@keyframes rise{from{transform:translateY(0);opacity:1}to{transform:translateY(var(--up,-60px));opacity:0}}
 .eq{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:.5rem;font:400 1.5rem/1.2 Book,serif}.eq button,.eq b{min-height:52px;min-width:52px;padding:.3rem .7rem;border:2.5px solid var(--ink);border-radius:10px;background:#fff;color:inherit;font:inherit;display:inline-flex;align-items:center;gap:.35rem}.eq button{cursor:pointer}.eq button i{font:700 1.5rem Ui,sans-serif;color:#c2410c}
 .tally{display:grid;gap:.5rem;margin-top:1rem}.tally>div{display:grid;grid-template-columns:1fr 3.2rem 1fr;align-items:center;gap:.5rem;background:#fdeceb;border-radius:12px;padding:.5rem .7rem;transition:background .4s}.tally>.same{background:#e2f5e6}.tally b{text-align:center;font-size:1.2rem}.tally span{display:flex;flex-wrap:wrap;gap:.25rem;align-items:center}.tally span:first-child{justify-content:flex-end}.tally i{width:1.15rem;height:1.15rem;border-radius:50%;background:var(--c);box-shadow:inset -3px -3px 5px #0003}.tally em{font:700 1rem Ui,sans-serif;min-width:1.3em;text-align:center}
+
+/* force and motion: each button shows its own state */
+.mine .only{opacity:0;transition:opacity .4s}
+.s0 .on0,.s1 .on1,.s2 .on2{opacity:1}
+.mine .slide{transition:transform 1s ease-out}
+.s0 .slide{transform:translateX(var(--s0,0))}.s1 .slide{transform:translateX(var(--s1,0))}.s2 .slide{transform:translateX(var(--s2,0))}
+.mine .lean{transform-origin:0 -34px;transition:transform .5s cubic-bezier(.3,1.6,.6,1)}
+.s1 .lean{transform:rotate(-32deg)}.s2 .lean{transform:rotate(32deg)}
