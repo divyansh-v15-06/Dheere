@@ -94,7 +94,15 @@ NAMES = {"असमान गति": "non-uniform motion", "एकसमान"
          "तरंगदैर्घ्य": "wavelength", "आवृत्ति": "frequency", "प्रतिरोध": "resistance", "विभव": "potential", "आवेश": "charge", "कोणीय": "angular", "त्रिज्या": "radius",
          "क्षैतिज": "horizontal", "ऊर्ध्वाधर": "vertical", "गुणांक": "coefficient", "विरामावस्था": "rest", "पिण्ड": "body", "पिंड": "body", "कण": "particle",
          "परमाणु": "atom", "अणु": "molecule", "अम्ल": "acid", "क्षारक": "base", "लवण": "salt", "विलयन": "solution", "कोशिका": "cell", "ऊतक": "tissue"}
-_SAME = {"force": "force|friction|gravity|tension|thrust", "body": "bod|object", "friction": "friction", "gravitation": "gravit", "deceleration": "decelerat|retard", "acceleration": "accelerat", "vector": "vector", "angular": "angular|angle",
+# These are enforced both ways: "Refraction" once became विवर्तन, which is diffraction.
+TITLES = {"परावर्तन": "reflection", "अपवर्तन": "refraction", "अपवर्तनांक": "refractive index", "विवर्तन": "diffraction", "प्रकीर्णन": "scattering", "विक्षेपण": "dispersion",
+          "उत्तल": "convex", "अवतल": "concave", "आवर्धन": "magnification", "चुंबकीय": "magnetic", "चुम्बकीय": "magnetic", "उपचयन": "oxidation", "ऑक्सीकरण": "oxidation",
+          "अपचयन": "reduction", "उदासीनीकरण": "neutralisation", "संक्षारण": "corrosion", "प्रकाश संश्लेषण": "photosynthesis", "श्वसन": "respiration", "उत्सर्जन": "excretion",
+          "जनन": "reproduction", "आनुवंशिकता": "heredity", "प्रतिरोध": "resistance", "त्वरण": "acceleration", "संवेग": "momentum", "घर्षण": "friction", "जड़त्व": "inertia"}
+NAMES |= TITLES
+_SAME = {"reflection": "reflect", "refraction": "refract", "diffraction": "diffract", "scattering": "scatter", "dispersion": "dispers", "magnification": "magnif", "magnetic": "magnet", "oxidation": "oxid",
+         "reduction": "reduc", "neutralisation": "neutrali", "corrosion": "corro", "photosynthesis": "photosynth", "respiration": "respir", "excretion": "excret|emi", "reproduction": "reproduc", "heredity": "hered",
+         "force": "force|friction|gravity|tension|thrust", "body": "bod|object", "friction": "friction", "gravitation": "gravit", "deceleration": "decelerat|retard", "acceleration": "accelerat", "vector": "vector", "angular": "angular|angle",
          "equilibrium": "equilib", "radius": "radi", "speed": "speed|fast|slow", "vertical": "vertical|upright", "heat": "heat|hot"}
 
 
@@ -108,6 +116,11 @@ def wrong_names(original: str, version: str) -> list[str]:
     left = names_in(version)
     return [f"{hi} means {en}" for hi, en in names_in(original).items()
             if hi not in left and not re.search(_SAME.get(en, en), version, re.I)]
+
+
+def title_names(english: str) -> dict[str, list[str]]:
+    """The Hindi names an English heading's science words must have."""
+    return {en: [hi for hi, e in TITLES.items() if e == en] for en in dict.fromkeys(TITLES.values()) if re.search(rf"\b{en}\b", english, re.I)}
 
 
 def tidy_gloss(text: str) -> str:

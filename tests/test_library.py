@@ -328,7 +328,7 @@ def test_an_uploaded_page_gets_cards_a_drawing_and_headings_in_each_language(mon
     monkeypatch.setattr(sarvam, "choose", lambda state, ask, options: {"ohm": .9, "none": .1} if "none" in options else {k: float(k == "p4") for k in options})
     answers = {"1. 11.4 Ohm's law": {"hindi": "1. 11.4 ओम का नियम", "mixed": "11.4 Ohm का law", "english": "x"}, "1. A circuit in Fig 2": {"hindi": "एक circuit", "mixed": "", "english": "A circuit"},
                "1. A circuit": {"hindi": "एक circuit", "mixed": "एक circuit", "english": "A circuit"}}
-    monkeypatch.setattr(sarvam, "chat_json", lambda s, u, **k: {"1": answers[u]})
+    monkeypatch.setattr(sarvam, "chat_json", lambda s, u, **k: {"1": answers.get(u)})
     todo = dress.plan(paras, False, {"1": "A circuit"}, set(), None)
     page = {"paragraphs": [[{"heading": s[2:]} if s[0] == "#" else {"figure": 1, "caption": "A circuit"} if s[0] == "⟦" else {"levels": [s] * 5} for s in p] for p in paras]}
     dress.put_on(page, todo)
@@ -354,6 +354,17 @@ def test_a_chapter_is_named_after_its_real_heading():
     assert library.name_in("## CHAPTER 9\n\n![fig](1)\n\n## Light – Reflection and Refraction\n\nWe see.") == "Light – Reflection and Refraction"
     assert library.name_in("## हल\n\nV = 12\n\n## 11.3 विद्युत परिपथ आरेख\n\nपाठ।") is None
     assert library.name_in("## QUESTION\n\n1. Why?\n\n## Activity 12.2\n\nTake a magnet.") is None
+    described = "![fig](1)\n\n*The image shows a mirror.\n\n### Detailed Description:\n\n1. **Mirror**: it is flat.*\n\n## Light\n\nWe see."
+    assert library.name_in(library.without_pictures(described)) == "Light"
+
+
+def test_a_heading_keeps_the_right_science_name(monkeypatch):
+    from app import dress
+    said = {"hindi": "प्रकाश का विवर्तन", "mixed": "Light का refraction", "english": "Refraction of Light"}
+    monkeypatch.setattr(sarvam, "chat_json", lambda s, u, **k: {"1": said})
+    assert dress.name_one("Refraction of Light", False) is None  # that is diffraction
+    said["hindi"] = "प्रकाश का अपवर्तन"
+    assert dress.name_one("Refraction of Light", False)[0] == "प्रकाश का अपवर्तन"
 
 
 def test_worked_lines_and_corner_labels():

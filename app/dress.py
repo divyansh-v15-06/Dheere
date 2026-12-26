@@ -143,13 +143,23 @@ def name_one(n: str, hindi: bool) -> list[str] | None:
     for hi, en in COMMON:
         if m := re.fullmatch(rf"(?:{hi}|{en})(\s*[\d.]*)", own, re.I):
             return [hi + m[1], en + m[1], en + m[1]]
-    v = sarvam.chat_json(prompts.NAMES, "1. " + own, room=1200).get("1")  # one at a time: given several, the model sometimes nests its answers
+    must = {} if hindi else checks.title_names(own)
+    hint = "Hindi names to use: " + ", ".join(f"{en} = {hi[0]}" for en, hi in must.items()) + "\n\n" if must else ""
+    for ask in dict.fromkeys((f"1. {own}", f"{hint}1. {own}", f"{hint}Heading 1. {own}")):  # one heading at a time: given several, the model sometimes nests its answers
+        if three := _named(own, sarvam.chat_json(prompts.NAMES, ask, room=1200).get("1"), hindi, must):
+            return three
+    return None
+
+
+def _named(own: str, v, hindi: bool, must: dict) -> list[str] | None:
     if not isinstance(v, dict) or not all(isinstance(v.get(k), str) for k in ("hindi", "mixed", "english")):
         return None
     three = [re.sub(r"^1\.\s+", "", v[k]).strip(" *#") for k in ("hindi", "mixed", "english")]
     three[0 if hindi else 2] = own
     three[2] = re.sub(r"^([\d.\s]*)([a-z])", lambda m: m[1] + m[2].upper(), three[2])
     if any(not x or checks.numbers_changed(own, x) for x in three) or re.search(r"[\u0900-\u097F]", three[2]) or not re.search(r"[\u0900-\u097F]", three[0]):
+        return None
+    if any(not any(h in three[0] for h in hi) for hi in must.values()) or hindi and checks.wrong_names(own, three[2]) or re.search(r"\b(?:ka|ki|ke|ko|mein|aur)\b", three[1], re.I):
         return None
     return three
 

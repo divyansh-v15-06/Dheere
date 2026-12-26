@@ -509,7 +509,7 @@ def split_exercises(text: str) -> tuple[str, list[str]]:
 TOPIC = re.compile(r"\d+\.\d+\s|(?:सारांश|विचारणीय विषय|आपने क्या सीखा|summary|points to ponder|what you have learnt)\W*$", re.I)
 
 
-SMALL = re.compile(r"(?:activity|example|solution|step|answer|note|क्रियाकलाप|उदाहरण|हल|चरण|प्रश्न|q ?u ?e ?s ?t ?i ?o ?n)\b", re.I)
+SMALL = re.compile(r"(?:detailed description|activity|example|solution|step|answer|note|क्रियाकलाप|उदाहरण|हल|चरण|प्रश्न|q ?u ?e ?s ?t ?i ?o ?n)\b", re.I)
 
 
 def split_sections(paras: list[list[str]], size: int = 14) -> list[dict]:
@@ -574,7 +574,7 @@ def read_chapter(id: str, key: str) -> None:
     if not sections and not exercises:
         raise Problem("इन पन्नों में पाठ नहीं मिला। \"Chapters ठीक करो\" से पन्ने जाँचो।")
     write(here / key / "chapter.json", {"lang": "hi" if hindi > .4 * (hindi + latin) else "en", "sections": sections, "exercises": exercises})
-    if (book.get("how") == "whole" and c["title"] == book["title"] or re.fullmatch(r"Chapter \d+", c["title"]) or book["lang"] == "hi" and book.get("how") == "files" and not re.search(r"[\u0900-\u097F]", c["title"])) and (name := name_in(text)):
+    if (book.get("how") == "whole" and c["title"] == book["title"] or re.fullmatch(r"Chapter \d+", c["title"]) or book["lang"] == "hi" and book.get("how") == "files" and not re.search(r"[\u0900-\u097F]", c["title"])) and (name := name_in(without_pictures(text))):
         with _lock:  # a one-chapter PDF: its first heading is the chapter's name
             now = read(here / "book.json")
             write(here / "book.json", now | {"chapters": [x | {"title": name} if x == c else x for x in now["chapters"]]})
