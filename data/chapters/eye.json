@@ -1,0 +1,494 @@
+{
+ "id": "eye",
+ "title": "Meena Cannot Read the Board",
+ "title_hi": "मीना को board नहीं दिखता",
+ "subject": "Science",
+ "class": "10",
+ "ours": "yes",
+ "paragraphs": [
+  [
+   {
+    "heading": "The last bench",
+    "names": [
+     "आख़िरी bench",
+     "Last bench",
+     "The last bench"
+    ]
+   }
+  ],
+  [
+   {
+    "levels": [
+     "मीना आख़िरी bench पर बैठने लगी, और blackboard के अक्षर सफ़ेद धुंध जैसे हो गए।",
+     "मीना last bench पर move हुई, और blackboard के words एक white blur बन गए।",
+     "Meena moves to the last bench. The words on the {blackboard|श्यामपट} become a white {blur|धुंध}.",
+     "Meena moves to the last bench. The words on the blackboard become a white blur.",
+     "Meena moves to the last bench, and the words on the blackboard become a white blur."
+    ]
+   }
+  ],
+  [
+   {
+    "levels": [
+     "हाथ में रखी किताब वह अब भी बिना किसी दिक़्क़त के पढ़ लेती है।",
+     "वह अपने hands की book अभी भी बिना trouble के read कर सकती है।",
+     "She can still read the book in her hands without any {trouble|दिक़्क़त}.",
+     "She can still read the book in her hands without any trouble.",
+     "She can still read the book in her hands without any trouble."
+    ]
+   }
+  ],
+  [
+   {
+    "block": "ask"
+   },
+   {
+    "levels": [
+     "उसे पास का दिखता है, पर दूर का क्यों नहीं?",
+     "वह near things see कर सकती है, पर far क्यों नहीं?",
+     "Why can she see {near|पास की} things but not {far|दूर की} ones?",
+     "Why can she see near things but not far ones?",
+     "Why can she see near things but not far ones?"
+    ]
+   }
+  ],
+  [
+   {
+    "heading": "A lens inside you",
+    "names": [
+     "तुम्हारे अंदर एक lens",
+     "तुम्हारे inside एक lens",
+     "A lens inside you"
+    ]
+   }
+  ],
+  [
+   {
+    "levels": [
+     "Light आँख में एक छोटे छेद से आती है, जिसे pupil कहते हैं, और फिर एक lens से गुज़रती है।",
+     "Light eye में एक small hole से enter करती है, जिसे pupil कहते हैं, और फिर lens से pass होती है।",
+     "Light enters the eye through a small {hole|छेद} called the {pupil|पुतली}. Then it {passes|गुज़रती है} through a lens.",
+     "Light enters the eye through a small hole called the pupil. Then it passes through a lens.",
+     "Light enters the eye through a small hole called the pupil and then passes through a lens."
+    ]
+   }
+  ],
+  [
+   {
+    "levels": [
+     "Lens एक छोटी image retina पर बनाता है। Retina आँख के पीछे लगा एक पतला परदा है।",
+     "Lens एक small image retina पर बनाता है, जो eye के back में एक thin screen है।",
+     "The lens makes a small image on the {retina|दृष्टिपटल}. It is a thin {screen|परदा} at the back of the eye.",
+     "The lens makes a small image on the retina. It is a thin screen at the back of the eye.",
+     "The lens makes a small image on the retina, a thin screen at the back of the eye."
+    ]
+   }
+  ],
+  [
+   {
+    "block": "idea"
+   },
+   {
+    "levels": [
+     "Retina पर image उल्टी बनती है, पर दिमाग़ उसे सीधा ही समझता है।",
+     "Retina पर image upside down होती है, पर brain उसे right way up समझता है।",
+     "The image on the retina is {upside down|उल्टी}. But the {brain|दिमाग़} understands it the right way up.",
+     "The image on the retina is upside down. But the brain understands it the right way up.",
+     "The image on the retina is upside down, but the brain understands it the right way up."
+    ]
+   }
+  ],
+  [
+   {
+    "heading": "A lens that changes shape",
+    "names": [
+     "आकार बदलने वाला lens",
+     "Shape change करने वाला lens",
+     "A lens that changes shape"
+    ]
+   }
+  ],
+  [
+   {
+    "levels": [
+     "एक उँगली सामने रखकर उसे देखो, फिर उसके पीछे दूर खड़े पेड़ को देखो।",
+     "एक finger hold करो और उसे look करो, फिर उसके far behind एक tree को look करो।",
+     "{Hold up|सामने उठाओ} a finger and look at it. Then look at a tree far {behind|पीछे} it.",
+     "Hold up a finger and look at it. Then look at a tree far behind it.",
+     "Hold up a finger and look at it, and then look at a tree far behind it."
+    ]
+   }
+  ],
+  [
+   {
+    "drawing": "eye"
+   }
+  ],
+  [
+   {
+    "block": "idea"
+   },
+   {
+    "levels": [
+     "छोटी-छोटी मांसपेशियाँ lens का आकार बदलती हैं, ताकि पास और दूर दोनों साफ़ दिखें। इसे accommodation कहते हैं।",
+     "Small muscles lens की shape change करते हैं ताकि near और far things both clearly दिखें, और इसे accommodation कहते हैं।",
+     "Small {muscles|मांसपेशियाँ} change the shape of the lens. So we can see near and far things {clearly|साफ़}. This is called {accommodation|समंजन}.",
+     "Small muscles change the shape of the lens. So we can see near and far things clearly. This is called accommodation.",
+     "Small muscles change the shape of the lens so that near and far things can both be seen clearly, and this is called accommodation."
+    ]
+   }
+  ],
+  [
+   {
+    "levels": [
+     "स्वस्थ जवान आँख लगभग 25 cm से लेकर बहुत दूर तक साफ़ देख सकती है।",
+     "Healthy young eye about 25 cm से very far तक clearly देख सकती है।",
+     "A {healthy|स्वस्थ} young eye can see clearly from about 25 cm to very far away.",
+     "A healthy young eye can see clearly from about 25 cm to very far away.",
+     "A healthy young eye can see clearly from about 25 cm to very far away."
+    ]
+   }
+  ],
+  [
+   {
+    "heading": "When the focus slips",
+    "names": [
+     "जब focus खिसक जाए",
+     "जब focus slip हो जाए",
+     "When the focus slips"
+    ]
+   }
+  ],
+  [
+   {
+    "block": "idea"
+   },
+   {
+    "levels": [
+     "Myopia में दूर की चीज़ों से आई light retina से पहले ही मिल जाती है, इसलिए वे धुँधली दिखती हैं।",
+     "Myopia में far things से आई light retina के front में meet होती है, इसलिए वे blurred दिखती हैं।",
+     "In {myopia|निकट दृष्टि दोष}, light from far things meets in front of the retina. So they look {blurred|धुँधली}.",
+     "In myopia, light from far things meets in front of the retina. So they look blurred.",
+     "In myopia, light from far things meets in front of the retina, so they look blurred."
+    ]
+   },
+   {
+    "levels": [
+     "Hypermetropia में पास की चीज़ों से आई light retina के पीछे जाकर मिलती, इसलिए किताब धुँधली दिखती है।",
+     "Hypermetropia में near things की light retina के behind meet होती, इसलिए book blurred दिखती है।",
+     "In {hypermetropia|दूर दृष्टि दोष}, light from near things would meet behind the retina. So a book looks blurred.",
+     "In hypermetropia, light from near things would meet behind the retina. So a book looks blurred.",
+     "In hypermetropia, light from near things would meet behind the retina, so a book looks blurred."
+    ]
+   }
+  ],
+  [
+   {
+    "drawing": "glasses"
+   }
+  ],
+  [
+   {
+    "levels": [
+     "Myopia concave lens से ठीक होता है, और hypermetropia convex lens से।",
+     "Concave lens myopia को correct करता है, और convex lens hypermetropia को correct करता है।",
+     "A concave lens {corrects|ठीक करता है} myopia. A convex lens corrects hypermetropia.",
+     "A concave lens corrects myopia. A convex lens corrects hypermetropia.",
+     "A concave lens corrects myopia, and a convex lens corrects hypermetropia."
+    ]
+   }
+  ],
+  [
+   {
+    "levels": [
+     "उम्र के साथ आँख का lens सख़्त हो जाता है, इसलिए कई दादा-दादी को पढ़ने का चश्मा चाहिए।",
+     "Age के साथ eye lens stiff हो जाता है, इसलिए many grandparents को reading glasses need होते हैं।",
+     "As people grow old, their eye lens becomes {stiff|सख़्त}. So many {grandparents|दादा-दादी} need glasses to read.",
+     "As people grow old, their eye lens becomes stiff. So many grandparents need glasses to read.",
+     "As people grow old, their eye lens becomes stiff, so many grandparents need reading glasses."
+    ]
+   }
+  ],
+  [
+   {
+    "heading": "Colours inside white",
+    "names": [
+     "सफ़ेद में छिपे रंग",
+     "White के inside colours",
+     "Colours inside white"
+    ]
+   }
+  ],
+  [
+   {
+    "levels": [
+     "आँख के doctor के पास जाते हुए मीना को इंद्रधनुष दिखता है। वह सोचती है, ये रंग आते कहाँ से हैं?",
+     "Eye doctor के way पर मीना rainbow देखती है और wonder करती है कि ये colours कहाँ से आते हैं।",
+     "On the way to the eye doctor, Meena sees a {rainbow|इंद्रधनुष}. She {wonders|सोचती है} where its colours come from.",
+     "On the way to the eye doctor, Meena sees a rainbow. She wonders where its colours come from.",
+     "On the way to the eye doctor, Meena sees a rainbow and wonders where its colours come from."
+    ]
+   }
+  ],
+  [
+   {
+    "drawing": "prism"
+   }
+  ],
+  [
+   {
+    "block": "idea"
+   },
+   {
+    "levels": [
+     "सफ़ेद light कई रंगों का मेल है। हर रंग अलग-अलग मुड़ता है, इसलिए prism उन्हें अलग कर देता है।",
+     "White light colours का mixture है, और prism उन्हें separate करता है क्योंकि each colour different amount से bend होता है।",
+     "White light is a {mixture|मेल} of colours. Each colour bends by a different {amount|मात्रा}. So a {prism|प्रिज़्म} separates them.",
+     "White light is a mixture of colours. Each colour bends by a different amount. So a prism separates them.",
+     "White light is a mixture of colours, and a prism separates them because each colour bends by a different amount."
+    ]
+   }
+  ],
+  [
+   {
+    "levels": [
+     "Light के इस तरह बँटने को dispersion कहते हैं। बारिश की नन्ही बूँदें धूप के साथ यही करती हैं, और इंद्रधनुष बनता है।",
+     "Light के इस splitting को dispersion कहते हैं, और tiny raindrops sunlight के साथ यही करके rainbow बनाती हैं।",
+     "This {splitting|बँटना} of light is called {dispersion|वर्ण विक्षेपण}. Tiny {raindrops|बारिश की बूँदें} do it to sunlight and make a rainbow.",
+     "This splitting of light is called dispersion. Tiny raindrops do it to sunlight and make a rainbow.",
+     "This splitting of light is called dispersion, and tiny raindrops do it to sunlight to make a rainbow."
+    ]
+   }
+  ],
+  [
+   {
+    "levels": [
+     "तारे इसलिए टिमटिमाते हैं क्योंकि ऊपर की चलती हवा उनकी light को बार-बार थोड़ा अलग दिशा में मोड़ती रहती है।",
+     "Stars twinkle करते हैं क्योंकि above की moving air उनकी light को slightly different directions में bend करती रहती है।",
+     "The air above us keeps moving. It bends the light of the stars in {slightly|थोड़ी} different directions, so they {twinkle|टिमटिमाते हैं}.",
+     "The air above us keeps moving. It bends the light of the stars in slightly different directions, so they twinkle.",
+     "Stars twinkle because the moving air above us keeps bending their light in slightly different directions."
+    ]
+   }
+  ],
+  [
+   {
+    "heading": "Why is the sky blue?",
+    "names": [
+     "आसमान नीला क्यों है?",
+     "Sky blue क्यों है?",
+     "Why is the sky blue?"
+    ]
+   }
+  ],
+  [
+   {
+    "drawing": "sky"
+   }
+  ],
+  [
+   {
+    "block": "idea"
+   },
+   {
+    "levels": [
+     "हवा के नन्हे कण blue light को red light से कहीं ज़्यादा बिखेरते हैं।",
+     "Air के tiny particles blue light को red light से much more scatter करते हैं।",
+     "The tiny {particles|कण} of the air {scatter|बिखेरते हैं} blue light much more than red light.",
+     "The tiny particles of the air scatter blue light much more than red light.",
+     "The tiny particles of the air scatter blue light much more than red light."
+    ]
+   }
+  ],
+  [
+   {
+    "levels": [
+     "इसलिए blue light आसमान के हर हिस्से से हमारी आँख तक पहुँचती है।",
+     "इसलिए blue light sky के every part से हमारी eyes तक reach करती है।",
+     "So blue light {reaches|पहुँचती है} our eyes from every part of the sky.",
+     "So blue light reaches our eyes from every part of the sky.",
+     "So blue light reaches our eyes from every part of the sky."
+    ]
+   }
+  ],
+  [
+   {
+    "levels": [
+     "शाम को light को कहीं ज़्यादा हवा पार करनी पड़ती है। Blue रास्ते में ही बिखर जाती है, इसलिए सूरज लाल दिखता है।",
+     "Sunset पर light much more air से travel करती है, इसलिए most blue way में lost हो जाती है और sun red दिखता है।",
+     "At {sunset|सूर्यास्त}, the light travels through much more air. Most of the blue is lost on the way, so the sun looks red.",
+     "At sunset, the light travels through much more air. Most of the blue is lost on the way, so the sun looks red.",
+     "At sunset the light travels through much more air, so most of the blue is lost on the way and the sun looks red."
+    ]
+   }
+  ],
+  [
+   {
+    "heading": "Meena sees the leaves",
+    "names": [
+     "मीना को पत्ते दिखे",
+     "मीना ने leaves देखे",
+     "Meena sees the leaves"
+    ]
+   }
+  ],
+  [
+   {
+    "levels": [
+     "Doctor को पता चलता है कि मीना को myopia है, और वे उसे concave lens का चश्मा देते हैं।",
+     "Doctor find करते हैं कि मीना को myopia है, और उसे concave lenses के glasses देते हैं।",
+     "The doctor finds that Meena has myopia. She gets {glasses|चश्मा} with concave lenses.",
+     "The doctor finds that Meena has myopia. She gets glasses with concave lenses.",
+     "The doctor finds that Meena has myopia and gives her glasses with concave lenses."
+    ]
+   }
+  ],
+  [
+   {
+    "levels": [
+     "वह चश्मा लगाती है, खिड़की से बाहर देखती है और पेड़ के पत्ते गिनने लगती है।",
+     "वह उन्हें put on करती है, window से बाहर देखती है और tree के leaves count करती है।",
+     "She {puts them on|पहनती है} and looks out of the window. She {counts|गिनती है} the leaves on a tree.",
+     "She puts them on and looks out of the window. She counts the leaves on a tree.",
+     "She puts them on, looks out of the window and counts the leaves on a tree."
+    ]
+   }
+  ],
+  [
+   {
+    "levels": [
+     "अगर तुम्हें भी board धुँधला दिखता है, तो teacher या घर वालों को बताओ और आँखें जँचवाओ।",
+     "अगर board तुम्हें भी blurred दिखता है, तो teacher या family को tell करो और eyes check करवाओ।",
+     "If the board looks blurred to you too, tell your teacher or your family. Get your eyes {checked|जाँच}.",
+     "If the board looks blurred to you too, tell your teacher or your family. Get your eyes checked.",
+     "If the board looks blurred to you too, tell your teacher or your family and get your eyes checked."
+    ]
+   }
+  ]
+ ],
+ "glossary": {
+  "separates": "अलग करता है",
+  "healthy": "स्वस्थ",
+  "understands": "समझता है",
+  "blackboard": "श्यामपट",
+  "blur": "धुंध",
+  "trouble": "दिक़्क़त",
+  "near": "पास की",
+  "far": "दूर की",
+  "hole": "छेद",
+  "pupil": "पुतली",
+  "passes": "गुज़रती है",
+  "retina": "दृष्टिपटल",
+  "screen": "परदा",
+  "upside down": "उल्टी",
+  "brain": "दिमाग़",
+  "Hold up": "सामने उठाओ",
+  "behind": "पीछे",
+  "muscles": "मांसपेशियाँ",
+  "clearly": "साफ़",
+  "accommodation": "समंजन",
+  "myopia": "निकट दृष्टि दोष",
+  "blurred": "धुँधली",
+  "hypermetropia": "दूर दृष्टि दोष",
+  "corrects": "ठीक करता है",
+  "stiff": "सख़्त",
+  "grandparents": "दादा-दादी",
+  "rainbow": "इंद्रधनुष",
+  "wonders": "सोचती है",
+  "mixture": "मेल",
+  "amount": "मात्रा",
+  "prism": "प्रिज़्म",
+  "splitting": "बँटना",
+  "dispersion": "वर्ण विक्षेपण",
+  "raindrops": "बारिश की बूँदें",
+  "slightly": "थोड़ी",
+  "twinkle": "टिमटिमाते हैं",
+  "particles": "कण",
+  "scatter": "बिखेरते हैं",
+  "reaches": "पहुँचती है",
+  "sunset": "सूर्यास्त",
+  "glasses": "चश्मा",
+  "puts them on": "पहनती है",
+  "counts": "गिनती है",
+  "checked": "जाँच"
+ },
+ "check": [
+  "blackboard",
+  "near",
+  "understands",
+  "healthy",
+  "corrects",
+  "separates",
+  "particles",
+  "glasses"
+ ],
+ "recall": [
+  {
+   "text": "Meena moves to the last bench, and the words on the ___ become a white blur.",
+   "word": "blackboard",
+   "options": [
+    "श्यामपट",
+    "दिक़्क़त",
+    "पास की"
+   ],
+   "answer": 0
+  },
+  {
+   "text": "The lens makes a small image on the ___, a thin screen at the back of the eye.",
+   "word": "retina",
+   "options": [
+    "समझता है",
+    "दृष्टिपटल",
+    "सामने उठाओ"
+   ],
+   "answer": 1
+  },
+  {
+   "text": "In myopia, light from far things meets in front of the retina, so they look ___.",
+   "word": "blurred",
+   "options": [
+    "दूर दृष्टि दोष",
+    "ठीक करता है",
+    "धुँधली"
+   ],
+   "answer": 2
+  },
+  {
+   "text": "On the way to the eye doctor, Meena sees a ___ and wonders where its colours come from.",
+   "word": "rainbow",
+   "options": [
+    "इंद्रधनुष",
+    "अलग करता है",
+    "वर्ण विक्षेपण"
+   ],
+   "answer": 0
+  },
+  {
+   "text": "So blue light ___ our eyes from every part of the sky.",
+   "word": "reaches",
+   "options": [
+    "सूर्यास्त",
+    "पहुँचती है",
+    "चश्मा"
+   ],
+   "answer": 1
+  }
+ ],
+ "question": {
+  "en": "Why can Meena read her book but not the blackboard, and how do her glasses help?",
+  "hi": "मीना किताब पढ़ लेती है पर blackboard क्यों नहीं, और चश्मा कैसे मदद करता है?",
+  "sample": {
+   "said": "उसे myopia है, तो दूर की light retina से पहले ही मिल जाती है और धुँधला दिखता है। Concave lens light को थोड़ा फैला देता है तो वो ठीक retina पर मिलती है।",
+   "exam_english": "Meena has myopia. Light from far objects meets in front of her retina, so the blackboard looks blurred, while near objects are clear. A concave lens spreads the light a little before it enters the eye, so the image forms on the retina.",
+   "got": [
+    "myopia का नाम",
+    "image का retina से पहले बनना",
+    "concave lens का काम"
+   ],
+   "missed": [],
+   "fix": ""
+  }
+ },
+ "ink": {},
+ "dressed": true
+}

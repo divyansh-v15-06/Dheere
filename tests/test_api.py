@@ -59,12 +59,21 @@ def test_site_opens_with_the_story_and_links_to_the_reader(monkeypatch):
     assert 'id="page"' in c.get("/read.html").text
 
 
-def test_the_open_lesson_is_built_from_its_source():
-    import json
+def test_the_open_lessons_are_built_from_their_sources():
+    import json, re
+    from pathlib import Path
     from tools.open_lesson import lesson
-    page, wrong = lesson(open("data/lessons/electricity.txt", encoding="utf-8").read())
-    assert not wrong  # every line passed the checks
-    assert page == json.loads(open("data/chapters/electricity.json", encoding="utf-8").read())
+    sources = sorted(Path("data/lessons").glob("*.txt"))
+    shelf = Path("static/library.js").read_text("utf-8")
+    for source in sources:
+        text = source.read_text("utf-8")
+        page, wrong = lesson(text)
+        assert not wrong, source  # every line passed the checks
+        assert page == json.loads(Path(f"data/chapters/{source.stem}.json").read_text("utf-8")), source
+        written = [b for b in re.split(r"\n\s*\n", text.split("\n\n", 1)[1]) if any(not re.match(r"::|# |\$ |[WQISAG]: ", r) for r in b.splitlines() if r.strip())]
+        assert sum("levels" in s for p in page["paragraphs"] for s in p) == len(written), source  # no line was dropped
+        assert f"read.html?chapter={source.stem}" in shelf
+    assert len(sources) >= 5
 
 
 def test_every_published_line_passes_the_checks():

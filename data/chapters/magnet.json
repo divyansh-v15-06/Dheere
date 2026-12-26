@@ -1,0 +1,541 @@
+{
+ "id": "magnet",
+ "title": "What Turns the Fan?",
+ "title_hi": "पंखा घूमता कैसे है?",
+ "subject": "Science",
+ "class": "10",
+ "ours": "yes",
+ "paragraphs": [
+  [
+   {
+    "heading": "A hot afternoon",
+    "names": [
+     "गर्मी की दोपहर",
+     "Hot afternoon",
+     "A hot afternoon"
+    ]
+   }
+  ],
+  [
+   {
+    "levels": [
+     "एक घंटे बाद बिजली आती है, और रवि के ऊपर लगा पंखा घूमने लगता है।",
+     "एक hour बाद electricity वापस आती है, और रवि के above fan turn करने लगता है।",
+     "The electricity comes back after an hour. The {fan|पंखा} {above|ऊपर} Ravi begins to turn.",
+     "The electricity comes back after an hour. The fan above Ravi begins to turn.",
+     "The electricity comes back after an hour, and the fan above Ravi begins to turn."
+    ]
+   }
+  ],
+  [
+   {
+    "levels": [
+     "Bulb इसलिए जलता है क्योंकि उसका तार गर्म होता है। पर पंखे की पंखुड़ियों को तो कोई धकेलता नहीं दिखता।",
+     "Bulb light देता है क्योंकि उसका wire hot होता है, पर fan में blades को push करता कुछ नहीं दिखता।",
+     "A bulb gives light because its wire gets hot. But we see nothing that {pushes|धकेलता है} the {blades|पंखुड़ियाँ} of the fan.",
+     "A bulb gives light because its wire gets hot. But we see nothing that pushes the blades of the fan.",
+     "A bulb gives light because its wire gets hot, but nothing in the fan is pushing the blades."
+    ]
+   }
+  ],
+  [
+   {
+    "block": "ask"
+   },
+   {
+    "levels": [
+     "तार में बहता current पंखे जैसी भारी चीज़ को कैसे घुमा सकता है?",
+     "Wire का current fan जैसी heavy चीज़ को कैसे turn कर सकता है?",
+     "How can a current in a wire turn something as {heavy|भारी} as a fan?",
+     "How can a current in a wire turn something as heavy as a fan?",
+     "How can a current in a wire turn something as heavy as a fan?"
+    ]
+   }
+  ],
+  [
+   {
+    "heading": "The space around a magnet",
+    "names": [
+     "Magnet के आसपास की जगह",
+     "Magnet के around space",
+     "The space around a magnet"
+    ]
+   }
+  ],
+  [
+   {
+    "levels": [
+     "Magnet को लोहे की पिनों के पास लाओ, तो वे छूने से पहले ही उछलकर उससे चिपक जाती हैं।",
+     "Magnet को iron pins के near bring करो, तो वे touch होने से पहले ही उस पर jump करती हैं।",
+     "Bring a magnet near some iron pins. They {jump|उछलती हैं} to it before it {touches|छूता है} them.",
+     "Bring a magnet near some iron pins. They jump to it before it touches them.",
+     "Bring a magnet near some iron pins, and they jump to it before it touches them."
+    ]
+   }
+  ],
+  [
+   {
+    "block": "idea"
+   },
+   {
+    "levels": [
+     "Magnet के आसपास की जिस जगह में उसका force महसूस हो, उसे उसका magnetic field कहते हैं।",
+     "Magnet के around जिस space में उसका force feel हो, उसे उसका magnetic field कहते हैं।",
+     "The space around a magnet where we can {feel|महसूस करना} its force is called its {magnetic field|चुंबकीय क्षेत्र}.",
+     "The space around a magnet where we can feel its force is called its magnetic field.",
+     "The space around a magnet where its force can be felt is called its magnetic field."
+    ]
+   }
+  ],
+  [
+   {
+    "levels": [
+     "इस field को हम lines से दिखाते हैं, जो north pole से निकलती हैं और south pole में जाती हैं।",
+     "हम इस field को lines से draw करते हैं, जो north pole से leave होती हैं और south pole में enter करती हैं।",
+     "We {draw|बनाते हैं} this field with lines. They leave the north pole and enter the south {pole|ध्रुव}.",
+     "We draw this field with lines. They leave the north pole and enter the south pole.",
+     "We draw this field with lines that leave the north pole and enter the south pole."
+    ]
+   }
+  ],
+  [
+   {
+    "drawing": "fieldlines"
+   }
+  ],
+  [
+   {
+    "levels": [
+     "जहाँ lines पास-पास हों, वहाँ field ज़्यादा ताक़तवर है। दो field lines एक-दूसरे को कभी नहीं काटतीं।",
+     "जहाँ lines close together हैं, वहाँ field strong है, और two field lines कभी cross नहीं करतीं।",
+     "Where the lines are close together, the field is {strong|ताक़तवर}. Two field lines never {cross|काटतीं}.",
+     "Where the lines are close together, the field is strong. Two field lines never cross.",
+     "Where the lines are close together, the field is strong, and two field lines never cross."
+    ]
+   }
+  ],
+  [
+   {
+    "heading": "A lucky discovery",
+    "names": [
+     "एक अचानक हुई खोज",
+     "एक lucky discovery",
+     "A lucky discovery"
+    ]
+   }
+  ],
+  [
+   {
+    "levels": [
+     "1820 में Oersted नाम के एक teacher ने देखा कि पास के तार में current चालू करते ही compass की सुई हिल गई।",
+     "1820 में Oersted नाम के teacher ने देखा कि near current switch on करने पर compass needle move हुई।",
+     "In 1820, a teacher named Oersted {switched on|चालू किया} a current near a {compass|दिशा सूचक}. He saw its {needle|सुई} move.",
+     "In 1820, a teacher named Oersted switched on a current near a compass. He saw its needle move.",
+     "In 1820, a teacher named Oersted saw a compass needle move when he switched on a current near it."
+    ]
+   }
+  ],
+  [
+   {
+    "drawing": "oersted"
+   }
+  ],
+  [
+   {
+    "block": "idea"
+   },
+   {
+    "levels": [
+     "जिस तार में current बहता है, उसके आसपास magnetic field बन जाता है।",
+     "जो wire current carry करता है, उसके around magnetic field होता है।",
+     "A wire that {carries|ले जाता है} a current has a magnetic field around it.",
+     "A wire that carries a current has a magnetic field around it.",
+     "A wire that carries a current has a magnetic field around it."
+    ]
+   }
+  ],
+  [
+   {
+    "levels": [
+     "सीधे तार के आसपास field lines गोल घेरे होती हैं, और तार उनके बीच में होता है।",
+     "Straight wire के around field lines circles होती हैं, जिनके centre पर wire होता है।",
+     "The field lines around a {straight|सीधा} wire are {circles|गोल घेरे}. The wire is at their centre.",
+     "The field lines around a straight wire are circles. The wire is at their centre.",
+     "The field lines around a straight wire are circles with the wire at their centre."
+    ]
+   }
+  ],
+  [
+   {
+    "levels": [
+     "सोचो कि तुमने तार को दाएँ हाथ से पकड़ा है और अँगूठा current की दिशा में है। तब उँगलियाँ जिस तरफ़ मुड़ें, field उसी तरफ़ है।",
+     "Imagine करो कि wire तुम्हारे right hand में है और thumb current के along है: fingers जिस way curl करें, field उसी तरफ़ है।",
+     "{Imagine|सोचो} that you hold the wire in your right hand. Your {thumb|अँगूठा} points along the current. Your fingers {curl|मुड़ती हैं} the way the field goes.",
+     "Imagine that you hold the wire in your right hand. Your thumb points along the current. Your fingers curl the way the field goes.",
+     "Imagine holding the wire in your right hand with the thumb along the current: your fingers curl the way the field goes."
+    ]
+   }
+  ],
+  [
+   {
+    "heading": "A magnet you can switch off",
+    "names": [
+     "बंद हो जाने वाला magnet",
+     "Switch off होने वाला magnet",
+     "A magnet you can switch off"
+    ]
+   }
+  ],
+  [
+   {
+    "levels": [
+     "तार को लपेटकर लंबी coil बना दें, तो उसके सारे घेरों के fields जुड़ जाते हैं। इस coil को solenoid कहते हैं।",
+     "Wire को wind करके long coil बनाएँ, तो सब turns के fields add up होते हैं, और इस coil को solenoid कहते हैं।",
+     "We can {wind|लपेटना} a wire into a long coil. Then the fields of all its {turns|घेरे} {add up|जुड़ जाते हैं}. This coil is called a {solenoid|परिनालिका}.",
+     "We can wind a wire into a long coil. Then the fields of all its turns add up. This coil is called a solenoid.",
+     "If we wind a wire into a long coil, the fields of all its turns add up, and this coil is called a solenoid."
+    ]
+   }
+  ],
+  [
+   {
+    "drawing": "pins"
+   }
+  ],
+  [
+   {
+    "block": "idea"
+   },
+   {
+    "levels": [
+     "Solenoid के अंदर रखा soft iron का टुकड़ा current बहने तक ताक़तवर magnet बना रहता है। इसे electromagnet कहते हैं।",
+     "Solenoid के inside soft iron का piece, current flow होने तक strong magnet बन जाता है, और इसे electromagnet कहते हैं।",
+     "A piece of soft iron inside a solenoid becomes a strong magnet while the current flows. This is called an {electromagnet|विद्युत चुंबक}.",
+     "A piece of soft iron inside a solenoid becomes a strong magnet while the current flows. This is called an electromagnet.",
+     "A piece of soft iron inside a solenoid becomes a strong magnet while the current flows, and this is called an electromagnet."
+    ]
+   }
+  ],
+  [
+   {
+    "levels": [
+     "कबाड़ के बड़े मैदानों में crane ऐसे ही magnet से पुरानी गाड़ियाँ उठाती है, और current बंद करके उन्हें गिरा देती है।",
+     "Scrap yards में cranes ऐसे magnets से old cars lift करती हैं, और current switch off करके उन्हें drop करती हैं।",
+     "In scrap yards, {cranes|क्रेन} {lift|उठाती हैं} old cars with such magnets. They switch off the current to {drop|गिराना} them.",
+     "In scrap yards, cranes lift old cars with such magnets. They switch off the current to drop them.",
+     "Cranes in scrap yards lift old cars with such magnets and drop them by switching off the current."
+    ]
+   }
+  ],
+  [
+   {
+    "heading": "The push on a wire",
+    "names": [
+     "तार पर लगा धक्का",
+     "Wire पर push",
+     "The push on a wire"
+    ]
+   }
+  ],
+  [
+   {
+    "levels": [
+     "Current compass की सुई को हिला सकता है, तो magnet को भी current वाले तार को हिला पाना चाहिए।",
+     "Current compass needle को move कर सकता है, तो magnet को भी current carry करने वाले wire को move करना चाहिए।",
+     "A current can move a compass needle. So a magnet should also move a wire that carries current.",
+     "A current can move a compass needle. So a magnet should also move a wire that carries current.",
+     "A current can move a compass needle, so a magnet should also be able to move a wire that carries current."
+    ]
+   }
+  ],
+  [
+   {
+    "drawing": "kick"
+   }
+  ],
+  [
+   {
+    "block": "idea"
+   },
+   {
+    "levels": [
+     "Magnetic field में current वाले तार पर force लगता है। तार field से right angle पर हो, तो यह force सबसे ज़्यादा होता है।",
+     "Current carry करने वाला wire magnetic field में force feel करता है, और wire field के right angles पर हो तो force largest होता है।",
+     "A wire that carries current feels a force in a magnetic field. The force is {largest|सबसे ज़्यादा} when the wire is at right angles to the field.",
+     "A wire that carries current feels a force in a magnetic field. The force is largest when the wire is at right angles to the field.",
+     "A wire that carries current feels a force in a magnetic field, and the force is largest when the wire is at right angles to the field."
+    ]
+   }
+  ],
+  [
+   {
+    "levels": [
+     "दिशा Fleming के left-hand rule से मिलती है: पहली उँगली field दिखाती है, दूसरी उँगली current, और अँगूठा force।",
+     "Direction Fleming के left-hand rule से मिलती है: first finger field show करती है, second finger current और thumb force।",
+     "Fleming's left-hand {rule|नियम} gives the direction. The first finger shows the field. The second finger shows the current, and the thumb shows the force.",
+     "Fleming's left-hand rule gives the direction. The first finger shows the field. The second finger shows the current, and the thumb shows the force.",
+     "Fleming's left-hand rule gives the direction: the first finger shows the field, the second finger the current and the thumb the force."
+    ]
+   }
+  ],
+  [
+   {
+    "heading": "From a kick to a spin",
+    "names": [
+     "झटके से चक्कर तक",
+     "Kick से spin तक",
+     "From a kick to a spin"
+    ]
+   }
+  ],
+  [
+   {
+    "levels": [
+     "अब तार को मोड़कर एक loop बनाओ और उसे दो magnets के बीच रखो।",
+     "अब wire को bend करके loop बनाओ और उसे two magnets के between place करो।",
+     "Now bend the wire into a {loop|फंदा}. {Place|रखो} it {between|बीच में} two magnets.",
+     "Now bend the wire into a loop. Place it between two magnets.",
+     "Now bend the wire into a loop and place it between two magnets."
+    ]
+   }
+  ],
+  [
+   {
+    "block": "idea"
+   },
+   {
+    "levels": [
+     "Loop की एक भुजा ऊपर धकेली जाती है और दूसरी नीचे, इसलिए loop घूम जाता है। Electric motor ऐसे ही काम करती है।",
+     "Loop की one side up push होती है और other side down, इसलिए loop turn होता है, और electric motor ऐसे ही work करती है।",
+     "One side of the loop is pushed up and the other side is pushed down. So the loop turns. This is how an electric {motor|मोटर} works.",
+     "One side of the loop is pushed up and the other side is pushed down. So the loop turns. This is how an electric motor works.",
+     "One side of the loop is pushed up and the other side is pushed down, so the loop turns, and this is how an electric motor works."
+    ]
+   }
+  ],
+  [
+   {
+    "levels": [
+     "पंखा, mixer और पानी का pump, सबके अंदर motor होती है।",
+     "Fan, mixer और water pump, सबके inside motor होती है।",
+     "A fan, a mixer and a water pump all have a motor {inside|अंदर} them.",
+     "A fan, a mixer and a water pump all have a motor inside them.",
+     "A fan, a mixer and a water pump all have a motor inside them."
+    ]
+   }
+  ],
+  [
+   {
+    "heading": "Can we run it backwards?",
+    "names": [
+     "क्या यह उल्टा भी चल सकता है?",
+     "क्या इसे backwards run कर सकते हैं?",
+     "Can we run it backwards?"
+    ]
+   }
+  ],
+  [
+   {
+    "block": "ask"
+   },
+   {
+    "levels": [
+     "अगर current से चीज़ें चल सकती हैं, तो क्या चलने से current बन सकता है?",
+     "अगर current motion cause कर सकता है, तो क्या motion current cause कर सकती है?",
+     "A current can {cause|पैदा करना} {motion|गति}. Can motion cause a current?",
+     "A current can cause motion. Can motion cause a current?",
+     "If a current can cause motion, can motion cause a current?"
+    ]
+   }
+  ],
+  [
+   {
+    "drawing": "induct"
+   }
+  ],
+  [
+   {
+    "block": "idea"
+   },
+   {
+    "levels": [
+     "Coil के अंदर का magnetic field बदले, तो उसमें current बन जाता है। इसे electromagnetic induction कहते हैं।",
+     "Coil के through magnetic field change हो, तो उसमें current produce होता है, और इसे electromagnetic induction कहते हैं।",
+     "When the magnetic field through a coil {changes|बदलता है}, there is a current in the coil. This is called electromagnetic {induction|प्रेरण}.",
+     "When the magnetic field through a coil changes, there is a current in the coil. This is called electromagnetic induction.",
+     "When the magnetic field through a coil changes, a current is produced in it, and this is called electromagnetic induction."
+    ]
+   }
+  ],
+  [
+   {
+    "levels": [
+     "Power station में यही होता है: गिरता पानी या भाप generator को घुमाती है, और generator current बनाता है।",
+     "Power station यही idea use करता है: falling water या steam generator को turn करती है, और generator current बनाता है।",
+     "A {power station|बिजलीघर} uses this idea. Falling water or {steam|भाप} turns a generator, and the generator makes the current.",
+     "A power station uses this idea. Falling water or steam turns a generator, and the generator makes the current.",
+     "A power station uses this idea: falling water or steam turns a generator, and the generator makes the current."
+    ]
+   }
+  ],
+  [
+   {
+    "heading": "Back to the fan",
+    "names": [
+     "वापस पंखे पर",
+     "वापस fan पर",
+     "Back to the fan"
+    ]
+   }
+  ],
+  [
+   {
+    "levels": [
+     "यानी कहीं दूर कुछ घूमता है, current रवि के घर पहुँचता है, और उसका पंखा भी घूम जाता है।",
+     "यानी far away कुछ turn होता है, current रवि के home तक reach करता है, और उसका fan भी turn होता है।",
+     "So something turns far away. A current {reaches|पहुँचता है} Ravi's home, and his fan turns too.",
+     "So something turns far away. A current reaches Ravi's home, and his fan turns too.",
+     "So somewhere far away something turns, a current reaches Ravi's home, and his fan turns too."
+    ]
+   }
+  ],
+  [
+   {
+    "levels": [
+     "Magnet को phone और bank card से दूर रखो, और पंखा या plug ख़ुद कभी मत खोलना।",
+     "Magnets को phones और bank cards से away रखो, और fan या plug yourself कभी मत open करना।",
+     "Keep magnets away from phones and bank cards. Never open a fan or a plug {yourself|ख़ुद}.",
+     "Keep magnets away from phones and bank cards. Never open a fan or a plug yourself.",
+     "Keep magnets away from phones and bank cards, and never open a fan or a plug yourself."
+    ]
+   }
+  ]
+ ],
+ "glossary": {
+  "produced": "बनता है",
+  "largest": "सबसे ज़्यादा",
+  "blades": "पंखुड़ियाँ",
+  "fan": "पंखा",
+  "above": "ऊपर",
+  "pushes": "धकेलता है",
+  "heavy": "भारी",
+  "jump": "उछलती हैं",
+  "touches": "छूता है",
+  "feel": "महसूस करना",
+  "magnetic field": "चुंबकीय क्षेत्र",
+  "draw": "बनाते हैं",
+  "pole": "ध्रुव",
+  "strong": "ताक़तवर",
+  "cross": "काटतीं",
+  "switched on": "चालू किया",
+  "compass": "दिशा सूचक",
+  "needle": "सुई",
+  "carries": "ले जाता है",
+  "straight": "सीधा",
+  "circles": "गोल घेरे",
+  "Imagine": "सोचो",
+  "thumb": "अँगूठा",
+  "curl": "मुड़ती हैं",
+  "wind": "लपेटना",
+  "turns": "घेरे",
+  "add up": "जुड़ जाते हैं",
+  "solenoid": "परिनालिका",
+  "electromagnet": "विद्युत चुंबक",
+  "cranes": "क्रेन",
+  "lift": "उठाती हैं",
+  "drop": "गिराना",
+  "rule": "नियम",
+  "loop": "फंदा",
+  "Place": "रखो",
+  "between": "बीच में",
+  "motor": "मोटर",
+  "inside": "अंदर",
+  "cause": "पैदा करना",
+  "motion": "गति",
+  "changes": "बदलता है",
+  "induction": "प्रेरण",
+  "power station": "बिजलीघर",
+  "steam": "भाप",
+  "reaches": "पहुँचता है",
+  "yourself": "ख़ुद"
+ },
+ "check": [
+  "above",
+  "touches",
+  "strong",
+  "straight",
+  "electromagnet",
+  "largest",
+  "turns",
+  "induction"
+ ],
+ "recall": [
+  {
+   "text": "The electricity comes back after an hour, and the fan ___ Ravi begins to turn.",
+   "word": "above",
+   "options": [
+    "ऊपर",
+    "पंखुड़ियाँ",
+    "भारी"
+   ],
+   "answer": 0
+  },
+  {
+   "text": "We ___ this field with lines that leave the north pole and enter the south pole.",
+   "word": "draw",
+   "options": [
+    "ताक़तवर",
+    "बनाते हैं",
+    "चालू किया"
+   ],
+   "answer": 1
+  },
+  {
+   "text": "___ holding the wire in your right hand with the thumb along the current: your fingers curl the way the field goes.",
+   "word": "Imagine",
+   "options": [
+    "परिनालिका",
+    "विद्युत चुंबक",
+    "सोचो"
+   ],
+   "answer": 2
+  },
+  {
+   "text": "A wire that carries current feels a force in a magnetic field, and the force is ___ when the wire is at right angles to the field.",
+   "word": "largest",
+   "options": [
+    "सबसे ज़्यादा",
+    "अँगूठा",
+    "बीच में"
+   ],
+   "answer": 0
+  },
+  {
+   "text": "If a current can cause ___, can motion cause a current?",
+   "word": "motion",
+   "options": [
+    "प्रेरण",
+    "गति",
+    "बिजलीघर"
+   ],
+   "answer": 1
+  }
+ ],
+ "question": {
+  "en": "How does an electric current turn the blades of a fan?",
+  "hi": "बिजली का current पंखे को कैसे घुमाता है?",
+  "sample": {
+   "said": "पंखे में motor है, उसमें magnets के बीच coil होती है। Current जाता है तो एक side ऊपर धक्का खाती है और दूसरी नीचे, तो वो घूमने लगती है।",
+   "exam_english": "A fan has an electric motor inside it. The motor has a coil in a magnetic field. When a current flows through the coil, one side is pushed up and the other side is pushed down, so the coil turns and the blades turn with it.",
+   "got": [
+    "motor के अंदर coil और magnetic field",
+    "दोनों तरफ़ उल्टी दिशा में force",
+    "coil का घूमना"
+   ],
+   "missed": [],
+   "fix": ""
+  }
+ },
+ "ink": {},
+ "dressed": true
+}

@@ -15,6 +15,9 @@ const ART = {
   atom: '<ellipse cx="50" cy="32" rx="40" ry="12"/><ellipse cx="50" cy="32" rx="40" ry="12" transform="rotate(60 50 32)"/><ellipse cx="50" cy="32" rx="40" ry="12" transform="rotate(120 50 32)"/><circle cx="50" cy="32" r="4"/>',
   wave: '<path d="M4 34c8-30 16-30 24 0s16 30 24 0 16-30 24 0 14 26 20 6M4 34h92"/>',
   flask: '<path d="M40 4h20M44 4v20L24 56c-2 4 0 8 5 8h42c5 0 7-4 5-8L56 24V4M33 44h34"/><circle cx="46" cy="54" r="3"/><circle cx="58" cy="52" r="2"/>',
+  spoon: '<ellipse cx="50" cy="22" rx="19" ry="25"/><path d="M50 47v18M41 30a4 4 0 0 0 0-1M59 30a4 4 0 0 0 0-1M41 14q9-7 18 0"/>',
+  eye: '<path d="M6 34Q50-10 94 34 50 78 6 34z"/><circle cx="50" cy="34" r="15"/><circle cx="50" cy="34" r="5"/>',
+  fan: '<circle cx="50" cy="34" r="6"/><path d="M50 28C40 8 56-4 66 4 70 16 58 24 54 30M56 37c22-6 32 8 24 18-12 4-22-6-27-12M45 38C30 56 14 50 14 38c8-10 22-8 30-5"/>',
   leaf: '<path d="M20 58C16 26 40 6 80 8c2 38-20 58-52 46M14 66c10-20 26-34 46-42M36 42l2-16M48 32l18 0"/>',
   maths: '<path d="M10 60h80M14 64V6M14 56C34 56 40 12 84 10M60 60V22M52 60a10 10 0 0 1 8-8"/>',
 };
@@ -29,8 +32,14 @@ function cover({ title, sub, art, color, tag = "a", lean = 0, tall = 0 }) {
 const pick = (s, list) => list[[...s].reduce((n, c) => n + c.codePointAt(0), 0) % list.length];
 
 /* ---------- the shelf ---------- */
+const LESSONS = [ // our own lessons: no PDF needed
+  { title: "बारिश में छूटी साइकिल", sub: "Chemical Reactions", art: "flask", color: "#a8324f", href: "read.html?chapter=reactions", tall: .5 },
+  { title: "चम्मच में उल्टा चेहरा", sub: "Light", art: "spoon", color: "#1b3fb5", href: "read.html?chapter=light" },
+  { title: "मीना को board नहीं दिखता", sub: "Human Eye", art: "eye", color: "#1f4a3f", href: "read.html?chapter=eye", tall: .7 },
+  { title: "घर की बिजली", sub: "Electricity", art: "coil", color: "#6b3f1d", href: "read.html?chapter=electricity", tall: .3 },
+  { title: "पंखा घूमता कैसे है?", sub: "Magnetic Effects", art: "fan", color: "#4a3b8f", href: "read.html?chapter=magnet" },
+];
 const OPEN = [
-  { title: "घर की बिजली", sub: "खेलो और पढ़ो", art: "coil", color: "#6b3f1d", href: "read.html?chapter=electricity", tall: .9 },
   { title: "घर्षण", sub: "Sample, हिंदी से", art: "slide", color: "#1f4a3f", href: "read.html?chapter=gharshan" },
   { title: "तार गर्म क्यों होता है?", sub: "Sample, English से", art: "atom", color: "#a8324f", href: "read.html?chapter=resistance", lean: -1.5 },
   { title: "न्यूटन के गति के नियम", sub: "Sample, Wikibooks", art: "apple", color: "#1b3fb5", href: "read.html?chapter=newton", tall: .7 },
@@ -86,6 +95,7 @@ function drawShelf() {
     c.href = `library.html?book=${b.id}`; $("mine").append(c);
   });
   slot = pencil("अपनी किताब", "PDF या photo", null, () => ask({})); slot.classList.add("slot"); $("mine").append(slot);
+  for (const b of LESSONS) { const c = cover(b); c.href = b.href; $("lessons").append(c); }
   for (const b of OPEN) { const c = cover(b); c.href = b.href; $("mine").append(c); }
   drawLibrary();
   SCHOOL.forEach(([t, s, art, lang]) => $("school").append(pencil(t, s, art, e => ask({ title: `${t}, ${s}`, lang, art, from: e.currentTarget }))));

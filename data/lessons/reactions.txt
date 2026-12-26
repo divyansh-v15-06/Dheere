@@ -1,0 +1,224 @@
+id: reactions
+title: The Bicycle in the Rain
+title_hi: बारिश में छूटी साइकिल
+subject: Science
+class: 10
+ours: yes
+
+# A brown chain | भूरी chain | Brown chain | A brown chain
+
+Ravi leaves his bicycle outside for the whole rainy season, and its shiny chain turns brown and rough.
+रवि की साइकिल पूरी बरसात बाहर खड़ी रही, और उसकी चमकीली chain भूरी और खुरदरी हो गई।
+रवि की bicycle whole rainy season बाहर रही, और उसकी shiny chain brown और rough हो गई।
+Ravi leaves his bicycle outside for the whole {rainy season|बरसात}. Its shiny chain turns brown and {rough|खुरदरी}.
+
+He wipes it with a wet cloth, but the brown layer does not go back to being shiny metal.
+वह उसे गीले कपड़े से पोंछता है, पर भूरी परत वापस चमकीली धातु नहीं बनती।
+वह उसे wet cloth से wipe करता है, पर brown layer वापस shiny metal नहीं बनती।
+He {wipes|पोंछता है} it with a wet cloth. But the brown {layer|परत} does not become shiny metal again.
+
+:: ask
+Where did the shiny metal go?
+चमकीली धातु आख़िर गई कहाँ?
+Shiny metal आख़िर कहाँ गया?
+Where did the {shiny|चमकीली} metal go?
+
+:: text
+# Something new is made | कुछ नया बन गया | कुछ new बन गया | Something new is made
+
+When ice melts, it is still water, but when paper burns, it becomes ash and smoke.
+बर्फ़ पिघले तो भी वह पानी ही है, पर काग़ज़ जले तो राख और धुआँ बन जाता है।
+Ice melt हो तो भी वह water ही है, पर paper burn हो तो ash और smoke बन जाता है।
+When ice {melts|पिघलती है}, it is still water. But when paper burns, it becomes {ash|राख} and smoke.
+
+:: idea
+A change in which new substances are formed is called a chemical reaction.
+जिस बदलाव में नए पदार्थ बनें, उसे chemical reaction कहते हैं।
+जिस change में new substances form होते हैं, उसे chemical reaction कहते हैं।
+In a chemical reaction, new {substances|पदार्थ} are made.
+
+:: text
+Our senses often give us the first clue that a reaction is happening.
+Reaction हो रही है, इसका पहला इशारा अक्सर हमारी आँख, नाक या हाथ को मिलता है।
+Reaction happen हो रही है, इसका first clue अक्सर हमारी senses देती हैं।
+Our {senses|इंद्रियाँ} often give us the first {clue|इशारा} that a reaction is happening.
+
+:: draw signs
+A new colour, a gas, a new solid or a change in temperature can all be signs of a reaction.
+रंग बदलना, gas निकलना, कोई नया ठोस बनना या temperature बदलना, ये सब reaction के इशारे हो सकते हैं।
+New colour, gas, new solid या temperature में change, ये सब reaction के signs हो सकते हैं।
+A new colour, a gas, a new {solid|ठोस} or a change in temperature can all be {signs|इशारे} of a reaction.
+
+# Writing a reaction | Reaction को लिखना | Reaction को write करना | Writing a reaction
+
+The substances we start with are called reactants, and the new substances are called products.
+शुरू में जो पदार्थ होते हैं उन्हें reactants कहते हैं, और जो नए बनते हैं उन्हें products।
+जिन substances से हम start करते हैं उन्हें reactants कहते हैं, और new substances को products।
+The substances at the start are called {reactants|अभिकारक}. The new substances are called {products|उत्पाद}.
+
+:: draw magnesium
+When magnesium burns, it joins with oxygen from the air and becomes magnesium oxide.
+Magnesium जलता है तो हवा की oxygen से जुड़कर magnesium oxide बन जाता है।
+Magnesium burn होता है तो air की oxygen से join होकर magnesium oxide बन जाता है।
+When magnesium burns, it {joins|जुड़ता है} with oxygen from the air. It becomes magnesium oxide.
+
+$ 2Mg + O₂ → 2MgO
+
+:: text
+This short way of writing a reaction is called a chemical equation, and the arrow points to the products.
+Reaction को इस छोटे तरीके से लिखने को chemical equation कहते हैं, और तीर products की तरफ़ होता है।
+Reaction को write करने के इस short way को chemical equation कहते हैं, और arrow products को point करता है।
+This short way to write a reaction is called a chemical {equation|समीकरण}. The {arrow|तीर} points to the products.
+
+# No atom gets lost | एक भी atom खोता नहीं | कोई atom lost नहीं होता | No atom gets lost
+
+:: idea
+Atoms are neither created nor destroyed in a chemical reaction; they only change partners.
+Chemical reaction में atoms न बनते हैं, न मिटते हैं। वे बस साथी बदलते हैं।
+Chemical reaction में atoms न create होते हैं, न destroy। वे सिर्फ़ partners change करते हैं।
+In a chemical reaction, atoms are neither made nor {destroyed|नष्ट}. They only change {partners|साथी}.
+
+:: text
+So each side of an equation must have the same number of atoms of every element.
+इसलिए equation के दोनों तरफ़ हर element के atoms की गिनती बराबर होनी चाहिए।
+इसलिए equation की each side पर हर element के atoms का number same होना चाहिए।
+So each side of an equation must have the same number of atoms of every {element|तत्व}.
+
+:: draw balance
+To balance an equation, we change the numbers in front of the formulas, never the formulas themselves.
+Equation को balance करने के लिए formula के आगे का अंक बदलते हैं, formula को कभी नहीं।
+Equation को balance करने के लिए हम formulas के front के numbers change करते हैं, formulas को कभी नहीं।
+To {balance|संतुलित करना} an equation, we change the numbers in front of the formulas. We never change the formulas.
+
+# Two become one | दो मिलकर एक | Two मिलकर one | Two become one
+
+A mason pours water on quick lime before he paints a wall, and the bucket becomes hot.
+दीवार पोतने से पहले मिस्त्री quick lime पर पानी डालता है, और बाल्टी गर्म हो जाती है।
+Wall paint करने से पहले mason quick lime पर water pour करता है, और bucket hot हो जाती है।
+A {mason|मिस्त्री} {pours|डालता है} water on quick lime before he paints a wall. The bucket becomes hot.
+
+:: draw lime
+$ CaO + H₂O → Ca(OH)₂
+
+:: idea
+When two or more substances join to form a single product, it is a combination reaction.
+जब दो या ज़्यादा पदार्थ मिलकर एक ही product बनाएँ, तो वह combination reaction है।
+जब two या more substances join होकर single product form करें, तो वह combination reaction है।
+When two or more substances join and make a {single|एक ही} product, it is a {combination|संयोजन} reaction.
+
+:: text
+A reaction that gives out heat, like this one, is called exothermic.
+ऐसी reaction, जिसमें गर्मी बाहर निकले, exothermic कहलाती है।
+ऐसी reaction, जिससे heat release होती है, exothermic कहलाती है।
+A reaction that {gives out|बाहर निकालती है} heat, like this one, is called {exothermic|ऊष्माक्षेपी}.
+
+# One breaks apart | एक टूटकर कई | One टूटकर many | One breaks apart
+
+:: idea
+When a single substance breaks into two or more simpler ones, it is a decomposition reaction.
+जब एक पदार्थ टूटकर दो या ज़्यादा सरल पदार्थ बनाए, तो वह decomposition reaction है।
+जब single substance break होकर two या more simpler substances बनाए, तो वह decomposition reaction है।
+When one substance breaks into two or more {simpler|सरल} ones, it is a {decomposition|वियोजन} reaction.
+
+:: text
+Breaking a substance apart needs energy, which may come as heat, light or electricity.
+पदार्थ को तोड़ने में energy लगती है, और वह heat, light या बिजली से मिल सकती है।
+Substance को break करने में energy need होती है, जो heat, light या electricity से आ सकती है।
+We {need|चाहिए} energy to break a substance. It may come from heat, light or electricity.
+
+:: draw electro
+# The stronger one wins | जो ज़्यादा active, वही जीता | ज़्यादा active metal wins | The stronger one wins
+
+Ravi's teacher drops an iron nail into a blue solution of copper sulphate.
+रवि की teacher copper sulphate के नीले घोल में लोहे की एक कील डालती हैं।
+रवि की teacher copper sulphate के blue solution में एक iron nail drop करती हैं।
+Ravi's teacher {drops|डालती हैं} an iron {nail|कील} into a blue {solution|घोल} of copper sulphate.
+
+:: draw nail
+$ Fe + CuSO₄ → FeSO₄ + Cu
+
+:: idea
+In a displacement reaction, a more reactive element takes the place of a less reactive one.
+Displacement reaction में ज़्यादा reactive element, कम reactive element की जगह ले लेता है।
+Displacement reaction में more reactive element, less reactive element का place take करता है।
+In a {displacement|विस्थापन} reaction, a more {reactive|अभिक्रियाशील} element takes the place of a less reactive one.
+
+:: text
+Iron is more reactive than copper, so it enters the solution and copper settles on the nail.
+Iron, copper से ज़्यादा reactive है। इसलिए वह घोल में चला जाता है और copper कील पर जम जाता है।
+Iron, copper से more reactive है, इसलिए वह solution में enter करता है और copper nail पर settle हो जाता है।
+Iron is more reactive than copper. So it goes into the solution, and copper {settles|जम जाता है} on the nail.
+
+# They swap partners | साथियों की अदला-बदली | Partners का swap | They swap partners
+
+:: draw ppt
+:: idea
+When two compounds exchange their ions, it is a double displacement reaction.
+जब दो compounds आपस में अपने ions बदल लें, तो वह double displacement reaction है।
+जब two compounds अपने ions exchange करते हैं, तो वह double displacement reaction है।
+When two compounds {exchange|आपस में बदलते हैं} their ions, it is a double displacement reaction.
+
+:: text
+Sometimes a product does not dissolve, and it sinks as a solid called a precipitate.
+कभी-कभी कोई product घुलता नहीं और ठोस बनकर नीचे बैठ जाता है। उसे precipitate कहते हैं।
+Sometimes कोई product dissolve नहीं होता और solid बनकर sink हो जाता है, जिसे precipitate कहते हैं।
+Sometimes a product does not {dissolve|घुलता}. It {sinks|नीचे बैठता है} as a solid called a {precipitate|अवक्षेप}.
+
+# Gaining and losing oxygen | Oxygen मिलना और छिनना | Oxygen gain और lose करना | Gaining and losing oxygen
+
+:: idea
+A substance that gains oxygen is oxidised, and a substance that loses oxygen is reduced.
+जिस पदार्थ को oxygen मिले वह oxidised होता है, और जिससे oxygen छिने वह reduced होता है।
+जो substance oxygen gain करता है वह oxidised होता है, और जो oxygen lose करता है वह reduced होता है।
+A substance that {gains|पाता है} oxygen is {oxidised|उपचयित}. A substance that {loses|खोता है} oxygen is {reduced|अपचयित}.
+
+:: draw redox
+:: text
+# Back to the chain | वापस chain पर | वापस chain पर | Back to the chain
+
+Now Ravi can explain what happened to his bicycle.
+अब रवि बता सकता है कि उसकी साइकिल के साथ क्या हुआ।
+अब रवि explain कर सकता है कि उसकी bicycle को क्या happen हुआ।
+Now Ravi can {explain|समझा सकता है} what happened to his bicycle.
+
+:: draw rust
+:: idea
+Iron reacts slowly with oxygen and water to form a new brown substance called rust.
+Iron धीरे-धीरे oxygen और पानी से reaction करके एक नया भूरा पदार्थ बनाता है, जिसे rust कहते हैं।
+Iron slowly oxygen और water से react करके एक new brown substance form करता है, जिसे rust कहते हैं।
+Iron {slowly|धीरे-धीरे} reacts with oxygen and water. It makes a new brown substance called {rust|ज़ंग}.
+
+:: text
+The metal did not disappear; its atoms are now part of the rust.
+धातु ग़ायब नहीं हुई। उसके atoms अब rust का हिस्सा हैं।
+Metal disappear नहीं हुआ। उसके atoms अब rust का part हैं।
+The metal did not {disappear|ग़ायब होना}. Its atoms are now a part of the rust.
+
+Oil or paint keeps air and water away from the iron, so Ravi cleans the chain and oils it.
+तेल या paint, हवा और पानी को iron तक पहुँचने नहीं देते। इसलिए रवि chain साफ़ करके उसमें तेल डालता है।
+Oil या paint, air और water को iron से away रखते हैं, इसलिए रवि chain को clean करके oil करता है।
+Oil or paint keeps air and water {away|दूर} from the iron. So Ravi cleans the chain and puts oil on it.
+
+# Why is a chips packet full of air? | Chips की थैली फूली हुई क्यों होती है? | Chips packet full क्यों होता है? | Why is a chips packet full of air?
+
+Food cooked in oil also reacts with oxygen, and after some days it smells and tastes bad.
+तेल में बना खाना भी oxygen से reaction करता है, और कुछ दिन बाद उसकी गंध और स्वाद बिगड़ जाते हैं।
+Oil में cooked food भी oxygen से react करता है, और some days बाद उसका smell और taste bad हो जाता है।
+Food cooked in oil also reacts with oxygen. After some days, it {smells|गंध आती है} and {tastes|स्वाद आता है} bad.
+
+:: draw chips
+The gas inside the packet is mostly nitrogen, which does not react easily with the oil.
+थैली के अंदर ज़्यादातर nitrogen होती है, जो तेल से आसानी से reaction नहीं करती।
+Packet के inside mostly nitrogen gas होती है, जो oil से easily react नहीं करती।
+The gas inside the packet is {mostly|ज़्यादातर} nitrogen. It does not react {easily|आसानी से} with the oil.
+
+Never mix chemicals at home to see what happens; do it at school with your teacher.
+घर पर chemicals मिलाकर कभी मत देखना। यह काम school में teacher के साथ करो।
+Home पर chemicals कभी mix मत करना। यह school में teacher के साथ करो।
+Never mix chemicals at home to see what happens. Do it at school with your teacher.
+
+W: formed=बने; created=बनाए; themselves=ख़ुद; clue=इशारा
+Q: Why does an iron chain turn brown when it is left in the rain, and how does oil protect it? | बारिश में छूटी लोहे की chain भूरी क्यों हो जाती है, और तेल उसे कैसे बचाता है?
+S: Iron हवा की oxygen और पानी से मिलकर rust बना देता है, जो भूरा होता है। तेल लगा दो तो हवा पानी वहाँ पहुँचते ही नहीं।
+A: The iron in the chain reacts slowly with oxygen and water to form a new brown substance called rust. A layer of oil keeps air and water away from the iron, so it does not rust.
+G: iron का oxygen और पानी से reaction; rust का नया पदार्थ होना; तेल का हवा और पानी को रोकना

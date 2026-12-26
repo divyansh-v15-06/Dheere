@@ -1,0 +1,194 @@
+id: light
+title: The Boy Who Looked into a Spoon
+title_hi: चम्मच में उल्टा चेहरा
+subject: Science
+class: 10
+ours: yes
+
+# Upside down at lunch | खाने के समय उल्टा चेहरा | Lunch पर upside down | Upside down at lunch
+
+Ravi looks into a shiny steel spoon at lunch and sees his own face upside down.
+खाना खाते हुए रवि steel की चमकीली चम्मच में देखता है, और उसे अपना चेहरा उल्टा दिखता है।
+Lunch पर रवि shiny steel spoon में look करता है और अपना face upside down देखता है।
+Ravi looks into a {shiny|चमकीली} steel spoon at lunch. He sees his own face {upside down|उल्टा}.
+
+He turns the spoon around, and now his face is the right way up but very small.
+वह चम्मच पलटता है, तो चेहरा सीधा हो जाता है, पर बहुत छोटा।
+वह spoon को turn करता है, और अब face सीधा है पर very small।
+He {turns|पलटता है} the spoon around. Now his face is the {right way up|सीधा} but very small.
+
+:: draw spoon
+:: ask
+How can one spoon make two different faces?
+एक ही चम्मच दो अलग चेहरे कैसे दिखा सकती है?
+One spoon two different faces कैसे बना सकती है?
+How can one spoon make two {different|अलग} faces?
+
+:: text
+# How we see | हम देखते कैसे हैं? | हम कैसे see करते हैं? | How we see
+
+We see a thing only when light from it enters our eyes.
+कोई चीज़ हमें तभी दिखती है जब उससे आई light हमारी आँख में जाए।
+हम किसी thing को सिर्फ़ तब see करते हैं जब उससे light हमारी eyes में enter करे।
+We see a thing only when light from it {enters|अंदर आती है} our eyes.
+
+Light travels in straight lines, which is why your shadow has the same shape as you.
+Light सीधी रेखा में चलती है। इसीलिए तुम्हारी परछाईं का आकार तुम्हारे जैसा होता है।
+Light straight lines में travel करती है, इसीलिए तुम्हारी shadow का shape तुम्हारे जैसा है।
+Light {travels|चलती है} in straight lines. So your {shadow|परछाईं} has the same shape as you.
+
+# Light bounces back | Light टकराकर लौटती है | Light का bounce back | Light bounces back
+
+When light hits a polished surface, it bounces back, and we call this reflection.
+Light किसी चिकनी चमकती सतह से टकराए, तो लौट आती है। इसे reflection कहते हैं।
+Light जब polished surface को hit करती है, तो bounce back होती है, और इसे reflection कहते हैं।
+When light {hits|टकराती है} a {polished|चमकाई हुई} surface, it bounces back. We call this {reflection|परावर्तन}.
+
+:: draw mirror
+:: idea
+The angle at which light arrives is always equal to the angle at which it leaves.
+Light जिस angle पर आती है, हमेशा उसी के बराबर angle पर लौटती है।
+Light जिस angle पर arrive करती है, वह हमेशा उस angle के equal होता है जिस पर वह leave करती है।
+Light always {leaves|लौटती है} a mirror at the same {angle|कोण} at which it {arrives|आती है}.
+
+:: text
+We measure both angles from the normal, a line drawn at a right angle to the mirror.
+दोनों angles को normal से नापते हैं। यह mirror पर सीधी खड़ी रेखा है।
+हम both angles को normal से measure करते हैं, जो mirror पर right angle बनाने वाली line है।
+We measure both angles from the {normal|अभिलंब}. It is a line at a right angle to the mirror.
+
+# Mirrors that curve | मुड़े हुए mirrors | Curved mirrors | Mirrors that curve
+
+The inner side of the spoon curves inwards, so it works as a concave mirror.
+चम्मच का अंदर वाला हिस्सा अंदर की तरफ़ धँसा है, इसलिए वह concave mirror है।
+Spoon की inner side inwards curve करती है, इसलिए वह concave mirror का काम करती है।
+The inner side of the spoon {curves|मुड़ता है} inwards. So it works as a {concave|अवतल} mirror.
+
+:: idea
+A concave mirror brings parallel rays of light together at one point, called the focus.
+Concave mirror समानांतर आती rays को एक ही point पर इकट्ठा कर देता है। इस point को focus कहते हैं।
+Concave mirror light की parallel rays को one point पर together लाता है, जिसे focus कहते हैं।
+A concave mirror brings {parallel|समानांतर} rays of light to one point. This point is called the {focus|फ़ोकस}.
+
+:: text
+Ravi's face is farther away than the focus, so the rays cross and his image turns upside down.
+रवि का चेहरा focus से दूर है, इसलिए rays एक-दूसरे को काटती हैं और image उल्टी हो जाती है।
+रवि का face focus से farther है, इसलिए rays cross करती हैं और image upside down हो जाती है।
+Ravi's face is {farther|ज़्यादा दूर} away than the focus. So the rays {cross|एक-दूसरे को काटती हैं}, and his image turns upside down.
+
+The outer side is a convex mirror, which spreads light out and makes things look small but upright.
+बाहर वाला हिस्सा convex mirror है। यह light को फैलाता है, इसलिए चीज़ें सीधी पर छोटी दिखती हैं।
+Outer side convex mirror है, जो light को spread करता है और things को small पर upright दिखाता है।
+The outer side is a {convex|उत्तल} mirror. It {spreads|फैलाता है} light out. So things look small but {upright|सीधी}.
+
+A convex mirror shows a wide area, so drivers use one to see the road behind them.
+Convex mirror में बड़ा इलाक़ा दिखता है, इसलिए driver पीछे की सड़क इसी में देखते हैं।
+Convex mirror wide area show करता है, इसलिए drivers behind की road देखने के लिए इसे use करते हैं।
+A convex mirror shows a {wide|चौड़ा} area. So drivers use one to see the road {behind|पीछे} them.
+
+# The bent straw | टेढ़ा दिखता straw | Bent straw | The bent straw
+
+Ravi puts a straw into a glass of water, and the straw looks bent at the surface.
+रवि पानी के गिलास में straw डालता है, और straw पानी की सतह पर टेढ़ा दिखता है।
+रवि water के glass में straw put करता है, और straw surface पर bent दिखता है।
+Ravi puts a straw into a glass of water. The straw looks {bent|मुड़ा हुआ} at the {surface|सतह}.
+
+:: ask
+The straw is not broken, so what has bent?
+Straw टूटा तो नहीं है, फिर मुड़ा क्या?
+Straw broken नहीं है, फिर bent क्या हुआ?
+The straw is not {broken|टूटा हुआ}. So what has bent?
+
+:: draw bend
+:: idea
+Light changes its direction when it goes from one material into another at a slant, and this is called refraction.
+Light जब एक चीज़ से दूसरी में तिरछी जाती है, तो उसकी दिशा बदल जाती है। इसे refraction कहते हैं।
+Light जब one material से another में slant पर जाती है, तो अपनी direction change करती है, और इसे refraction कहते हैं।
+When light goes at a {slant|तिरछा} from one material into another, it changes its direction. This is called {refraction|अपवर्तन}.
+
+:: text
+It bends because light travels more slowly in water and glass than in air.
+Light इसलिए मुड़ती है क्योंकि पानी और काँच में वह हवा से धीरे चलती है।
+यह bend होती है क्योंकि light, water और glass में air से more slowly travel करती है।
+It bends because light travels more {slowly|धीरे} in water and glass than in air.
+
+The refractive index of a material tells us how many times slower light is in it than in empty space.
+किसी चीज़ का refractive index बताता है कि ख़ाली जगह के मुक़ाबले उसमें light कितने गुना धीमी है।
+किसी material का refractive index बताता है कि empty space की तुलना में उसमें light कितने times slower है।
+The {refractive index|अपवर्तनांक} of a material tells us how many times {slower|धीमी} light is in it than in empty space.
+
+$ n = c/v
+
+Here c is the speed of light in empty space and v is its speed in the material.
+यहाँ c ख़ाली जगह में light की speed है, और v उस चीज़ में।
+यहाँ c empty space में light की speed है, और v material में उसकी speed है।
+Here c is the {speed|चाल} of light in empty space, and v is its speed in the {material|पदार्थ}.
+
+# Grandfather's glass | दादाजी का शीशा | Grandfather का glass | Grandfather's glass
+
+Ravi's grandfather reads the newspaper through a round piece of glass that is thick in the middle.
+रवि के दादाजी अख़बार एक गोल शीशे से पढ़ते हैं, जो बीच में मोटा है।
+रवि के grandfather newspaper एक round glass से read करते हैं, जो middle में thick है।
+Ravi's grandfather reads the {newspaper|अख़बार} through a round piece of glass. It is {thick|मोटा} in the middle.
+
+:: idea
+A lens that is thicker in the middle is a convex lens, and it brings light together.
+जो lens बीच में मोटा हो वह convex lens है, और वह light को इकट्ठा करता है।
+जो lens middle में thicker हो वह convex lens है, और वह light को together लाता है।
+A lens that is {thicker|ज़्यादा मोटा} in the middle is a convex lens. It brings light together.
+
+A lens that is thinner in the middle is a concave lens, and it spreads light out.
+जो lens बीच में पतला हो वह concave lens है, और वह light को फैलाता है।
+जो lens middle में thinner हो वह concave lens है, और वह light को spread करता है।
+A lens that is {thinner|ज़्यादा पतला} in the middle is a concave lens. It spreads light out.
+
+:: draw lensplay
+:: text
+When the newspaper is closer to the lens than its focus, the letters look large and upright.
+अख़बार lens के focus से भी पास हो, तो अक्षर बड़े और सीधे दिखते हैं।
+Newspaper जब lens के focus से closer हो, तो letters large और upright दिखते हैं।
+When the newspaper is {closer|ज़्यादा पास} to the lens than its focus, the {letters|अक्षर} look large and upright.
+
+# How strong is a lens? | Lens में कितना दम है? | Lens कितना strong है? | How strong is a lens?
+
+The power of a lens is one divided by its focal length in metres, and its unit is the dioptre.
+Lens की power निकालने के लिए 1 को metre में नापी focal length से भाग देते हैं। इसकी unit dioptre है।
+Lens की power, one divided by उसकी focal length (metres में) है, और इसकी unit dioptre है।
+The {power|क्षमता} of a lens is one {divided by|से भाग} its focal length in metres. Its unit is the dioptre.
+
+$ P = 1/f
+
+:: example
+A convex lens has a focal length of 0.5 m.
+एक convex lens की focal length 0.5 m है।
+एक convex lens की focal length 0.5 m है।
+A convex lens has a {focal length|फ़ोकस दूरी} of 0.5 m.
+
+Its power is P = 1/0.5 = 2 dioptres.
+उसकी power है P = 1/0.5 = 2 dioptres।
+इसकी power P = 1/0.5 = 2 dioptres है।
+Its power is P = 1/0.5 = 2 dioptres.
+
+:: text
+# Back to the spoon | वापस चम्मच पर | वापस spoon पर | Back to the spoon
+
+One side of the spoon brings light together, and the other side spreads it out.
+चम्मच की एक तरफ़ light को इकट्ठा करती है, और दूसरी तरफ़ उसे फैला देती है।
+Spoon की one side light को together लाती है, और other side उसे spread करती है।
+One side of the spoon brings light together. The other side spreads it out.
+
+Now it is your turn: pick up a spoon and find both faces.
+अब तुम्हारी बारी: एक चम्मच उठाओ और दोनों चेहरे ढूँढो।
+अब तुम्हारी turn है: एक spoon pick up करो और both faces find करो।
+Now it is your {turn|बारी}. Pick up a spoon and find both faces.
+
+Never look at the sun through a lens or a mirror, because it can burn your eyes.
+Lens या mirror से सूरज को कभी मत देखना, इससे आँखें जल सकती हैं।
+Lens या mirror से sun को कभी मत देखना, क्योंकि इससे eyes burn हो सकती हैं।
+Never look at the sun through a lens or a mirror. It can {burn|जला सकता है} your eyes.
+
+W: bounces=टकराकर लौटती है; inwards=अंदर की तरफ़; outer=बाहरी; inner=अंदरूनी
+Q: Why does your face look upside down in the inner side of a spoon but upright in its outer side? | चम्मच के अंदर वाली तरफ़ चेहरा उल्टा और बाहर वाली तरफ़ सीधा क्यों दिखता है?
+S: अंदर वाली side concave mirror है, वो light को इकट्ठा करती है और rays cross हो जाती हैं तो उल्टा दिखता है। बाहर convex है, वो फैला देती है, तो सीधा और छोटा दिखता है।
+A: The inner side of a spoon is a concave mirror. It brings light together, so the rays from a distant face cross and the image is inverted. The outer side is a convex mirror. It spreads light out, so the image is upright and small.
+G: अंदर की तरफ़ concave mirror; rays का एक-दूसरे को काटना; बाहर की तरफ़ convex mirror
