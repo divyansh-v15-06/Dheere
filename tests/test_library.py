@@ -250,6 +250,15 @@ def test_a_prepared_chapter_opens_without_sarvam(site, monkeypatch, tmp_path):
     assert site.get(f"/api/books/{second}/1-3/fig/2").status_code == 404
     other, _ = book(pdf(3, [("x", 1)]))
     assert not store.fill(*library.find(other, "1-3"))
+    monkeypatch.setattr(store, "PACK", tmp_path / "prepared.txt")  # the same chapter, sent to a host as one private file
+    store.PACK.write_text(store.pack())
+    monkeypatch.setattr(store, "PATH", tmp_path / "host.db")
+    assert store.unpack() == 1 and store.unpack() == 0
+    third, _ = book(data)
+    assert store.fill(*library.find(third, "1-3")) == "Heat"
+    monkeypatch.setattr(store, "PATH", tmp_path / "bad.db")
+    store.PACK.write_text("not a pack")
+    assert store.unpack() == 0
 
 
 def test_digital_library_opens_a_book_without_looking_for_chapters(site, monkeypatch, tmp_path):

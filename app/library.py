@@ -555,9 +555,17 @@ def name_in(text: str) -> str | None:
             return h
 
 
+def rename(here: Path, c: dict, name: str) -> None:
+    with _lock:
+        now = read(here / "book.json")
+        write(here / "book.json", now | {"chapters": [x | {"title": name} if x == c else x for x in now["chapters"]]})
+
+
 def read_chapter(id: str, key: str) -> None:
     here, book, c = find(id, key)
-    if store.fill(here, book, c):
+    if name := store.fill(here, book, c):
+        if book.get("how") == "whole" and c["title"] == book["title"]:
+            rename(here, c, name)
         return
     if c["to"] - c["from"] >= MAX_CHAPTER:
         raise Problem(f"यह chapter {MAX_CHAPTER} पन्नों से बड़ा है। \"Chapters ठीक करो\" से इसे छोटे हिस्सों में बाँटो।")
@@ -575,9 +583,7 @@ def read_chapter(id: str, key: str) -> None:
         raise Problem("इन पन्नों में पाठ नहीं मिला। \"Chapters ठीक करो\" से पन्ने जाँचो।")
     write(here / key / "chapter.json", {"lang": "hi" if hindi > .4 * (hindi + latin) else "en", "sections": sections, "exercises": exercises})
     if (book.get("how") == "whole" and c["title"] == book["title"] or re.fullmatch(r"Chapter \d+", c["title"]) or book["lang"] == "hi" and book.get("how") == "files" and not re.search(r"[\u0900-\u097F]", c["title"])) and (name := name_in(without_pictures(text))):
-        with _lock:  # a one-chapter PDF: its first heading is the chapter's name
-            now = read(here / "book.json")
-            write(here / "book.json", now | {"chapters": [x | {"title": name} if x == c else x for x in now["chapters"]]})
+        rename(here, c, name)  # a one-chapter PDF: its first heading is the chapter's name
     if sections:
         start((id, key, 0), make_section, id, key, 0)
 

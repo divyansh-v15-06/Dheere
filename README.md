@@ -2,6 +2,8 @@
 
 # Dheere
 
+**Live: https://dheere.onrender.com** (after a quiet spell, the first page can take a minute to wake)
+
 **The same textbook, first in Hindi, then slowly in English.**
 
 **They know the science. The page stopped speaking their language.** A student learns प्रतिरोध for years,
@@ -63,6 +65,8 @@ python -m app.pipeline page-hi.txt --id gharshan --title "Friction" --title-hi "
 Then open `http://localhost:8000/read.html?chapter=heat`. Publish only books whose licence allows it, and read the
 terms first: some open books forbid use with AI. Show the source with `--credit "Book" "https://..." "CC BY-SA 4.0"`.
 
+A lesson in your own words, with cards and interactive drawings, is one text file: see `data/lessons/electricity.txt` and `tools/open_lesson.py`.
+
 Add `--extract page.md` to save the text read from a PDF, correct it, and run the pipeline on that file. Corrections
 to the Hindi or English go in `data/corrections/<id>.json` and are kept every time the chapter is made again.
 
@@ -82,6 +86,9 @@ required. Run **one** copy only, and set:
 | `KEEPS_FILES` | `no` | Only on a host without a lasting disk: the pages then tell students that a book can go at any time |
 | `VISITOR_HEADER` | `x-real-ip` | The header in which the host puts the visitor's address. Without it, all visitors may share one limit |
 | `DAILY_LIMIT`, `DAILY_TOTAL` | `40`, `600` | Paid requests a day, for one visitor and for everyone |
+
+Chapters prepared in advance can go along privately. `python -m tools.pack` writes them to `private/prepared.txt`, which git ignores; give
+that file to the host as a secret file named `prepared.txt`. They open only for a student who uploads the same PDF.
 
 Try it on your computer first: `docker build -t dheere . && docker run --rm -p 8000:8000 --env-file .env dheere`
 
@@ -108,7 +115,7 @@ once; everything else is processed live by Sarvam. The database and the textbook
 
 ## Limits today
 
-- The *Resistance* sample was written by hand. In *Newton's Laws of Motion*, Sarvam wrote every level. 88 of its
+- *Electricity at Home* and *Resistance* are our own lessons, not taken from a textbook. In *Newton's Laws of Motion*, Sarvam wrote every level. 88 of its
   lines were then edited with Claude, an AI assistant, and are listed in `data/corrections/newton.json`. A Hindi reader
   has not checked the whole page yet.
 - Generated levels can still have a wrong word meaning or a stiff line. Someone should read them before a class does.

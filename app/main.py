@@ -8,7 +8,7 @@ from fastapi.responses import FileResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
-from . import catalog, library, prompts, sarvam, space
+from . import catalog, library, prompts, sarvam, space, store
 
 
 @asynccontextmanager
@@ -21,6 +21,7 @@ async def daily(_):
             except Exception:
                 logging.exception("could not delete old books")
             await asyncio.sleep(3600)
+    store.unpack()
     task = asyncio.create_task(clean())
     yield
     task.cancel()

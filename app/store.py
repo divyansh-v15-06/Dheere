@@ -3,12 +3,13 @@
 A student who adds a PDF we already prepared is recognised by the file's fingerprint, and those parts open at once.
 Parts that are not prepared yet are written by Sarvam, as for any other book.
 """
-import hashlib, json, os, sqlite3
+import base64, gzip, hashlib, json, logging, os, sqlite3
 from pathlib import Path
 
 from . import space
 
 PATH = Path(os.getenv("DHEERE_DB") or space.DATA / "private/dheere.db")
+PACK = Path(os.getenv("DHEERE_PACK") or "/etc/secrets/prepared.txt")  # the same chapters as one text file, for a host that only takes small private files
 TABLES = """
 CREATE TABLE IF NOT EXISTS chapter(id INTEGER PRIMARY KEY, sha TEXT UNIQUE NOT NULL, book TEXT NOT NULL, title TEXT NOT NULL, data TEXT NOT NULL, figures TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS part(chapter INTEGER NOT NULL REFERENCES chapter ON DELETE CASCADE, name TEXT NOT NULL, author TEXT NOT NULL, data TEXT NOT NULL, PRIMARY KEY(chapter, name));
@@ -71,15 +72,51 @@ def save(here: Path, book: dict, c: dict, author: str, parts: list[str]) -> None
         db.close()
 
 
-def fill(here: Path, book: dict, c: dict) -> bool:
-    """Put a prepared chapter into this student's book. False when we do not have it."""
-    if not PATH.exists() or not (sha := fingerprint(here, book, c)):
-        return False
+def pack() -> str:
+    """Every prepared chapter as text. Pictures from the books are left out: a chapter that needs them cannot be packed."""
     db = connect()
     try:
-        row = db.execute("SELECT id, data, figures FROM chapter WHERE sha=?", (sha,)).fetchone()
+        out = []
+        for id, sha, book, title, data in db.execute("SELECT id, sha, book, title, data FROM chapter").fetchall():
+            parts = db.execute("SELECT name, author, data FROM part WHERE chapter=?", (id,)).fetchall()
+            if any('"figure"' in p[2] for p in parts):
+                raise ValueError(f"{title} still shows the book's own pictures")
+            out.append({"sha": sha, "book": book, "title": title, "data": data, "parts": parts})
+        return base64.b64encode(gzip.compress(json.dumps(out, ensure_ascii=False).encode(), 9, mtime=0)).decode()
+    finally:
+        db.close()
+
+
+def unpack() -> int:
+    """Make the database from PACK when the host starts. Returns how many chapters came in; a bad file never stops the site."""
+    if PATH.exists() or not PACK.exists():
+        return 0
+    try:
+        chapters = json.loads(gzip.decompress(base64.b64decode("".join(PACK.read_text().split()), validate=True)))
+        db = connect()
+        try:
+            with db:
+                for c in chapters:
+                    id = db.execute("INSERT INTO chapter(sha, book, title, data, figures) VALUES(?,?,?,?,'{}')", (c["sha"], c["book"], c["title"], c["data"])).lastrowid
+                    db.executemany("INSERT INTO part VALUES(?,?,?,?)", [(id, *p) for p in c["parts"]])
+        finally:
+            db.close()
+        logging.getLogger("uvicorn.error").info("%d prepared chapters are ready", len(chapters))
+        return len(chapters)
+    except Exception:
+        logging.exception("the prepared chapters could not be read")
+        return 0
+
+
+def fill(here: Path, book: dict, c: dict) -> str | None:
+    """Put a prepared chapter into this student's book, and give its name. None when we do not have it."""
+    if not PATH.exists() or not (sha := fingerprint(here, book, c)):
+        return None
+    db = connect()
+    try:
+        row = db.execute("SELECT id, data, figures, title FROM chapter WHERE sha=?", (sha,)).fetchone()
         if not row:
-            return False
+            return None
         at = here / f"{c['from']}-{c['to']}"
         at.mkdir(exist_ok=True)
         for n, jpeg in db.execute("SELECT n, jpeg FROM figure WHERE chapter=?", (row[0],)):
@@ -93,6 +130,6 @@ def fill(here: Path, book: dict, c: dict) -> bool:
         tmp = at / "chapter.tmp"
         tmp.write_text(row[1], encoding="utf-8")
         tmp.replace(at / "chapter.json")  # last, because this file means "ready"
-        return True
+        return row[3]
     finally:
         db.close()
