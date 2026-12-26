@@ -121,6 +121,9 @@ def tidy_gloss(text: str) -> str:
     return re.sub(r"(\{[^{}]*\})\}+", r"\1", GLOSS.sub(fix, re.sub(r"\}{2,}", "}", text))).replace("।", ".").replace("..", ".")
 
 
+_ROMAN = re.compile(r"\b(?:chalo|hai|hain|karo|kare|karna|kya|kyun|nahi|nahin|aur|lekin|phir|agar|toh|yeh|woh|hota|hoti|wala|wali|isliye)\b", re.I)
+
+
 def language_problems(version: str, english: bool) -> list[str]:
     """A level must be in its own language. Prism only judges meaning, so it does not see this."""
     if odd := re.findall(r"[\u0600-\u06FF\u0980-\u0DFF\u0E00-\u0E7F\u3040-\u30FF\u4E00-\u9FFF]+", version):
@@ -138,6 +141,8 @@ def language_problems(version: str, english: bool) -> list[str]:
         return out
     if not _DEV.search(version):
         return ["this level must be in Hindi"]
+    if roman := _ROMAN.findall(version):
+        return [f"write these Hindi words in Devanagari: {', '.join(roman)}"]
     found = sorted(set(_EN_GRAMMAR.findall(version)))
     return [f"English grammar words in a Hindi sentence: {', '.join(found)}"] if found else []
 
