@@ -269,6 +269,30 @@ def test_digital_library_opens_a_book_without_looking_for_chapters(site, monkeyp
     catalog._seen.update(at=0.0)
 
 
+def test_written_parts_get_cards_and_our_own_drawings():
+    from tools import stored
+    part = {"paras": [["# 1.1 HEAT", "Why is it hot?"], ["\u27e61\u27e7"], ["It is hot.", "Q = It"]]}
+    text = """:: ask
+यह गर्म क्यों है?
+यह hot क्यों है?
+Why is it {hot|गर्म}?
+
+:: draw ohm
+:: idea
+यह गर्म है।
+यह hot है।
+It is {hot|गर्म}.
+
+X: 1
+I: Q=charge,Q
+H: 1.1 HEAT | गर्मी | Heat | Heat"""
+    page, wrong = stored.build(part, text, {})
+    assert not wrong and page["ink"] == {"Q": ["charge", "Q"]}
+    assert [[next(iter(s)) for s in p] for p in page["paragraphs"]] == [["heading"], ["block", "levels"], ["drawing"], ["block", "levels", "formula"]]
+    assert page["paragraphs"][0][0]["names"] == ["गर्मी", "Heat", "Heat"] and page["paragraphs"][1][0] == {"block": "ask"}
+    assert any("no such drawing" in w for w in stored.build(part, text.replace("draw ohm", "draw cat"), {})[1])
+
+
 def test_the_band_over_a_chapter_and_wrong_captions_are_left_out(tmp_path):
     import base64
     img = lambda w, h: "![Image](data:image/jpeg;base64," + base64.b64encode(b"\xff\xd8\xff\xc0\x00\x11\x08" + h.to_bytes(2, "big") + w.to_bytes(2, "big") + b"\x03" + b"\0" * 12).decode() + ")"
