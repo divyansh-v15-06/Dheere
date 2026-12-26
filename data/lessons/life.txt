@@ -1,0 +1,158 @@
+id: life
+title: Who Works While You Sleep?
+title_hi: तुम सोते हो, तो कौन जागता है?
+subject: Science
+class: 10
+ours: yes
+
+# The house is asleep | पूरा घर सो रहा है | पूरा house asleep है | The house is asleep
+
+It is midnight, and Ravi's little sister Guddi is fast asleep.
+आधी रात है, और रवि की छोटी बहन गुड्डी गहरी नींद में है।
+Midnight है, और रवि की little sister गुड्डी fast asleep है।
+It is {midnight|आधी रात}. Ravi's little sister Guddi is in deep sleep.
+
+She is not running, eating or talking, yet her chest rises and falls.
+वह न दौड़ रही है, न खा रही है, न बोल रही है, फिर भी उसका सीना ऊपर-नीचे हो रहा है।
+वह न run कर रही है, न eat, न talk, फिर भी उसका chest rise और fall हो रहा है।
+She is not running, eating or talking. But her {chest|सीना} still goes up and down.
+
+:: ask
+If she is resting, what is still working inside her?
+वह आराम कर रही है, तो उसके अंदर काम कौन कर रहा है?
+वह rest कर रही है, तो उसके inside अभी भी क्या work कर रहा है?
+She is {resting|आराम कर रही}. So what is still working inside her?
+
+:: idea
+The jobs that keep a living thing alive, even at rest, are called life processes.
+जो काम किसी जीव को ज़िंदा रखते हैं, आराम में भी, उन्हें life processes कहते हैं।
+जो jobs living thing को alive रखती हैं, rest में भी, उन्हें life processes कहते हैं।
+Some jobs keep a living thing {alive|ज़िंदा}, even at rest. They are called life {processes|प्रक्रम}.
+
+:: text
+There are four big ones: getting food, getting energy from it, carrying things around and throwing out waste.
+बड़े काम चार हैं: खाना जुटाना, उससे energy निकालना, चीज़ें इधर-उधर पहुँचाना और गंदगी बाहर फेंकना।
+Big jobs four हैं: food लेना, उससे energy निकालना, things को carry करना और waste को throw out करना।
+There are four big ones: getting food, getting energy from it, {carrying|पहुँचाना} things around and throwing out {waste|गंदगी}.
+
+# The kitchen in a leaf | पत्ती की रसोई | Leaf का kitchen | The kitchen in a leaf
+
+The neem tree outside the window does not eat roti, because it makes its own food.
+खिड़की के बाहर वाला नीम रोटी नहीं खाता, क्योंकि वह अपना खाना ख़ुद बनाता है।
+Window के outside वाला neem tree रोटी नहीं eat करता, क्योंकि वह own food बनाता है।
+The neem tree outside the window does not eat roti. It makes its own food.
+
+:: draw leafwork
+:: idea
+In photosynthesis, green leaves use sunlight, water and carbon dioxide to make glucose, and oxygen is released.
+Photosynthesis में हरी पत्तियाँ धूप, पानी और carbon dioxide से glucose बनाती हैं, और oxygen बाहर निकलती है।
+Photosynthesis में green leaves, sunlight, water और carbon dioxide को use करके glucose बनाती हैं, और oxygen release होती है।
+In {photosynthesis|प्रकाश संश्लेषण}, green leaves use sunlight, water and carbon dioxide to make glucose. Oxygen comes out.
+
+:: draw stomata
+:: text
+Carbon dioxide enters through tiny pores called stomata, which can open and close.
+Carbon dioxide पत्ती के बहुत छोटे छेदों से अंदर आती है। इन्हें stomata कहते हैं, और ये खुल और बंद हो सकते हैं।
+Carbon dioxide tiny pores से enter करती है, जिन्हें stomata कहते हैं। ये open और close हो सकते हैं।
+Carbon dioxide goes in through {tiny|बहुत छोटे} {pores|छेद} called stomata. They can open and close.
+
+# Where did Guddi's roti go? | गुड्डी की रोटी कहाँ गई? | गुड्डी की roti कहाँ गई? | Where did Guddi's roti go?
+
+Guddi cannot make food like the neem tree, so she ate two rotis for dinner.
+गुड्डी नीम की तरह खाना नहीं बना सकती, इसलिए उसने रात को दो रोटियाँ खाईं।
+गुड्डी neem tree की तरह food नहीं बना सकती, इसलिए उसने dinner में two rotis खाईं।
+Guddi cannot make food like the neem tree. So she ate two rotis for dinner.
+
+:: draw foodpath
+:: idea
+Digestion breaks big food molecules into small ones that can pass into the blood.
+पाचन खाने के बड़े molecules को इतने छोटे टुकड़ों में तोड़ता है कि वे ख़ून में जा सकें।
+Digestion big food molecules को small molecules में break करता है, ताकि वे blood में pass हो सकें।
+{Digestion|पाचन} breaks big food molecules into small ones. The small ones can go into the blood.
+
+:: text
+The small intestine is lined with millions of finger-like villi, so it has a huge surface to absorb food.
+छोटी आँत के अंदर उँगली जैसे लाखों villi होते हैं। इसलिए खाना सोखने के लिए उसके पास बहुत बड़ी सतह होती है।
+Small intestine के inside millions of finger-like villi होते हैं, इसलिए food absorb करने के लिए huge surface मिलती है।
+The small intestine has millions of {villi|दीर्घरोम} inside, like tiny fingers. So it has a very large {surface|सतह} to {absorb|सोखना} food.
+
+# Why does her chest move? | सीना क्यों हिल रहा है? | Chest move क्यों हो रहा है? | Why does her chest move?
+
+:: draw lungs
+Each breath brings oxygen into the tiny air sacs of the lungs, called alveoli, and takes carbon dioxide out.
+हर साँस फेफड़ों की नन्ही थैलियों, यानी alveoli, तक oxygen लाती है और carbon dioxide बाहर ले जाती है।
+Each breath lungs की tiny air sacs, यानी alveoli, में oxygen लाती है और carbon dioxide को out ले जाती है।
+Each {breath|साँस} brings oxygen into tiny bags in the lungs, called {alveoli|कूपिकाएँ}. It also takes carbon dioxide out.
+
+:: idea
+Breathing is only moving air; respiration is getting energy from glucose inside the cells.
+साँस लेना सिर्फ़ हवा का आना-जाना है। Respiration है cells के अंदर glucose से energy निकालना।
+Breathing सिर्फ़ air का move करना है। Respiration है cells के inside glucose से energy लेना।
+Breathing only moves air. {Respiration|श्वसन} is getting energy from glucose inside the cells.
+
+:: draw glucose
+:: text
+The energy is stored in a small molecule called ATP, and the cells spend it like money.
+यह energy एक छोटे molecule में जमा होती है, जिसे ATP कहते हैं, और cells इसे पैसों की तरह ख़र्च करती हैं।
+यह energy ATP नाम के small molecule में store होती है, और cells इसे money की तरह spend करती हैं।
+The energy is {stored|जमा} in a small molecule called ATP. The cells {spend|ख़र्च करना} it like money.
+
+# The delivery system | पहुँचाने वाली व्यवस्था | Body का delivery system | The delivery system
+
+Put your hand on your chest, and you can feel the pump that never takes a holiday.
+अपना हाथ सीने पर रखो। वह pump महसूस होगा, जो कभी छुट्टी नहीं लेता।
+अपना hand chest पर रखो। वह pump feel होगा, जो कभी holiday नहीं लेता।
+Put your hand on your chest. You can {feel|महसूस करना} the pump that never takes a holiday.
+
+:: draw heart
+:: idea
+In one full round, blood passes through the human heart twice, and this is called double circulation.
+एक पूरे चक्कर में ख़ून इंसान के heart से दो बार गुज़रता है। इसे double circulation कहते हैं।
+One full round में blood, human heart से twice pass होता है। इसे double circulation कहते हैं।
+In one full round, blood goes through the human heart {twice|दो बार}. This is called double {circulation|परिसंचरण}.
+
+:: text
+The two sides are kept apart, so blood rich in oxygen does not mix with blood low in oxygen.
+दोनों हिस्से अलग रहते हैं, ताकि ज़्यादा oxygen वाला ख़ून कम oxygen वाले ख़ून में न मिले।
+Two sides apart रहती हैं, ताकि oxygen-rich blood, low oxygen वाले blood से mix न हो।
+The two sides are {apart|अलग}. So blood rich in oxygen does not mix with blood low in oxygen.
+
+:: draw xylem
+The neem has no heart, so xylem carries water up and phloem carries food to every part.
+नीम के पास heart नहीं है। उसमें xylem पानी ऊपर ले जाता है, और phloem खाना हर हिस्से तक पहुँचाता है।
+Neem के पास heart नहीं है, इसलिए xylem water को ऊपर carry करता है और phloem food को every part तक।
+The neem has no heart. {Xylem|जाइलम} carries water up, and {phloem|फ्लोएम} carries food to every part.
+
+# Taking out the rubbish | कचरा बाहर करना | Waste को बाहर करना | Taking out the rubbish
+
+:: draw kidney
+:: idea
+The kidneys filter the blood, send the useful things back and remove wastes such as urea as urine.
+Kidneys ख़ून को छानती हैं, काम की चीज़ें लौटा देती हैं, और urea जैसी गंदगी को urine बनाकर बाहर करती हैं।
+Kidneys blood को filter करती हैं, useful things को वापस भेजती हैं, और urea जैसे wastes को urine में remove करती हैं।
+The {kidneys|गुर्दे} {filter|छानना} the blood and send the useful things back. They remove wastes such as urea in {urine|मूत्र}.
+
+:: text
+Plants have no kidneys; they store some wastes in old leaves, which then fall off.
+पौधों में kidneys नहीं होतीं। वे कुछ गंदगी पुरानी पत्तियों में जमा करते हैं, जो बाद में झड़ जाती हैं।
+Plants में kidneys नहीं होतीं। वे some wastes को old leaves में store करते हैं, जो बाद में fall off हो जाती हैं।
+Plants have no kidneys. They {store|जमा करना} some wastes in old leaves, and then these leaves fall.
+
+# The night shift | रात की ड्यूटी | Night shift | The night shift
+
+So Guddi is asleep, but her lungs, heart, kidneys and cells are all on duty.
+तो गुड्डी सो रही है, पर उसके फेफड़े, heart, kidneys और cells सब ड्यूटी पर हैं।
+तो गुड्डी asleep है, पर उसके lungs, heart, kidneys और cells सब on duty हैं।
+So Guddi is {asleep|सोई हुई}. But her lungs, heart, kidneys and cells are all {on duty|काम पर}.
+
+:: idea
+Even a sleeping body needs energy, because it must repair and maintain itself all the time.
+सोते हुए शरीर को भी energy चाहिए, क्योंकि उसे हर समय अपनी मरम्मत और देखभाल करनी होती है।
+Sleeping body को भी energy need होती है, क्योंकि उसे हर time अपना repair और maintenance करना होता है।
+A sleeping body needs energy too. It must {repair|मरम्मत करना} itself and take care of itself all the time.
+
+W: tiny=बहुत छोटे; released=बाहर निकली; huge=बहुत बड़ी; maintain=ठीक हालत में रखना; yet=फिर भी
+Q: Why does your body need energy even when you are sleeping? | सोते समय भी शरीर को energy क्यों चाहिए?
+S: सोते समय भी heart चलता है और साँस चलती है। शरीर अपनी मरम्मत भी करता है, इसलिए energy चाहिए।
+A: Even when we sleep, life processes do not stop. The heart pumps blood, the lungs move air and the body repairs itself. All this work needs energy.
+G: heart और साँस का चलते रहना; शरीर की मरम्मत; इन कामों में energy लगना

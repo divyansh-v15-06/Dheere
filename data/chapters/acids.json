@@ -1,0 +1,560 @@
+{
+ "id": "acids",
+ "title": "The Yellow Stain That Turned Red",
+ "title_hi": "हल्दी का दाग़ लाल क्यों हुआ?",
+ "subject": "Science",
+ "class": "10",
+ "ours": "yes",
+ "paragraphs": [
+  [
+   {
+    "heading": "A stain on a white shirt",
+    "names": [
+     "सफ़ेद shirt पर एक दाग़",
+     "White shirt पर एक stain",
+     "A stain on a white shirt"
+    ]
+   }
+  ],
+  [
+   {
+    "levels": [
+     "मीना की सफ़ेद school shirt पर दाल गिर गई, और हल्दी का पीला दाग़ लग गया।",
+     "मीना की white school shirt पर दाल spill हुई, और turmeric का yellow stain लग गया।",
+     "Meena {spills|गिराती है} dal on her white school shirt. The turmeric leaves a yellow {stain|दाग़}.",
+     "Meena spills dal on her white school shirt. The turmeric leaves a yellow stain.",
+     "Meena spills dal on her white school shirt, and the turmeric leaves a yellow stain."
+    ]
+   }
+  ],
+  [
+   {
+    "levels": [
+     "वह उस पर साबुन रगड़ती है, और पीला दाग़ अचानक लाल हो जाता है।",
+     "वह उस पर soap rub करती है, और yellow stain suddenly red हो जाता है।",
+     "She {rubs|रगड़ती है} soap on it. The yellow stain {suddenly|अचानक} turns red.",
+     "She rubs soap on it. The yellow stain suddenly turns red.",
+     "She rubs soap on it, and the yellow stain suddenly turns red."
+    ]
+   }
+  ],
+  [
+   {
+    "block": "ask"
+   },
+   {
+    "levels": [
+     "क्या साबुन ने दाग़ और बिगाड़ दिया?",
+     "क्या soap ने stain को worse कर दिया?",
+     "Did the soap make the stain {worse|और ख़राब}?",
+     "Did the soap make the stain worse?",
+     "Did the soap make the stain worse?"
+    ]
+   }
+  ],
+  [
+   {
+    "drawing": "haldi"
+   }
+  ],
+  [
+   {
+    "block": "ask"
+   },
+   {
+    "levels": [
+     "उसकी दादी उस पर नींबू निचोड़ती हैं, और दाग़ फिर से पीला हो जाता है।",
+     "उसकी grandmother उस पर lemon squeeze करती हैं, और stain फिर yellow हो जाता है।",
+     "Her grandmother {squeezes|निचोड़ती हैं} a lemon on it. The stain is yellow again.",
+     "Her grandmother squeezes a lemon on it. The stain is yellow again.",
+     "Her grandmother squeezes a lemon on it, and the stain is yellow again."
+    ]
+   }
+  ],
+  [
+   {
+    "heading": "Two families",
+    "names": [
+     "दो परिवार",
+     "Two families",
+     "Two families"
+    ]
+   }
+  ],
+  [
+   {
+    "block": "idea"
+   },
+   {
+    "levels": [
+     "नींबू, दही और इमली खट्टे लगते हैं, क्योंकि इनमें acid होता है।",
+     "Lemon juice, curd और tamarind sour लगते हैं, क्योंकि इनमें acids होते हैं।",
+     "Lemon juice, curd and {tamarind|इमली} taste {sour|खट्टा}. This is because they have acids in them.",
+     "Lemon juice, curd and tamarind taste sour. This is because they have acids in them.",
+     "Lemon juice, curd and tamarind taste sour because they contain acids."
+    ]
+   }
+  ],
+  [
+   {
+    "block": "idea"
+   },
+   {
+    "levels": [
+     "साबुन और खाने का सोडा दूसरे परिवार के हैं, जिसे bases कहते हैं।",
+     "Soap और baking soda दूसरी family के हैं, जिसे bases कहते हैं।",
+     "Soap and baking soda {belong to|का हिस्सा हैं} the other family. They are called {bases|क्षार}.",
+     "Soap and baking soda belong to the other family. They are called bases.",
+     "Soap and baking soda belong to the other family, called bases."
+    ]
+   }
+  ],
+  [
+   {
+    "levels": [
+     "कोई chemical किस परिवार का है, यह जानने के लिए उसे कभी मत चखना।",
+     "कोई chemical किस family का है, यह find करने के लिए उसे कभी taste मत करना।",
+     "Never {taste|चखना} a chemical to find out its family.",
+     "Never taste a chemical to find out its family.",
+     "Never taste a chemical to find out which family it belongs to."
+    ]
+   }
+  ],
+  [
+   {
+    "drawing": "litmus"
+   }
+  ],
+  [
+   {
+    "levels": [
+     "इसकी जगह हम indicator काम में लेते हैं, यानी ऐसा पदार्थ जो acid या base में अपना रंग बदल ले।",
+     "इसकी जगह हम indicator use करते हैं, यानी ऐसा substance जो acid या base में colour change करता है।",
+     "We use an {indicator|सूचक} instead. It is a {substance|पदार्थ} that changes colour in an acid or a base.",
+     "We use an indicator instead. It is a substance that changes colour in an acid or a base.",
+     "Instead, we use an indicator, a substance that changes colour in an acid or a base."
+    ]
+   }
+  ],
+  [
+   {
+    "levels": [
+     "तो हल्दी भी एक indicator है, और इसीलिए मीना के दाग़ का रंग बदला।",
+     "तो turmeric भी एक indicator है, और इसीलिए मीना के stain का colour change हुआ।",
+     "So turmeric is an indicator too. That is why the colour of Meena's stain changed.",
+     "So turmeric is an indicator too. That is why the colour of Meena's stain changed.",
+     "So turmeric is an indicator too, and that is why Meena's stain changed colour."
+    ]
+   }
+  ],
+  [
+   {
+    "heading": "What acids do",
+    "names": [
+     "Acids क्या करते हैं",
+     "Acids क्या करते हैं",
+     "What acids do"
+    ]
+   }
+  ],
+  [
+   {
+    "drawing": "acidmetal"
+   }
+  ],
+  [
+   {
+    "levels": [
+     "Acid कई metals से reaction करके salt और hydrogen gas बनाता है।",
+     "Acid many metals से react करके salt और hydrogen gas form करता है।",
+     "An acid reacts with many metals. It makes a {salt|लवण} and hydrogen gas.",
+     "An acid reacts with many metals. It makes a salt and hydrogen gas.",
+     "An acid reacts with many metals to form a salt and hydrogen gas."
+    ]
+   }
+  ],
+  [
+   {
+    "formula": "Zn + H₂SO₄ → ZnSO₄ + H₂"
+   }
+  ],
+  [
+   {
+    "levels": [
+     "इसीलिए दही और अचार को copper या पीतल के बर्तन में नहीं रखना चाहिए।",
+     "इसीलिए curd और pickles को copper या brass के pots में नहीं रखना चाहिए।",
+     "This is why we should not keep curd and {pickles|अचार} in copper or {brass|पीतल} pots.",
+     "This is why we should not keep curd and pickles in copper or brass pots.",
+     "This is why curd and pickles should not be kept in copper or brass pots."
+    ]
+   }
+  ],
+  [
+   {
+    "levels": [
+     "Acid खाने के सोडे से मिलकर salt, पानी और carbon dioxide बनाता है। इसीलिए बुलबुले उठते हैं।",
+     "Acid baking soda से react करके salt, water और carbon dioxide देता है। इसीलिए bubbles दिखते हैं।",
+     "An acid reacts with baking soda and gives a salt, water and carbon dioxide. So you see {bubbles|बुलबुले}.",
+     "An acid reacts with baking soda and gives a salt, water and carbon dioxide. So you see bubbles.",
+     "An acid reacts with baking soda to give a salt, water and carbon dioxide, so you see bubbles."
+    ]
+   }
+  ],
+  [
+   {
+    "heading": "The secret is in water",
+    "names": [
+     "राज़ पानी में है",
+     "Secret water में है",
+     "The secret is in water"
+    ]
+   }
+  ],
+  [
+   {
+    "drawing": "acidion"
+   }
+  ],
+  [
+   {
+    "block": "idea"
+   },
+   {
+    "levels": [
+     "पानी में acid, hydrogen ions देता है, और sodium hydroxide जैसा base, hydroxide ions।",
+     "Water में acid hydrogen ions देता है, और sodium hydroxide जैसा base hydroxide ions देता है।",
+     "In water, an acid gives hydrogen {ions|आयन}. A base such as sodium hydroxide gives hydroxide ions.",
+     "In water, an acid gives hydrogen ions. A base such as sodium hydroxide gives hydroxide ions.",
+     "In water, an acid gives hydrogen ions and a base such as sodium hydroxide gives hydroxide ions."
+    ]
+   }
+  ],
+  [
+   {
+    "levels": [
+     "पानी न हो, तो ये ions अलग नहीं होते। इसीलिए सूखी hydrogen chloride gas सूखे litmus का रंग नहीं बदलती।",
+     "Water के बिना ये ions separate नहीं होते। इसीलिए dry hydrogen chloride gas dry litmus को change नहीं करती।",
+     "Without water, these ions do not {separate|अलग होना}. So dry hydrogen chloride gas does not change dry litmus.",
+     "Without water, these ions do not separate. So dry hydrogen chloride gas does not change dry litmus.",
+     "Without water, these ions do not separate, so dry hydrogen chloride gas does not change dry litmus."
+    ]
+   }
+  ],
+  [
+   {
+    "block": "idea"
+   },
+   {
+    "levels": [
+     "हमेशा acid को धीरे-धीरे पानी में डालो, पानी को acid में कभी नहीं, क्योंकि बहुत गर्मी निकलती है।",
+     "Always acid को slowly water में add करो, water को acid में कभी नहीं, क्योंकि बहुत heat release होती है।",
+     "Always add acid {slowly|धीरे-धीरे} to water. Never add water to acid, because a lot of heat comes out.",
+     "Always add acid slowly to water. Never add water to acid, because a lot of heat comes out.",
+     "Always add acid slowly to water and never water to acid, because a lot of heat is released."
+    ]
+   }
+  ],
+  [
+   {
+    "heading": "They cancel each other",
+    "names": [
+     "दोनों एक-दूसरे को काट देते हैं",
+     "दोनों एक-दूसरे को cancel करते हैं",
+     "They cancel each other"
+    ]
+   }
+  ],
+  [
+   {
+    "drawing": "neutral"
+   }
+  ],
+  [
+   {
+    "block": "idea"
+   },
+   {
+    "levels": [
+     "जब acid और base मिलकर salt और पानी बनाएँ, तो उसे neutralisation कहते हैं।",
+     "जब acid और base react करके salt और water देते हैं, तो उसे neutralisation कहते हैं।",
+     "An acid and a base react and give a salt and water. This is called {neutralisation|उदासीनीकरण}.",
+     "An acid and a base react and give a salt and water. This is called neutralisation.",
+     "When an acid and a base react to give a salt and water, it is called neutralisation."
+    ]
+   },
+   {
+    "formula": "HCl + NaOH → NaCl + H₂O"
+   }
+  ],
+  [
+   {
+    "levels": [
+     "यहाँ बना salt वही नमक है, जो मीना की दाल में है।",
+     "यहाँ बना salt, common salt है, वही जो मीना की दाल में है।",
+     "The salt here is {common salt|खाने का नमक}. It is the same salt that is in Meena's dal.",
+     "The salt here is common salt. It is the same salt that is in Meena's dal.",
+     "The salt made here is common salt, the same salt that is in Meena's dal."
+    ]
+   }
+  ],
+  [
+   {
+    "heading": "How strong is it?",
+    "names": [
+     "कितना तेज़ है?",
+     "कितना strong है?",
+     "How strong is it?"
+    ]
+   }
+  ],
+  [
+   {
+    "drawing": "phscale"
+   }
+  ],
+  [
+   {
+    "block": "idea"
+   },
+   {
+    "levels": [
+     "pH की पट्टी आम तौर पर 0 से 14 तक होती है: 7 से नीचे acidic, 7 पर neutral, और 7 से ऊपर basic।",
+     "pH scale usually 0 से 14 तक होता है: 7 से below acidic, 7 पर neutral, और 7 से above basic।",
+     "The pH scale {usually|आम तौर पर} goes from 0 to 14: {below|नीचे} 7 is acidic, 7 is neutral and {above|ऊपर} 7 is basic.",
+     "The pH scale usually goes from 0 to 14: below 7 is acidic, 7 is neutral and above 7 is basic.",
+     "The pH scale usually runs from 0 to 14: below 7 is acidic, 7 is neutral and above 7 is basic."
+    ]
+   }
+  ],
+  [
+   {
+    "levels": [
+     "छोटा-सा बदलाव भी बड़ा है, क्योंकि एक कदम नीचे जाने पर hydrogen ions दस गुना हो जाते हैं।",
+     "Small change भी matter करता है, क्योंकि one step down जाने पर hydrogen ions ten times हो जाते हैं।",
+     "A small change {matters|मायने रखता है}. One step down means ten times more hydrogen ions.",
+     "A small change matters. One step down means ten times more hydrogen ions.",
+     "A small change matters, because one step down means ten times more hydrogen ions."
+    ]
+   }
+  ],
+  [
+   {
+    "drawing": "acidity"
+   }
+  ],
+  [
+   {
+    "levels": [
+     "हमारा पेट खाना पचाने के लिए acid बनाता है, और जलन हो तो antacid फ़ालतू acid को काट देता है।",
+     "हमारा stomach food digest करने के लिए acid use करता है, और pain हो तो antacid extra acid को cancel करता है।",
+     "Our stomach uses acid to {digest|पचाना} food. When it hurts, an {antacid|अम्ल-रोधी दवा} cancels the extra acid.",
+     "Our stomach uses acid to digest food. When it hurts, an antacid cancels the extra acid.",
+     "Our stomach uses acid to digest food, and an antacid cancels the extra acid when it hurts."
+    ]
+   }
+  ],
+  [
+   {
+    "levels": [
+     "मुँह का pH 5.5 से नीचे चला जाए, तो दाँतों की ऊपरी परत घिसने लगती है।",
+     "Mouth का pH 5.5 से below हो जाए, तो tooth enamel wear away होने लगता है।",
+     "Tooth {enamel|दाँत की ऊपरी परत} starts to {wear away|घिसना} when the pH in the mouth goes below 5.5.",
+     "Tooth enamel starts to wear away when the pH in the mouth goes below 5.5.",
+     "Tooth enamel starts to wear away when the pH in the mouth falls below 5.5."
+    ]
+   }
+  ],
+  [
+   {
+    "heading": "Salt is a hard worker",
+    "names": [
+     "नमक बड़े काम का है",
+     "Salt बहुत useful है",
+     "Salt is a hard worker"
+    ]
+   }
+  ],
+  [
+   {
+    "levels": [
+     "Factory में नमक से खाने का सोडा, कपड़े धोने का सोडा और bleaching powder बनाते हैं।",
+     "Factories common salt को use करके baking soda, washing soda और bleaching powder बनाती हैं।",
+     "{Factories|कारख़ाने} use common salt to make baking soda, washing soda and bleaching powder.",
+     "Factories use common salt to make baking soda, washing soda and bleaching powder.",
+     "Factories use common salt to make baking soda, washing soda and bleaching powder."
+    ]
+   }
+  ],
+  [
+   {
+    "drawing": "crystal"
+   }
+  ],
+  [
+   {
+    "levels": [
+     "कुछ salts के crystals के अंदर पानी छुपा होता है, और नीले copper sulphate को गर्म करने पर वह निकल जाता है।",
+     "Some salts अपने crystals के inside water hold करते हैं, और blue copper sulphate को heat करने पर यह water निकल जाता है।",
+     "Some salts {hold|रखते हैं} water inside their {crystals|क्रिस्टल}. When we heat blue copper sulphate, this water goes out.",
+     "Some salts hold water inside their crystals. When we heat blue copper sulphate, this water goes out.",
+     "Some salts hold water inside their crystals, and heating blue copper sulphate drives this water out."
+    ]
+   }
+  ],
+  [
+   {
+    "heading": "Back to the shirt",
+    "names": [
+     "वापस shirt पर",
+     "वापस shirt पर",
+     "Back to the shirt"
+    ]
+   }
+  ],
+  [
+   {
+    "block": "idea"
+   },
+   {
+    "levels": [
+     "साबुन base है, इसलिए उसने हल्दी को लाल किया। नींबू में acid है, इसलिए उसने पीला रंग लौटा दिया।",
+     "Soap basic है, इसलिए उसने turmeric को red किया। Lemon acidic है, इसलिए वह yellow colour वापस लाया।",
+     "Soap is basic, so it turned the turmeric red. The lemon is acidic, so it {brought|लाया} the yellow back.",
+     "Soap is basic, so it turned the turmeric red. The lemon is acidic, so it brought the yellow back.",
+     "Soap is basic, so it turned the turmeric red; the lemon is acidic, so it brought the yellow back."
+    ]
+   }
+  ],
+  [
+   {
+    "levels": [
+     "मीना ने shirt ख़राब नहीं की। उसने तो उस पर science का एक experiment कर डाला।",
+     "मीना ने shirt spoil नहीं की। उसने उस पर एक science experiment किया।",
+     "Meena did not {spoil|ख़राब करना} her shirt. She did a science experiment on it.",
+     "Meena did not spoil her shirt. She did a science experiment on it.",
+     "Meena did not spoil her shirt; she did a science experiment on it."
+    ]
+   }
+  ]
+ ],
+ "glossary": {
+  "contain": "में है",
+  "released": "निकली",
+  "falls": "गिरता है",
+  "form": "बनाना",
+  "spills": "गिराती है",
+  "stain": "दाग़",
+  "rubs": "रगड़ती है",
+  "suddenly": "अचानक",
+  "worse": "और ख़राब",
+  "squeezes": "निचोड़ती हैं",
+  "tamarind": "इमली",
+  "sour": "खट्टा",
+  "belong to": "का हिस्सा हैं",
+  "bases": "क्षार",
+  "taste": "चखना",
+  "indicator": "सूचक",
+  "substance": "पदार्थ",
+  "salt": "लवण",
+  "pickles": "अचार",
+  "brass": "पीतल",
+  "bubbles": "बुलबुले",
+  "ions": "आयन",
+  "separate": "अलग होना",
+  "slowly": "धीरे-धीरे",
+  "neutralisation": "उदासीनीकरण",
+  "common salt": "खाने का नमक",
+  "usually": "आम तौर पर",
+  "below": "नीचे",
+  "above": "ऊपर",
+  "matters": "मायने रखता है",
+  "digest": "पचाना",
+  "antacid": "अम्ल-रोधी दवा",
+  "enamel": "दाँत की ऊपरी परत",
+  "wear away": "घिसना",
+  "Factories": "कारख़ाने",
+  "hold": "रखते हैं",
+  "crystals": "क्रिस्टल",
+  "brought": "लाया",
+  "spoil": "ख़राब करना"
+ },
+ "check": [
+  "spills",
+  "squeezes",
+  "taste",
+  "pickles",
+  "separate",
+  "common salt",
+  "antacid",
+  "crystals"
+ ],
+ "recall": [
+  {
+   "text": "Meena ___ dal on her white school shirt, and the turmeric leaves a yellow stain.",
+   "word": "spills",
+   "options": [
+    "गिराती है",
+    "अचानक",
+    "दाग़"
+   ],
+   "answer": 0
+  },
+  {
+   "text": "Lemon juice, curd and ___ taste sour because they contain acids.",
+   "word": "tamarind",
+   "options": [
+    "का हिस्सा हैं",
+    "इमली",
+    "चखना"
+   ],
+   "answer": 1
+  },
+  {
+   "text": "This is why curd and ___ should not be kept in copper or brass pots.",
+   "word": "pickles",
+   "options": [
+    "बुलबुले",
+    "आयन",
+    "अचार"
+   ],
+   "answer": 2
+  },
+  {
+   "text": "When an acid and a base react to give a salt and water, it is called ___.",
+   "word": "neutralisation",
+   "options": [
+    "उदासीनीकरण",
+    "खाने का नमक",
+    "आम तौर पर"
+   ],
+   "answer": 0
+  },
+  {
+   "text": "Tooth enamel starts to ___ when the pH in the mouth falls below 5.5.",
+   "word": "wear away",
+   "options": [
+    "कारख़ाने",
+    "घिसना",
+    "क्रिस्टल"
+   ],
+   "answer": 1
+  }
+ ],
+ "question": {
+  "en": "Why does a turmeric stain turn red with soap and yellow again with lemon juice?",
+  "hi": "हल्दी का दाग़ साबुन से लाल और नींबू से फिर पीला क्यों हो जाता है?",
+  "sample": {
+   "said": "हल्दी एक indicator है। साबुन base है, तो वह लाल हो जाती है, और नींबू में acid है, तो फिर पीली हो जाती है।",
+   "exam_english": "Turmeric is an indicator, so its colour depends on whether it meets an acid or a base. Soap is basic, so it turns the turmeric red. Lemon juice is acidic, so the stain becomes yellow again.",
+   "got": [
+    "हल्दी एक indicator है",
+    "साबुन base है",
+    "नींबू में acid है"
+   ],
+   "missed": [],
+   "fix": ""
+  }
+ },
+ "ink": {},
+ "dressed": true
+}

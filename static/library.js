@@ -18,6 +18,8 @@ const ART = {
   spoon: '<ellipse cx="50" cy="22" rx="19" ry="25"/><path d="M50 47v18M41 30a4 4 0 0 0 0-1M59 30a4 4 0 0 0 0-1M41 14q9-7 18 0"/>',
   eye: '<path d="M6 34Q50-10 94 34 50 78 6 34z"/><circle cx="50" cy="34" r="15"/><circle cx="50" cy="34" r="5"/>',
   fan: '<circle cx="50" cy="34" r="6"/><path d="M50 28C40 8 56-4 66 4 70 16 58 24 54 30M56 37c22-6 32 8 24 18-12 4-22-6-27-12M45 38C30 56 14 50 14 38c8-10 22-8 30-5"/>',
+  shirt: '<path d="M36 6L14 20l8 16 10-5v33h36V31l10 5 8-16L64 6q-14 12-28 0zM44 36q6-8 12 0t-2 12-10-2 0-10"/>',
+  heart: '<path d="M50 62C20 42 16 28 20 18c6-14 24-12 30 2 6-14 24-16 30-2 4 10 0 24-30 44zM10 38h22l6-10 8 20 6-10h38"/>',
   leaf: '<path d="M20 58C16 26 40 6 80 8c2 38-20 58-52 46M14 66c10-20 26-34 46-42M36 42l2-16M48 32l18 0"/>',
   maths: '<path d="M10 60h80M14 64V6M14 56C34 56 40 12 84 10M60 60V22M52 60a10 10 0 0 1 8-8"/>',
 };
@@ -34,6 +36,8 @@ const pick = (s, list) => list[[...s].reduce((n, c) => n + c.codePointAt(0), 0) 
 /* ---------- the shelf ---------- */
 const LESSONS = [ // our own lessons: no PDF needed
   { title: "बारिश में छूटी साइकिल", sub: "Chemical Reactions", art: "flask", color: "#a8324f", href: "read.html?chapter=reactions", tall: .5 },
+  { title: "हल्दी का दाग़ लाल क्यों हुआ?", sub: "Acids and Bases", art: "shirt", color: "#b0641a", href: "read.html?chapter=acids", tall: .6 },
+  { title: "तुम सोते हो, तो कौन जागता है?", sub: "Life Processes", art: "heart", color: "#2f6b4f", href: "read.html?chapter=life" },
   { title: "चम्मच में उल्टा चेहरा", sub: "Light", art: "spoon", color: "#1b3fb5", href: "read.html?chapter=light" },
   { title: "मीना को board नहीं दिखता", sub: "Human Eye", art: "eye", color: "#1f4a3f", href: "read.html?chapter=eye", tall: .7 },
   { title: "घर की बिजली", sub: "Electricity", art: "coil", color: "#6b3f1d", href: "read.html?chapter=electricity", tall: .3 },
