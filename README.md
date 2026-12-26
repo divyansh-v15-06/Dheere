@@ -16,6 +16,30 @@ page 10; the last figure is our multiplication). A Class 11 science book asks fo
 A translation keeps them dependent, and a dictionary stops them at every line. Dheere keeps
 their own textbook page and moves it from Hindi to English in five steps, as they are ready.
 
+## Try it in two minutes
+
+<img src="docs/demo.gif" alt="Soap turns a turmeric stain red, then the ruler moves the same page from Hindi to English" width="300" align="right">
+
+1. Open [हल्दी का दाग़ लाल क्यों हुआ?](https://dheere.onrender.com/read.html?chapter=acids) and tap **साबुन** in the drawing.
+2. Drag the yellow ruler from हिंदी to English. The lines, the cards and the drawing's labels all change.
+3. Tap a line that feels hard. Only that line gets easier.
+4. At the end, explain the answer aloud in Hinglish and see it in exam English.
+5. Then add your own PDF or a photo of a page on [the shelf](https://dheere.onrender.com/library.html).
+
+Seven Class 10 Science lessons are open to everyone. We wrote them in our own words, so they need no PDF:
+
+| Lesson | Topic |
+|---|---|
+| [बारिश में छूटी साइकिल](https://dheere.onrender.com/read.html?chapter=reactions) | Chemical reactions |
+| [हल्दी का दाग़ लाल क्यों हुआ?](https://dheere.onrender.com/read.html?chapter=acids) | Acids, bases and salts |
+| [तुम सोते हो, तो कौन जागता है?](https://dheere.onrender.com/read.html?chapter=life) | Life processes |
+| [चम्मच में उल्टा चेहरा](https://dheere.onrender.com/read.html?chapter=light) | Light |
+| [मीना को board नहीं दिखता](https://dheere.onrender.com/read.html?chapter=eye) | The human eye |
+| [घर की बिजली](https://dheere.onrender.com/read.html?chapter=electricity) | Electricity |
+| [पंखा घूमता कैसे है?](https://dheere.onrender.com/read.html?chapter=magnet) | Magnetic effects of current |
+
+<br clear="right">
+
 ## What it does
 
 - **Start from a Hindi book:** match each science word to its English name (घर्षण बल → frictional force), then
@@ -34,9 +58,9 @@ their own textbook page and moves it from Hindi to English in five steps, as the
 
 | Product | Job |
 |---|---|
-| Document AI | Reads the textbook PDF |
-| Sarvam 105B | Writes the levels; turns a spoken answer into exam English |
-| Sarvam Prism | Gives the probability that each level keeps the original meaning |
+| Document AI | Reads each page of the student's PDF or photo |
+| Sarvam 105B | Writes the levels of an uploaded page; turns a spoken answer into exam English |
+| Sarvam Prism | Gives the probability that each level keeps the original meaning; picks a drawing that fits the page |
 | Saaras | Hears the student's mixed Hindi-English answer |
 | Bulbul | Reads any line or word aloud |
 
@@ -52,7 +76,7 @@ cp .env.example .env        # put your Sarvam key in .env, never in the code
 uvicorn app.main:app --reload
 ```
 
-Open http://localhost:8000. The sample chapter works without a key; sound and answers need one.
+Open http://localhost:8000. The open lessons work without a key; sound, answers and uploads need one.
 
 Make a chapter from your own page:
 
@@ -101,9 +125,9 @@ book (the way NCERT books download, up to 120 MB), or photos of up to 12 pages, 
 | Step | What happens | Sarvam calls |
 |---|---|---|
 | Upload | Chapters come from the PDF's bookmarks, or its contents page. The student can correct them. | none, or a few |
-| Open a chapter | Only its pages are read, five at a time in parallel. End exercises are set apart. | Document AI |
-| Open a section | About 14 lines get their five levels. The next section is written while this one is read. | 105B, Prism |
-| Exercises | Each question in Hindi and English. The student answers first, then sees feedback. | 105B, Saaras |
+| Open a chapter | Its pages appear as tiles. Nothing is read yet except the page on screen and its neighbours. | none |
+| Open a page | The book's own words appear first, then their five levels. The next page is prepared while this one is read. | Document AI, 105B, Prism |
+| Exercises | Questions stay with their page, in Hindi and English. The student answers first, then sees feedback. | 105B, Saaras |
 
 Each book has a secret link and its own folder in `.library/`, with its own cache, and is deleted after 7 days. Nothing a
 student uploads joins the public samples or this repo. `DAILY_LIMIT` and `DAILY_TOTAL` in `.env` cap the paid requests.
@@ -116,13 +140,14 @@ text), its finished pages are kept in `.library/shared/`, without the student's 
 open the same page together, it is written once and both get it. Any other PDF is never shared. `python -m tools.known` makes the list.
 
 Some chapters are prepared in advance and kept in a private database. A student who adds the same PDF gets those parts at
-once; everything else is processed live by Sarvam. The database and the textbooks are not in this repo or on the public site.
+once; everything else is processed live by Sarvam. The database and the textbooks are not in this repo, and the site never lists their text.
 
 ## Limits today
 
-- *Electricity at Home* and *Resistance* are our own lessons, not taken from a textbook. In *Newton's Laws of Motion*, Sarvam wrote every level. 88 of its
+- The Class 10 lessons above and *Resistance* are our own, not taken from a textbook. In *Newton's Laws of Motion*, Sarvam wrote every level. 88 of its
   lines were then edited with Claude, an AI assistant, and are listed in `data/corrections/newton.json`. A Hindi reader
   has not checked the whole page yet.
+- Two students who open *different* new pages at once share one Sarvam rate limit, so each waits longer.
 - Generated levels can still have a wrong word meaning or a stiff line. Someone should read them before a class does.
 - For a Hindi book, the English is written by Sarvam, not taken from a published book. The page says so.
 - Tables in a PDF are skipped. Pictures, headings and formulas are kept, but an equation inside a sentence can be misread.
