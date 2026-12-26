@@ -10,8 +10,8 @@ A fourth line that starts with "=" corrects a line the scanner misread. A block 
 Last come "W: word=मतलब; ...", "Q: question | सवाल", and "F: 3 | caption | हिंदी caption" for drawings.
 
 Cards and drawings: a line that starts with "::" above a block opens a card there. It stays open until the next one, or the
-next heading. ":: ask", ":: idea", ":: steps", ":: example" and ":: text" (no card). ":: draw ohm" puts in one of our own
-drawings from static/drawings.js. "X: 1,3" leaves out the book's pictures that they replace. "I: I=current,ampere; ..." gives
+next heading. ":: ask", ":: idea", ":: steps", ":: example" (a solved problem), ":: eg" and ":: text" (no card). ":: draw ohm" puts in one of our own
+drawings from static/drawings*.js. "X: 1,3" leaves out the book's pictures that they replace. "I: I=current,ampere; ..." gives
 a quantity its colour. "H: 11.4 OHM'S LAW | हिंदी | mixed | English" names a heading, or a formula line with words in it, at each level.
 "E: 2 | V = IR" repairs the second formula of the part (or gives it three wordings); "E: 2 | -" leaves it out.
 exercises.txt, if there is one, has the Hindi of each exercise, one a line.
@@ -23,7 +23,7 @@ from pathlib import Path
 from app import checks, library, pipeline, store
 
 
-CARDS = {"ask", "idea", "steps", "example", "text"}
+CARDS = {"ask", "idea", "steps", "example", "eg", "text"}
 
 
 def build(section: dict, text: str, figures: dict) -> tuple[dict, list[str]]:
@@ -57,7 +57,7 @@ def build(section: dict, text: str, figures: dict) -> tuple[dict, list[str]]:
     todo = [s for p in section["paras"] for s in p if not pipeline.fixed(s)]
     if len(todo) != len(blocks):
         return {}, [f"{len(todo)} lines in the book, {len(blocks)} blocks written"]
-    known = set(re.findall(r"^    (\w+): \{$", Path("static/drawings.js").read_text("utf-8"), re.M))
+    known = set(re.findall(r"^    (\w+): (?:\{$|change\(|balance\()", "\n".join(f.read_text("utf-8") for f in sorted(Path("static").glob("drawings*.js"))), re.M))
     paras, out, card, given, seen = [], [], None, iter(blocks), 0
 
     def close():
@@ -87,7 +87,9 @@ def build(section: dict, text: str, figures: dict) -> tuple[dict, list[str]]:
         for s in p:
             if f := pipeline.fixed(s):
                 if "heading" in f:
-                    if name := heads.get(f["heading"]):
+                    if (name := heads.get(f["heading"])) == ["-"]:
+                        continue
+                    if name:
                         f["names"] = name
                     if not re.match(r"solution|हल", f["heading"], re.I):
                         card = None

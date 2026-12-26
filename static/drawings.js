@@ -29,6 +29,7 @@ const DRAWINGS = (() => {
   const EXAMPLE = `<p class="small" ${say("ये नंबर सिर्फ़ उदाहरण हैं। असली प्रयोग में अपनी reading लिखना।", "ये readings सिर्फ़ example हैं। अपने experiment में अपनी readings लिखना।", "These readings are only an example. Write your own in the real activity.")}></p>`;
 
   const loop = "M206 170H345V55H55V170H120"; // from the + end of the cells, all the way round to the − end
+  window.KIT = { INK, say, T, N, mid, svg, wire, flow, cell, arrow, btn, press }; // for the other drawings-*.js files
   return {
     torch: {
       title: ["टॉर्च के अंदर: रास्ता पूरा, तो रोशनी", "Torch के अंदर: circuit पूरा, तो bulb जलता है", "Inside a torch: a closed circuit lights the bulb"],

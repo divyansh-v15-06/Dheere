@@ -6,6 +6,6 @@ css = re.sub(r"url\((fonts/[^)]+)\)", lambda m: "url(data:font/woff2;base64," + 
 data = Path("data/chapters/resistance.json").read_text("utf-8").replace("</", "<\\/")
 h = (S / "read.html").read_text("utf-8")
 h = h.replace('<link rel="stylesheet" href="style.css">', f"<style>{css}</style>")
-h = h.replace('<script src="drawings.js"></script>', f"<script>{(S / 'drawings.js').read_text('utf-8')}</script>")
+h = re.sub(r'<script src="(drawings[\w-]*\.js)"></script>', lambda m: f"<script>{(S / m[1]).read_text('utf-8')}</script>", h)
 h = h.replace('<script src="app.js"></script>', f"<script>window.DHEERE_CHAPTER={data}</script><script>{(S / 'app.js').read_text('utf-8')}</script>")
 Path("../dheere-preview.html").write_text(h, "utf-8")

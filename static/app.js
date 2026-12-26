@@ -79,6 +79,9 @@ function formula(text) { // a/b is set as a fraction, but not a unit such as m/s
     if (k % 2) { const [a, b] = part.split("/"), x = el("span", "frac"); x.append(el("span", "", a.trim()), el("span", "over", "/"), el("span", "", b.trim())); f.append(x); }
     else part.split(/_\s?([A-Za-z0-9\u0900-\u097F]+)/).forEach((t, i) => f.append(i % 2 ? el("sub", "", t) : t));
   });
+  for (const n of [...f.childNodes]) if (n.nodeType === 3 && /→\[/.test(n.data)) { // →[Heat]: what the reaction needs is written over its arrow
+    n.replaceWith(...n.data.split(/→\[([^\]]+)\]/).map((t, k) => { if (!(k % 2)) return t; const a = el("span", "over-arrow"); a.append(el("small", "", t), el("span", "", "⟶")); return a; }));
+  }
   colourful(f); return f;
 }
 
@@ -334,7 +337,7 @@ $("checkDone").onclick = () => {
 };
 
 /* ---------- start ---------- */
-const CARD = { ask: ["सोचो", "सोचो: question", "Think"], idea: ["याद रखो", "Main idea", "Remember"], steps: ["करके देखो", "Activity: try करो", "Try it"], example: ["सवाल और हल", "Example", "Example"] };
+const CARD = { ask: ["सोचो", "सोचो: question", "Think"], idea: ["याद रखो", "Main idea", "Remember"], steps: ["करके देखो", "Activity: try करो", "Try it"], example: ["सवाल और हल", "Example", "Example"], eg: ["उदाहरण", "Example", "Example"] };
 const tidy = h => /[a-z\u0900-\u097F]/.test(h) ? h : h.replace(/[A-Z']{2,}|\b[A-Z]\b/g, (w, at) => /^(OF|AND|THE|IN|ON|A|TO|FOR|BY|WITH)$/.test(w) && at > 5 ? w.toLowerCase() : w[0] + w.slice(1).toLowerCase());
 function cards(ps) { // a book that came without cards still gets them for its activities and examples
   if (ps.some(p => p[0]?.block)) return ps;
