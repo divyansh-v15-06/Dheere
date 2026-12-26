@@ -8,7 +8,7 @@ from fastapi.responses import FileResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
-from . import library, prompts, sarvam
+from . import catalog, library, prompts, sarvam
 
 
 @asynccontextmanager
@@ -164,6 +164,16 @@ def add_book(request: Request, files: list[UploadFile] = File(max_length=library
     else:
         books = [(f.filename or "book.pdf", d) for f, d in zip(files, data)]
     return {"id": mine(library.add, books, title.strip() or "मेरी किताब", lang)}
+
+
+@app.get("/api/library")
+def digital_library():
+    return {"books": catalog.shelf()}
+
+
+@app.post("/api/library/{id}")
+def open_library_book(id: str):
+    return {"id": mine(catalog.open_book, id)}
 
 
 @app.get("/api/books/{id}")

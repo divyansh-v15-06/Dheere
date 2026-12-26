@@ -39,6 +39,36 @@ const SCHOOL = [
   ["गणित", "कक्षा 11", "maths", "hi"], ["विज्ञान", "कक्षा 10", "coil", "hi"], ["Science", "Class 10", "atom", "en"], ["विज्ञान", "कक्षा 9", "slide", "hi"],
 ];
 let slot;
+/* ---------- the digital library: only on a computer that has the books ---------- */
+const LOOK = { Science: ["atom", 4], Physics: ["wave", 0], Chemistry: ["flask", 2], Biology: ["leaf", 1], Mathematics: ["maths", 3] };
+const RACKS = [["Science और Maths", s => LOOK[s]], ["बाकी विषय", s => !LOOK[s]]];
+async function drawLibrary() {
+  let all; try { const r = await fetch("api/library"); all = (await r.json()).books; } catch { return; }
+  if (!all?.length) return;
+  $("digital").hidden = false; $("schoolBox").hidden = true;
+  const want = { class: 10, lang: "hi", ...store.get("rack", {}) };
+  const tabs = (box, key, list) => { $(box).replaceChildren(...list.map(([v, t]) => { const b = el("button", "tab", t); b.type = "button"; b.setAttribute("aria-pressed", want[key] === v); b.onclick = () => { want[key] = v; store.set("rack", want); draw(); }; return b; })); };
+  const draw = () => {
+    tabs("classes", "class", [...new Set(all.map(b => b.class))].map(c => [c, `कक्षा ${c}`])); tabs("langs", "lang", [["hi", "हिंदी की किताबें"], ["en", "English की किताबें"]]);
+    const here = all.filter(b => b.class === want.class && b.lang === want.lang);
+    $("digitalNote").textContent = `${here.length} किताबें। कोई भी chapter खोलो, Dheere उसे छोटे हिस्सों में तैयार करेगा।`; $("racks").replaceChildren();
+    for (const [name, fits] of RACKS) {
+      const some = here.filter(b => fits(b.subject)); if (!some.length) continue;
+      const row = el("div", "shelf"); $("racks").append(el("h3", "rack", name), row);
+      some.forEach((b, i) => {
+        const [art, cloth] = LOOK[b.subject] || [pick(b.subject, ["slide", "coil", "apple", "wave"]), [...b.subject].length % CLOTH.length];
+        const c = cover({ title: b.title, sub: `${b.subject}, ${b.chapters} chapters`, art, color: CLOTH[cloth], tag: "button", lean: i % 4 === 2 ? -1.5 : 0, tall: i % 3 * .35 });
+        c.onclick = async () => {
+          c.disabled = true; c.classList.add("opening"); $("digitalNote").textContent = `${b.title} खुल रही है…`;
+          try { const r = await fetch(`api/library/${b.id}`, { method: "POST" }), j = await r.json(); if (!r.ok) throw Error(j.detail); location.href = `library.html?book=${j.id}`; }
+          catch (e) { c.disabled = false; c.classList.remove("opening"); $("digitalNote").textContent = e.message || "किताब नहीं खुली। फिर कोशिश करो।"; }
+        };
+        row.append(c);
+      });
+    }
+  };
+  draw();
+}
 function drawShelf() {
   $("shelfView").hidden = false;
   const mine = store.get("books", []);
@@ -48,6 +78,7 @@ function drawShelf() {
   });
   slot = pencil("अपनी किताब", "PDF या photo", null, () => ask({})); slot.classList.add("slot"); $("mine").append(slot);
   for (const b of OPEN) { const c = cover(b); c.href = b.href; $("mine").append(c); }
+  drawLibrary();
   SCHOOL.forEach(([t, s, art, lang]) => $("school").append(pencil(t, s, art, e => ask({ title: `${t}, ${s}`, lang, art, from: e.currentTarget }))));
 }
 function pencil(title, sub, art, onclick) {

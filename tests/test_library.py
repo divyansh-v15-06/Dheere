@@ -249,6 +249,26 @@ def test_a_prepared_chapter_opens_without_sarvam(site, monkeypatch, tmp_path):
     assert not store.fill(*library.find(other, "1-3"))
 
 
+def test_digital_library_opens_a_book_without_looking_for_chapters(site, monkeypatch, tmp_path):
+    from app import catalog, store
+    monkeypatch.setattr(store, "PATH", tmp_path / "books.db"); monkeypatch.setattr(catalog, "ROOT", tmp_path / "book")
+    monkeypatch.setattr(library, "start", lambda *a: pytest.fail("nothing needs to be looked for"))
+    catalog._seen.update(at=0.0)
+    assert site.get("/api/library").json() == {"books": []}  # a public site has no such folder
+    for at, names in (("Class 11/Physics/Physics Part-1 [English]", ["01 UNITS AND MEASUREMENT", "02 Chapter 3", "10 Answers"]), ("Class 11/Hindi/Aroh [Hindi]", ["01 Namak"]), ("Class 11/Physics/Tabiyaat [Urdu]", ["01 Chapter-1"])):
+        (tmp_path / "book" / at).mkdir(parents=True)
+        for n in names:
+            (tmp_path / "book" / at / f"{n}.pdf").write_bytes(pdf(2))
+    catalog._seen.update(at=0.0)
+    [b] = site.get("/api/library").json()["books"]
+    assert (b["title"], b["class"], b["lang"], b["chapters"]) == ("Physics Part-1", 11, "en", 2) and "files" not in b
+    id = site.post(f"/api/library/{b['id']}").json()["id"]
+    view = site.get(f"/api/books/{id}").json()
+    assert view["state"] == "ready" and [(c["title"], c["from"], c["to"]) for c in view["chapters"]] == [("Units and Measurement", 1, 2), ("Chapter 3", 3, 4)]
+    assert site.post(f"/api/library/{b['id']}").json()["id"] == id and site.post("/api/library/nope").status_code == 404
+    catalog._seen.update(at=0.0)
+
+
 def test_the_band_over_a_chapter_and_wrong_captions_are_left_out(tmp_path):
     import base64
     img = lambda w, h: "![Image](data:image/jpeg;base64," + base64.b64encode(b"\xff\xd8\xff\xc0\x00\x11\x08" + h.to_bytes(2, "big") + w.to_bytes(2, "big") + b"\x03" + b"\0" * 12).decode() + ")"

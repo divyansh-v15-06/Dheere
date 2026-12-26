@@ -126,15 +126,17 @@ def unzip(data: bytes) -> list[tuple[str, bytes]]:
 def role(name: str) -> str:
     """NCERT names its files like jesc101 (chapter 1), jesc1ps (the first pages) and jesc1an (answers)."""
     stem = name.rsplit(".", 1)[0].lower()
-    if re.fullmatch(r"[a-z]{4}\d(?:ps|cc|fm)", stem) or re.search(r"prelim|contents|front", stem):
+    if re.fullmatch(r"[a-z]{4}\d(?:ps|cc|fm)", stem) or re.search(r"prelim|contents|front[ -]?page", stem):
         return "front"
-    return "back" if re.fullmatch(r"[a-z]{4}\d(?:an|a\d|gl|in|bm)", stem) or re.search(r"answer|appendix|glossary", stem) else "chapter"
+    return "back" if re.fullmatch(r"[a-z]{4}\d(?:an|a\d|gl|in|bm)", stem) or re.search(r"answer|appendi|glossary|uttarmala|parishisht|poorak|supplementary|उत्तर|परिशिष्ट", stem) else "chapter"
 
 
-def add(files: list[tuple[str, bytes]], title: str, lang: str) -> str:
-    """One PDF, or one book that comes as many PDFs. They are kept apart, so reading a chapter never loads the whole book."""
+def add(files: list[tuple[str, bytes]], title: str, lang: str, names: list[str] | None = None) -> str:
+    """One PDF, or one book that comes as many PDFs. They are kept apart, so reading a chapter never loads the whole book.
+    names: the chapters are already known, one for each file, so nothing has to look for them."""
     from pypdf import PdfReader
     sweep()
+    called = dict(zip((f[0] for f in files), names or []))
     order = {"front": 0, "chapter": 1, "back": 2}
     natural = lambda name: [int(x) if x.isdigit() else x for x in re.split(r"(\d+)", name.lower())]
     files = sorted(files, key=lambda f: (order[role(f[0])], natural(f[0]))) if len(files) > 1 else files
@@ -152,7 +154,7 @@ def add(files: list[tuple[str, bytes]], title: str, lang: str) -> str:
         except Exception:
             raise Problem(f"{name[:60]} खुली नहीं। शायद file अधूरी है या locked है।")
         if pages:
-            parts.append({"file": f"{len(parts)}.pdf", "from": at + 1, "to": at + pages, "role": role(name) if len(files) > 1 else "chapter", "data": pdf})
+            parts.append({"file": f"{len(parts)}.pdf", "from": at + 1, "to": at + pages, "role": role(name) if len(files) > 1 else "chapter", "data": pdf, "name": called.get(name, "")})
             at += pages
     if not 0 < at <= MAX_PAGES:
         raise Problem(f"{MAX_PAGES} पन्नों तक की किताब डालो।")
@@ -160,8 +162,10 @@ def add(files: list[tuple[str, bytes]], title: str, lang: str) -> str:
     (ROOT / id).mkdir(parents=True)
     for p in parts:
         (ROOT / id / p["file"]).write_bytes(p.pop("data"))
-    write(ROOT / id / "book.json", {"id": id, "title": title, "lang": lang, "pages": at, "files": parts, "made": time.time(), "chapters": None})
-    start((id, "look"), look, id)
+    known = [{"title": p["name"], "from": p["from"], "to": p["to"]} for p in parts if p["role"] == "chapter"] if names else None
+    write(ROOT / id / "book.json", {"id": id, "title": title, "lang": lang, "pages": at, "files": parts, "made": time.time(), "chapters": known} | ({"how": "files", "sure": True} if known else {}))
+    if not known:
+        start((id, "look"), look, id)
     return id
 
 
@@ -553,7 +557,7 @@ def read_chapter(id: str, key: str) -> None:
     if not sections and not exercises:
         raise Problem("इन पन्नों में पाठ नहीं मिला। \"Chapters ठीक करो\" से पन्ने जाँचो।")
     write(here / key / "chapter.json", {"lang": "hi" if hindi > .4 * (hindi + latin) else "en", "sections": sections, "exercises": exercises})
-    if (book.get("how") == "whole" and c["title"] == book["title"] or re.fullmatch(r"Chapter \d+", c["title"])) and (name := re.search(r"^#+ +(?:(?:chapter|अध्याय)\s*\d+[\s:.–-]*)?((?!chapter|अध्याय)[^\s\d].{2,60})$", text, re.M | re.I)):
+    if (book.get("how") == "whole" and c["title"] == book["title"] or re.fullmatch(r"Chapter \d+", c["title"]) or book["lang"] == "hi" and book.get("how") == "files" and not re.search(r"[\u0900-\u097F]", c["title"])) and (name := re.search(r"^#+ +(?:(?:chapter|अध्याय)\s*\d+[\s:.–-]*)?((?!chapter|अध्याय)[^\s\d].{2,60})$", text, re.M | re.I)):
         with _lock:  # a one-chapter PDF: its first heading is the chapter's name
             now = read(here / "book.json")
             write(here / "book.json", now | {"chapters": [x | {"title": name[1].strip(" *#")} if x == c else x for x in now["chapters"]]})
