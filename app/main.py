@@ -21,7 +21,7 @@ async def daily(_):
             except Exception:
                 logging.exception("could not delete old books")
             await asyncio.sleep(3600)
-    store.unpack()
+    store.unpack(library.ROOT / "shared")
     task = asyncio.create_task(clean())
     yield
     task.cancel()

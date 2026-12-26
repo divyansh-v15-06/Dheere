@@ -89,6 +89,7 @@ required. Run **one** copy only, and set:
 
 Chapters prepared in advance can go along privately. `python -m tools.pack` writes them to `private/prepared.txt`, which git ignores; give
 that file to the host as a secret file named `prepared.txt`. They open only for a student who uploads the same PDF.
+`python -m tools.stock <folder>` has Sarvam prepare the first pages of official books in advance, and `tools.pack` adds those pages too (it needs ffmpeg).
 
 Try it on your computer first: `docker build -t dheere . && docker run --rm -p 8000:8000 --env-file .env dheere`
 

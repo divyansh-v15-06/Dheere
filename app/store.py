@@ -3,13 +3,14 @@
 A student who adds a PDF we already prepared is recognised by the file's fingerprint, and those parts open at once.
 Parts that are not prepared yet are written by Sarvam, as for any other book.
 """
-import base64, gzip, hashlib, json, logging, os, sqlite3
+import base64, gzip, hashlib, io, json, logging, os, re, sqlite3, tarfile
 from pathlib import Path
 
 from . import space
 
 PATH = Path(os.getenv("DHEERE_DB") or space.DATA / "private/dheere.db")
 PACK = Path(os.getenv("DHEERE_PACK") or "/etc/secrets/prepared.txt")  # the same chapters as one text file, for a host that only takes small private files
+INSIDE = re.compile(r"[0-9a-f]{20}-(?:hi|en)/(?:[se]\d{1,3}\.json|fig\d{3,5}\.jpg)")  # the only names a pack may bring into the warehouse
 TABLES = """
 CREATE TABLE IF NOT EXISTS chapter(id INTEGER PRIMARY KEY, sha TEXT UNIQUE NOT NULL, book TEXT NOT NULL, title TEXT NOT NULL, data TEXT NOT NULL, figures TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS part(chapter INTEGER NOT NULL REFERENCES chapter ON DELETE CASCADE, name TEXT NOT NULL, author TEXT NOT NULL, data TEXT NOT NULL, PRIMARY KEY(chapter, name));
@@ -85,8 +86,9 @@ def ready() -> dict[str, list[str]]:
     return out
 
 
-def pack() -> str:
-    """Every prepared chapter as text. Pictures from the books are left out: a chapter that needs them cannot be packed."""
+def pack(shelf: Path | None = None, room: int = 0, small=None) -> str:
+    """Every prepared chapter as text, and the warehouse pages in shelf (see shared.py). room: how long the text may be.
+    small(file) gives a picture's bytes in a small size; a picture that finds no room is taken out of its page."""
     db = connect()
     try:
         out = []
@@ -95,17 +97,58 @@ def pack() -> str:
             if any('"figure"' in p[2] for p in parts):
                 raise ValueError(f"{title} still shows the book's own pictures")
             out.append({"sha": sha, "book": book, "title": title, "data": data, "parts": parts})
-        return base64.b64encode(gzip.compress(json.dumps(out, ensure_ascii=False).encode(), 9, mtime=0)).decode()
     finally:
         db.close()
+    files, pages, pictures = {"chapters.json": json.dumps(out, ensure_ascii=False).encode()}, {}, {}
+    for f in sorted(shelf.glob("*/*.json")) if shelf else []:
+        name = f"{f.parent.name}/{f.name}"
+        if not INSIDE.fullmatch(name):
+            continue
+        pages[name] = json.loads(f.read_text(encoding="utf-8"))
+        for s in figures_in(pages[name]):
+            pic = f.parent / f"fig{s['figure']}.jpg"
+            if small and pic.exists():
+                pictures[f"{f.parent.name}/{pic.name}"] = small(pic)
+
+    def text(keep: dict) -> str:
+        for name, page in pages.items():
+            if isinstance(page, dict):  # a list holds questions
+                has = lambda s: "figure" not in s or f"{name.split('/')[0]}/fig{s['figure']}.jpg" in keep
+                paras = [[s for s in p if has(s)] for p in page["page"]["paragraphs"]]
+                page = page | {"page": page["page"] | {"paragraphs": [p for p in paras if p]}}
+            files[name] = json.dumps(page, ensure_ascii=False).encode()
+        buf = io.BytesIO()
+        with tarfile.open(fileobj=buf, mode="w:xz", preset=9) as tar:
+            for name, data in (files | keep).items():
+                info = tarfile.TarInfo(name)
+                info.size = len(data)
+                tar.addfile(info, io.BytesIO(data))
+        return base64.b64encode(buf.getvalue()).decode()
+    made = text({})
+    keep, left = {}, room * .97 - len(made)
+    for name, data in sorted(pictures.items(), key=lambda x: len(x[1])):
+        if (left := left - len(data) * 1.4 - 300) < 0:
+            break
+        keep[name] = data
+    return text(keep) if keep else made
 
 
-def unpack() -> int:
-    """Make the database from PACK when the host starts. Returns how many chapters came in; a bad file never stops the site."""
+def figures_in(page) -> list[dict]:
+    return [s for p in page["page"]["paragraphs"] for s in p if "figure" in s] if isinstance(page, dict) else []
+
+
+def unpack(shelf: Path | None = None) -> int:
+    """Make the database, and fill the warehouse in shelf, from PACK when the host starts. Returns how many chapters came in; a bad file never stops the site."""
     if PATH.exists() or not PACK.exists():
         return 0
     try:
-        chapters = json.loads(gzip.decompress(base64.b64decode("".join(PACK.read_text().split()), validate=True)))
+        raw, pages = base64.b64decode("".join(PACK.read_text().split()), validate=True), {}
+        if raw[:2] == b"\x1f\x8b":  # a file made before the warehouse
+            chapters = json.loads(gzip.decompress(raw))
+        else:
+            with tarfile.open(fileobj=io.BytesIO(raw), mode="r:xz") as tar:
+                pages = {m.name: tar.extractfile(m).read() for m in tar if m.isfile()}
+            chapters = json.loads(pages.pop("chapters.json"))
         db = connect()
         try:
             with db:
@@ -114,7 +157,11 @@ def unpack() -> int:
                     db.executemany("INSERT INTO part VALUES(?,?,?,?)", [(id, *p) for p in c["parts"]])
         finally:
             db.close()
-        logging.getLogger("uvicorn.error").info("%d prepared chapters are ready", len(chapters))
+        for name in sorted(pages, key=lambda n: n.endswith(".json")):  # pictures first
+            if shelf and INSIDE.fullmatch(name) and not (shelf / name).exists():
+                (shelf / name).parent.mkdir(parents=True, exist_ok=True)
+                (shelf / name).write_bytes(pages[name])
+        logging.getLogger("uvicorn.error").info("%d prepared chapters and %d pages are ready", len(chapters), sum("/s" in n for n in pages))
         return len(chapters)
     except Exception:
         logging.exception("the prepared chapters could not be read")

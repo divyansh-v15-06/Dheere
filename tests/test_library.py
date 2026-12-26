@@ -562,3 +562,23 @@ def test_a_bad_page_is_not_kept_for_others(site, monkeypatch, printed):
 
 def test_the_list_of_official_books_holds_no_text():
     assert all(len(x) == 20 and set(x) <= set("0123456789abcdef") for x in shared.LIST.read_text().split())
+
+
+def test_warehouse_pages_travel_in_the_private_file(monkeypatch, tmp_path):
+    import base64, gzip
+    from app import store
+    monkeypatch.setattr(store, "PATH", tmp_path / "a.db")
+    monkeypatch.setattr(store, "PACK", tmp_path / "prepared.txt")
+    here, there, box = tmp_path / "here", tmp_path / "there", "0123456789abcdef0123-hi"
+    (here / box).mkdir(parents=True)
+    page = {"part": {}, "lang": "hi", "name": "", "page": {"paragraphs": [[{"figure": 101}], [{"figure": 102}, {"levels": ["क"] * 5}]]}}
+    library.write(here / box / "s0.json", page); library.write(here / box / "e0.json", [{"hi": "क्यों?", "en": "Why?"}])
+    (here / box / "p0.md").write_text("the book's text"); (here / box / "fig101.jpg").write_bytes(JPEG); (here / box / "fig102.jpg").write_bytes(JPEG * 4000)
+    store.PACK.write_text(store.pack(here, 60_000, lambda f: f.read_bytes()))
+    monkeypatch.setattr(store, "PATH", tmp_path / "b.db")
+    store.unpack(there)
+    assert sorted(f.name for f in (there / box).iterdir()) == ["e0.json", "fig101.jpg", "s0.json"]
+    assert library.read(there / box / "s0.json")["page"]["paragraphs"] == [[{"figure": 101}], [{"levels": ["क"] * 5}]]  # no room for the big one
+    monkeypatch.setattr(store, "PATH", tmp_path / "c.db")  # a file made before the warehouse still opens
+    store.PACK.write_text(base64.b64encode(gzip.compress(json.dumps([{"sha": "x", "book": "B", "title": "T", "data": "{}", "parts": []}]).encode())).decode())
+    assert store.unpack(there) == 1
