@@ -423,6 +423,9 @@ function around() { // where the student is in the chapter, and the next step
     if (own) { document.body.classList.add("exercise"); const a = el("a", "btn", "किताबों की shelf पर जाओ"); a.href = "library.html"; $("around").append(a); $("around").hidden = false; }
     return;
   }
+  if (chapter.ours) { // our own lesson, so no level is "the book's"
+    names = [...LEVELS.slice(0, 4), FROM_HINDI[4]]; $("endName").textContent = names[4]; $("finish").textContent = "यह पूरा पन्ना तुमने exam वाली English में, बिना मदद के पढ़ा।";
+  }
   if (chapter.source === "hi") {
     names = FROM_HINDI; hindiLevels = 3; $("endName").textContent = names[4]; $("written").hidden = false;
     $("finish").textContent = "यह पूरा पन्ना तुमने exam वाली English में, बिना मदद के पढ़ा।";

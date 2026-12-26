@@ -1,0 +1,767 @@
+{
+ "id": "electricity",
+ "title": "Electricity at Home",
+ "title_hi": "घर की बिजली",
+ "subject": "Science",
+ "class": "10",
+ "ours": "yes",
+ "paragraphs": [
+  [
+   {
+    "heading": "The night before the wedding",
+    "names": [
+     "शादी से एक रात पहले",
+     "शादी से पहले की night",
+     "The night before the wedding"
+    ]
+   }
+  ],
+  [
+   {
+    "levels": [
+     "कल घर में शादी है, और आज रात रवि का पूरा घर lights से सजा है।",
+     "Wedding से पहले की night है, और रवि का house lights से covered है।",
+     "There is a wedding tomorrow. Ravi's house is {covered|ढका हुआ} with lights.",
+     "There is a wedding tomorrow. Ravi's house is covered with lights.",
+     "It is the night before a wedding, and Ravi's house is covered with lights."
+    ]
+   }
+  ],
+  [
+   {
+    "levels": [
+     "अचानक lights की एक लड़ी बुझ जाती है, पर बाकी घर जगमगाता रहता है।",
+     "Suddenly lights की एक string dark हो जाती है, जबकि बाकी house bright रहता है।",
+     "{Suddenly|अचानक}, one {string|लड़ी} of lights goes dark. The rest of the house stays bright.",
+     "Suddenly, one string of lights goes dark. The rest of the house stays bright.",
+     "Suddenly, one string of lights goes dark while the rest of the house stays bright."
+    ]
+   }
+  ],
+  [
+   {
+    "block": "ask"
+   },
+   {
+    "levels": [
+     "सिर्फ़ वही लड़ी क्यों बुझी?",
+     "सिर्फ़ वही string dark क्यों हुई?",
+     "Why did only that string go {dark|अँधेरा}?",
+     "Why did only that string go dark?",
+     "Why did only that string go dark?"
+    ]
+   }
+  ],
+  [
+   {
+    "levels": [
+     "इसका जवाब पाने के लिए रवि को पहले यह जानना होगा कि तार के अंदर बहता क्या है।",
+     "इसका answer देने के लिए रवि को पहले find out करना होगा कि wire के अंदर क्या flow करता है।",
+     "To answer this, Ravi must first find out what {flows|बहता है} inside a wire.",
+     "To answer this, Ravi must first find out what flows inside a wire.",
+     "To answer this, Ravi must first find out what flows inside a wire."
+    ]
+   }
+  ],
+  [
+   {
+    "heading": "What flows in a wire?",
+    "names": [
+     "तार में क्या बहता है?",
+     "Wire में क्या flow करता है?",
+     "What flows in a wire?"
+    ]
+   }
+  ],
+  [
+   {
+    "levels": [
+     "धातु का तार बहुत छोटे-छोटे charged particles से भरा होता है। इन्हें electrons कहते हैं।",
+     "Metal wire tiny charged particles से full होता है, जिन्हें electrons कहते हैं।",
+     "A metal wire is full of very small {charged|आवेश वाले} particles. They are called electrons.",
+     "A metal wire is full of very small charged particles. They are called electrons.",
+     "A metal wire is full of tiny charged particles called electrons."
+    ]
+   }
+  ],
+  [
+   {
+    "drawing": "river"
+   }
+  ],
+  [
+   {
+    "block": "idea"
+   },
+   {
+    "levels": [
+     "जब तार में charge एक ही दिशा में चलने लगे, तो हम कहते हैं कि electric current बह रहा है।",
+     "जब wire में charge एक direction में move करता है, तो हम कहते हैं कि electric current flow कर रहा है।",
+     "When charge moves through a wire in one {direction|दिशा}, we say that an electric current flows.",
+     "When charge moves through a wire in one direction, we say that an electric current flows.",
+     "When charge moves through a wire in one direction, we say that an electric current flows."
+    ]
+   }
+  ],
+  [
+   {
+    "levels": [
+     "Current बताता है कि एक second में किसी जगह से कितना charge गुज़रा।",
+     "Current बताता है कि one second में एक point से कितना charge pass होता है।",
+     "Current tells us how much charge {passes|गुज़रता है} a point in one second.",
+     "Current tells us how much charge passes a point in one second.",
+     "Current tells us how much charge passes a point in one second."
+    ]
+   }
+  ],
+  [
+   {
+    "formula": "I = Q/t"
+   }
+  ],
+  [
+   {
+    "levels": [
+     "यहाँ I current है, Q charge है और t समय है।",
+     "यहाँ I current है, Q charge है और t time है।",
+     "Here I is the current, Q is the charge and t is the {time|समय}.",
+     "Here I is the current, Q is the charge and t is the time.",
+     "Here I is the current, Q is the charge and t is the time."
+    ]
+   }
+  ],
+  [
+   {
+    "levels": [
+     "Current को ampere में नापते हैं, और जिस यंत्र से नापते हैं उसे ammeter कहते हैं।",
+     "Current को amperes में measure करते हैं, और इसे measure करने वाले instrument को ammeter कहते हैं।",
+     "We {measure|नापते हैं} current in amperes. We use an {instrument|यंत्र} called an ammeter.",
+     "We measure current in amperes. We use an instrument called an ammeter.",
+     "Current is measured in amperes, and the instrument that measures it is called an ammeter."
+    ]
+   }
+  ],
+  [
+   {
+    "heading": "A path with no gaps",
+    "names": [
+     "ऐसा रास्ता जो कहीं टूटा न हो",
+     "बिना gap का path",
+     "A path with no gaps"
+    ]
+   }
+  ],
+  [
+   {
+    "levels": [
+     "रवि torch उठाकर उसका switch दबाता है, और bulb झट से जल उठता है।",
+     "रवि torch उठाकर उसका switch press करता है, और bulb immediately glow करता है।",
+     "Ravi picks up a torch. He {presses|दबाता है} the switch, and the bulb glows {at once|तुरंत}.",
+     "Ravi picks up a torch. He presses the switch, and the bulb glows at once.",
+     "Ravi picks up a torch and presses its switch, and the bulb glows at once."
+    ]
+   }
+  ],
+  [
+   {
+    "drawing": "torch"
+   }
+  ],
+  [
+   {
+    "block": "idea"
+   },
+   {
+    "levels": [
+     "Current तभी बहता है जब उसका रास्ता पूरा हो। इस पूरे रास्ते को electric circuit कहते हैं।",
+     "Current सिर्फ़ तब flow करता है जब उसका path complete हो, और इस closed path को electric circuit कहते हैं।",
+     "A current flows only when its {path|रास्ता} is {complete|पूरा}. This closed path is called an electric circuit.",
+     "A current flows only when its path is complete. This closed path is called an electric circuit.",
+     "A current flows only when its path is complete, and this closed path is called an electric circuit."
+    ]
+   }
+  ],
+  [
+   {
+    "levels": [
+     "Switch का बस इतना ही काम है: इस रास्ते को तोड़ना और जोड़ना।",
+     "Switch का काम बस इस path को open और close करना है।",
+     "A switch only opens and {closes|बंद करता है} this path.",
+     "A switch only opens and closes this path.",
+     "A switch does nothing more than open and close this path."
+    ]
+   }
+  ],
+  [
+   {
+    "heading": "What pushes the charge?",
+    "names": [
+     "Charge को धक्का कौन देता है?",
+     "Charge को push कौन करता है?",
+     "What pushes the charge?"
+    ]
+   }
+  ],
+  [
+   {
+    "levels": [
+     "सीधे रखे pipe में पानी रुका रहता है, पर एक सिरा ऊपर उठा दो तो बहने लगता है।",
+     "Flat pipe में water still रहता है, पर एक end raise करने पर flow करता है।",
+     "Water in a flat pipe stays {still|रुका हुआ}. It flows when one end is {raised|ऊपर उठाया}.",
+     "Water in a flat pipe stays still. It flows when one end is raised.",
+     "Water in a flat pipe stays still, but it flows when one end is raised."
+    ]
+   }
+  ],
+  [
+   {
+    "drawing": "tank"
+   }
+  ],
+  [
+   {
+    "block": "idea"
+   },
+   {
+    "levels": [
+     "इसी तरह charge तभी बहता है जब तार के दोनों सिरों के बीच potential difference हो।",
+     "Same way में, charge सिर्फ़ तब flow करता है जब wire के ends के बीच potential difference हो।",
+     "In the same way, charge flows only when there is a {potential difference|विभवांतर} between the ends of a wire.",
+     "In the same way, charge flows only when there is a potential difference between the ends of a wire.",
+     "In the same way, charge flows only when there is a potential difference between the ends of a wire."
+    ]
+   }
+  ],
+  [
+   {
+    "levels": [
+     "यह फ़र्क cell या battery पैदा करती है, और इसे volt में नापते हैं।",
+     "यह difference cell या battery create करती है, और हम इसे volts में measure करते हैं।",
+     "A cell or a battery {creates|पैदा करती है} this difference. We measure it in volts.",
+     "A cell or a battery creates this difference. We measure it in volts.",
+     "A cell or a battery creates this difference, and we measure it in volts."
+    ]
+   }
+  ],
+  [
+   {
+    "heading": "More push, more current",
+    "names": [
+     "जितना ज़्यादा धक्का, उतना ज़्यादा current",
+     "ज़्यादा push, ज़्यादा current",
+     "More push, more current"
+    ]
+   }
+  ],
+  [
+   {
+    "block": "ask"
+   },
+   {
+    "levels": [
+     "अगर रवि और cells जोड़ दे, तो current का क्या होगा?",
+     "अगर रवि more cells add करे, तो current को क्या होगा?",
+     "What happens to the current if Ravi {adds|जोड़ता है} more cells?",
+     "What happens to the current if Ravi adds more cells?",
+     "What happens to the current if Ravi adds more cells?"
+    ]
+   }
+  ],
+  [
+   {
+    "drawing": "ohm"
+   }
+  ],
+  [
+   {
+    "block": "idea"
+   },
+   {
+    "levels": [
+     "Temperature न बदले, तो धातु के तार का current उतने ही गुना बढ़ता है जितने गुना potential difference।",
+     "Constant temperature पर, metal wire का current उसके across potential difference के directly proportional होता है।",
+     "If the temperature stays {constant|स्थिर}, the current in a metal wire is {directly proportional|सीधे अनुपात में} to the potential difference across it.",
+     "If the temperature stays constant, the current in a metal wire is directly proportional to the potential difference across it.",
+     "At a constant temperature, the current through a metal wire is directly proportional to the potential difference across it."
+    ]
+   },
+   {
+    "levels": [
+     "इसे Ohm's law कहते हैं।",
+     "इसे Ohm's law कहा जाता है।",
+     "This is called Ohm's {law|नियम}.",
+     "This is called Ohm's law.",
+     "This is called Ohm's law."
+    ]
+   },
+   {
+    "formula": "V = IR"
+   }
+  ],
+  [
+   {
+    "levels": [
+     "R तार का resistance है। यह बताता है कि तार current को कितना रोकता है।",
+     "Number R wire का resistance है, और यह बताता है कि wire current को कितना strongly oppose करता है।",
+     "The number R is the resistance of the wire. It tells us how {strongly|ज़ोर से} the wire works against the current.",
+     "The number R is the resistance of the wire. It tells us how strongly the wire works against the current.",
+     "The number R is the resistance of the wire, and it tells us how strongly the wire opposes the current."
+    ]
+   }
+  ],
+  [
+   {
+    "levels": [
+     "Resistance को ohm में नापते हैं, और इसे Ω लिखते हैं।",
+     "Resistance को ohms में measure करते हैं, जिसे Ω लिखते हैं।",
+     "We measure resistance in ohms. We {write|लिखते हैं} it as Ω.",
+     "We measure resistance in ohms. We write it as Ω.",
+     "Resistance is measured in ohms, written as Ω."
+    ]
+   }
+  ],
+  [
+   {
+    "drawing": "half"
+   }
+  ],
+  [
+   {
+    "block": "example"
+   },
+   {
+    "levels": [
+     "एक bulb का resistance 440 Ω है और वह 220 V की बिजली से जुड़ा है।",
+     "एक bulb का resistance 440 Ω है और वह 220 V supply से connected है।",
+     "A bulb has a resistance of 440 Ω. It is {connected|जुड़ा} to a 220 V supply.",
+     "A bulb has a resistance of 440 Ω. It is connected to a 220 V supply.",
+     "A bulb has a resistance of 440 Ω and is connected to a 220 V supply."
+    ]
+   },
+   {
+    "levels": [
+     "उसमें बहने वाला current है I = V/R = 220 V/440 Ω = 0.5 A।",
+     "इसमें से flow करने वाला current I = V/R = 220 V/440 Ω = 0.5 A है।",
+     "The current {through|में से} it is I = V/R = 220 V/440 Ω = 0.5 A.",
+     "The current through it is I = V/R = 220 V/440 Ω = 0.5 A.",
+     "The current through it is I = V/R = 220 V/440 Ω = 0.5 A."
+    ]
+   }
+  ],
+  [
+   {
+    "heading": "What makes a wire resist?",
+    "names": [
+     "तार current को क्यों रोकता है?",
+     "Wire resist क्यों करता है?",
+     "What makes a wire resist?"
+    ]
+   }
+  ],
+  [
+   {
+    "levels": [
+     "लंबा तार लंबी, भीड़ भरी गली जैसा है, और मोटा तार चौड़ी सड़क जैसा।",
+     "Long wire एक long, crowded lane जैसा है, और thick wire एक wide road जैसा।",
+     "A long wire is like a long, {crowded|भीड़ भरी} lane. A thick wire is like a {wide|चौड़ी} road.",
+     "A long wire is like a long, crowded lane. A thick wire is like a wide road.",
+     "A long wire is like a long, crowded lane, and a thick wire is like a wide road."
+    ]
+   }
+  ],
+  [
+   {
+    "drawing": "length"
+   }
+  ],
+  [
+   {
+    "block": "idea"
+   },
+   {
+    "levels": [
+     "तार जितना लंबा, resistance उतना ज़्यादा। तार जितना मोटा, resistance उतना कम।",
+     "Wire की length के साथ resistance increase होता है, और wire thicker हो तो decrease होता है।",
+     "Resistance {increases|बढ़ता है} with the length of a wire. It {decreases|घटता है} when the wire is thicker.",
+     "Resistance increases with the length of a wire. It decreases when the wire is thicker.",
+     "Resistance increases with the length of a wire and decreases when the wire is thicker."
+    ]
+   },
+   {
+    "levels": [
+     "यह इस पर भी निर्भर है कि तार किस चीज़ का है। इसीलिए घर के तार ताँबे के होते हैं, लोहे के नहीं।",
+     "यह material पर भी depend करता है, इसीलिए हमारे homes में wires copper के होते हैं, iron के नहीं।",
+     "It also {depends on|पर निर्भर है} the material. So the wires in our homes are made of {copper|ताँबा} and not of iron.",
+     "It also depends on the material. So the wires in our homes are made of copper and not of iron.",
+     "It also depends on the material, which is why wires in our homes are made of copper and not of iron."
+    ]
+   }
+  ],
+  [
+   {
+    "heading": "Back to the dark string",
+    "names": [
+     "वापस बुझी हुई लड़ी पर",
+     "वापस dark string पर",
+     "Back to the dark string"
+    ]
+   }
+  ],
+  [
+   {
+    "levels": [
+     "Series circuit में सब चीज़ें एक के बाद एक जुड़ी होती हैं, इसलिए current के पास एक ही रास्ता होता है।",
+     "Series circuit में parts one after another joined होते हैं, इसलिए current के पास only one path होता है।",
+     "In a series circuit, the parts are {joined|जुड़े हुए} one after another. So the current has only one path.",
+     "In a series circuit, the parts are joined one after another. So the current has only one path.",
+     "In a series circuit, the parts are joined one after another, so the current has only one path."
+    ]
+   }
+  ],
+  [
+   {
+    "drawing": "series"
+   }
+  ],
+  [
+   {
+    "levels": [
+     "Parallel circuit में हर चीज़ का अपना रास्ता होता है, इसलिए current उनमें बँट जाता है।",
+     "Parallel circuit में each part का own path होता है, इसलिए current उनमें divide होता है।",
+     "In a parallel circuit, each part has its {own|अपना} path. So the current {divides|बँटता है} among them.",
+     "In a parallel circuit, each part has its own path. So the current divides among them.",
+     "In a parallel circuit, each part has its own path, so the current divides among them."
+    ]
+   }
+  ],
+  [
+   {
+    "drawing": "roads"
+   }
+  ],
+  [
+   {
+    "levels": [
+     "अब रवि समझ गया कि उसे क्या ढूँढना है।",
+     "अब रवि knows कि उसे क्या look for करना है।",
+     "Now Ravi knows what to {look for|ढूँढना}.",
+     "Now Ravi knows what to look for.",
+     "Now Ravi knows what to look for."
+    ]
+   }
+  ],
+  [
+   {
+    "drawing": "fairy"
+   }
+  ],
+  [
+   {
+    "block": "idea"
+   },
+   {
+    "levels": [
+     "लड़ी के bulbs series में हैं। एक bulb टूटा, तो इकलौता रास्ता टूट गया, और सारे bulbs बुझ गए।",
+     "String की lights series में हैं, इसलिए one broken bulb only path को break करता है और every bulb off हो जाता है।",
+     "The lights on the string are in series. One {broken|टूटा हुआ} bulb breaks the only path, so every bulb goes out.",
+     "The lights on the string are in series. One broken bulb breaks the only path, so every bulb goes out.",
+     "The lights on the string are in series, so one broken bulb breaks the only path and every bulb goes out."
+    ]
+   },
+   {
+    "levels": [
+     "घर के कमरे parallel में जुड़े होते हैं, इसलिए बाकी घर जगमगाता रहा।",
+     "House के rooms parallel में wired होते हैं, इसलिए बाकी house bright रहता है।",
+     "The rooms of a house are {wired|तार से जुड़े} in parallel. So the rest of the house stays bright.",
+     "The rooms of a house are wired in parallel. So the rest of the house stays bright.",
+     "The rooms of a house are wired in parallel, so the rest of the house stays bright."
+    ]
+   }
+  ],
+  [
+   {
+    "levels": [
+     "रवि बस एक छोटा-सा bulb बदलता है, और पूरी लड़ी फिर जगमगा उठती है।",
+     "रवि one tiny bulb change करता है, और whole string फिर से light up हो जाती है।",
+     "Ravi changes one {tiny|बहुत छोटा} bulb. The {whole|पूरी} string lights up again.",
+     "Ravi changes one tiny bulb. The whole string lights up again.",
+     "Ravi changes one tiny bulb, and the whole string lights up again."
+    ]
+   }
+  ],
+  [
+   {
+    "heading": "Why do wires get hot?",
+    "names": [
+     "तार गर्म क्यों होते हैं?",
+     "Wires hot क्यों होते हैं?",
+     "Why do wires get hot?"
+    ]
+   }
+  ],
+  [
+   {
+    "levels": [
+     "Electrons तार में चलते हुए उसके atoms से टकराते रहते हैं, और इसी से heat बनती है।",
+     "Electrons जब wire में move करते हैं, तो उसके atoms से collide करते रहते हैं, और इससे heat produce होती है।",
+     "When electrons move through a wire, they keep {hitting|टकराते} its atoms. This makes {heat|ऊष्मा}.",
+     "When electrons move through a wire, they keep hitting its atoms. This makes heat.",
+     "When electrons move through a wire, they keep colliding with its atoms, and this produces heat."
+    ]
+   }
+  ],
+  [
+   {
+    "formula": "H = I²Rt"
+   }
+  ],
+  [
+   {
+    "drawing": "joule"
+   }
+  ],
+  [
+   {
+    "block": "idea"
+   },
+   {
+    "levels": [
+     "Current दोगुना हो जाए, तो heat चार गुना हो जाती है।",
+     "Current twice हो, तो heat four times हो जाती है।",
+     "If the current becomes {twice|दोगुना} as large, the heat becomes four times as large.",
+     "If the current becomes twice as large, the heat becomes four times as large.",
+     "If the current becomes twice as large, the heat becomes four times as large."
+    ]
+   }
+  ],
+  [
+   {
+    "heading": "The little wire that saves the house",
+    "names": [
+     "घर बचाने वाला छोटा-सा तार",
+     "House को save करने वाला छोटा wire",
+     "The little wire that saves the house"
+    ]
+   }
+  ],
+  [
+   {
+    "block": "ask"
+   },
+   {
+    "levels": [
+     "अगर रवि के चाचा iron और heater एक साथ चला दें, तो क्या होगा?",
+     "अगर रवि के uncle iron और heater को together switch on कर दें, तो?",
+     "What if Ravi's uncle switches on the iron and the heater {together|एक साथ}?",
+     "What if Ravi's uncle switches on the iron and the heater together?",
+     "What if Ravi's uncle switches on the iron and the heater together?"
+    ]
+   }
+  ],
+  [
+   {
+    "levels": [
+     "तब current हद से ज़्यादा हो सकता है, और दीवारों के अंदर के तार इतने गर्म हो सकते हैं कि ख़तरा हो जाए।",
+     "तब current too large हो सकता है, और walls के अंदर के wires dangerously hot हो सकते हैं।",
+     "The current may then become too large. The wires inside the walls may become {dangerously|ख़तरनाक रूप से} hot.",
+     "The current may then become too large. The wires inside the walls may become dangerously hot.",
+     "The current may then become too large, and the wires inside the walls may become dangerously hot."
+    ]
+   }
+  ],
+  [
+   {
+    "drawing": "fuse"
+   }
+  ],
+  [
+   {
+    "block": "idea"
+   },
+   {
+    "levels": [
+     "Fuse एक छोटा तार है जो सबसे पहले पिघलता है, circuit तोड़ता है और current रोक देता है।",
+     "Fuse एक short wire है जो सबसे पहले melt होता है, circuit को break करता है और current को stop करता है।",
+     "A fuse is a short wire. It {melts|पिघलता है} first, breaks the circuit and stops the current.",
+     "A fuse is a short wire. It melts first, breaks the circuit and stops the current.",
+     "A fuse is a short wire that melts first, breaks the circuit and stops the current."
+    ]
+   }
+  ],
+  [
+   {
+    "levels": [
+     "घर के तार छूने से पहले हमेशा किसी बड़े या electrician से पूछो।",
+     "Home की wiring touch करने से पहले always किसी adult या electrician से ask करो।",
+     "{Always|हमेशा} ask an {adult|बड़ा व्यक्ति} or an electrician before you touch the wires at home.",
+     "Always ask an adult or an electrician before you touch the wires at home.",
+     "Always ask an adult or an electrician before you touch the wiring at home."
+    ]
+   }
+  ]
+ ],
+ "glossary": {
+  "particles": "कण",
+  "colliding": "टकराते हुए",
+  "opposes": "रोकता है",
+  "produces": "पैदा करता है",
+  "crowded": "भीड़ भरी",
+  "covered": "ढका हुआ",
+  "Suddenly": "अचानक",
+  "string": "लड़ी",
+  "dark": "अँधेरा",
+  "flows": "बहता है",
+  "charged": "आवेश वाले",
+  "direction": "दिशा",
+  "passes": "गुज़रता है",
+  "time": "समय",
+  "measure": "नापते हैं",
+  "instrument": "यंत्र",
+  "presses": "दबाता है",
+  "at once": "तुरंत",
+  "path": "रास्ता",
+  "complete": "पूरा",
+  "closes": "बंद करता है",
+  "still": "रुका हुआ",
+  "raised": "ऊपर उठाया",
+  "potential difference": "विभवांतर",
+  "creates": "पैदा करती है",
+  "adds": "जोड़ता है",
+  "constant": "स्थिर",
+  "directly proportional": "सीधे अनुपात में",
+  "law": "नियम",
+  "strongly": "ज़ोर से",
+  "write": "लिखते हैं",
+  "connected": "जुड़ा",
+  "through": "में से",
+  "wide": "चौड़ी",
+  "increases": "बढ़ता है",
+  "decreases": "घटता है",
+  "depends on": "पर निर्भर है",
+  "copper": "ताँबा",
+  "joined": "जुड़े हुए",
+  "own": "अपना",
+  "divides": "बँटता है",
+  "look for": "ढूँढना",
+  "broken": "टूटा हुआ",
+  "wired": "तार से जुड़े",
+  "tiny": "बहुत छोटा",
+  "whole": "पूरी",
+  "hitting": "टकराते",
+  "heat": "ऊष्मा",
+  "twice": "दोगुना",
+  "together": "एक साथ",
+  "dangerously": "ख़तरनाक रूप से",
+  "melts": "पिघलता है",
+  "Always": "हमेशा",
+  "adult": "बड़ा व्यक्ति"
+ },
+ "check": [
+  "covered",
+  "particles",
+  "presses",
+  "potential difference",
+  "strongly",
+  "increases",
+  "broken",
+  "twice"
+ ],
+ "recall": [
+  {
+   "text": "It is the night before a wedding, and Ravi's house is ___ with lights.",
+   "word": "covered",
+   "options": [
+    "ढका हुआ",
+    "अचानक",
+    "लड़ी"
+   ],
+   "answer": 0
+  },
+  {
+   "text": "Here I is the current, Q is the charge and t is the ___.",
+   "word": "time",
+   "options": [
+    "यंत्र",
+    "समय",
+    "दबाता है"
+   ],
+   "answer": 1
+  },
+  {
+   "text": "A cell or a battery creates this difference, and we ___ it in volts.",
+   "word": "measure",
+   "options": [
+    "जोड़ता है",
+    "सीधे अनुपात में",
+    "नापते हैं"
+   ],
+   "answer": 2
+  },
+  {
+   "text": "A long wire is like a long, ___ lane, and a thick wire is like a wide road.",
+   "word": "crowded",
+   "options": [
+    "भीड़ भरी",
+    "बढ़ता है",
+    "पर निर्भर है"
+   ],
+   "answer": 0
+  },
+  {
+   "text": "The rooms of a house are ___ in parallel, so the rest of the house stays bright.",
+   "word": "wired",
+   "options": [
+    "पूरी",
+    "तार से जुड़े",
+    "टकराते हुए"
+   ],
+   "answer": 1
+  }
+ ],
+ "question": {
+  "en": "Why does the whole string go dark when one bulb in it breaks, while the rest of the house stays bright?",
+  "hi": "लड़ी का एक bulb टूटने पर पूरी लड़ी क्यों बुझ जाती है, जबकि बाकी घर जगमगाता रहता है?",
+  "sample": {
+   "said": "लड़ी के bulbs series में लगे हैं ना, तो current का एक ही रास्ता है, एक bulb टूटा तो रास्ता टूट गया। और घर parallel में है, तो बाकी चलता रहा।",
+   "exam_english": "The bulbs on the string are connected in series, so the current has only one path. When one bulb breaks, this path is broken and all the bulbs go out. The rooms of the house are connected in parallel, so they still get current.",
+   "got": [
+    "एक bulb टूटने से series का इकलौता रास्ता टूटना",
+    "घर का parallel में होना"
+   ],
+   "missed": [],
+   "fix": ""
+  }
+ },
+ "ink": {
+  "I": [
+   "electric currents",
+   "electric current",
+   "currents",
+   "current",
+   "amperes",
+   "ampere",
+   "ammeter",
+   "I"
+  ],
+  "V": [
+   "potential difference",
+   "volts",
+   "volt",
+   "V"
+  ],
+  "R": [
+   "resistance",
+   "ohms",
+   "ohm",
+   "R"
+  ],
+  "Q": [
+   "charges",
+   "charge",
+   "electrons",
+   "electron",
+   "Q"
+  ]
+ },
+ "dressed": true
+}

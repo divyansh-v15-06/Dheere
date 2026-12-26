@@ -59,6 +59,14 @@ def test_site_opens_with_the_story_and_links_to_the_reader(monkeypatch):
     assert 'id="page"' in c.get("/read.html").text
 
 
+def test_the_open_lesson_is_built_from_its_source():
+    import json
+    from tools.open_lesson import lesson
+    page, wrong = lesson(open("data/lessons/electricity.txt", encoding="utf-8").read())
+    assert not wrong  # every line passed the checks
+    assert page == json.loads(open("data/chapters/electricity.json", encoding="utf-8").read())
+
+
 def test_every_published_line_passes_the_checks():
     import json
     from app import checks

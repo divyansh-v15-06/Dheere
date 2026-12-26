@@ -30,8 +30,9 @@ const pick = (s, list) => list[[...s].reduce((n, c) => n + c.codePointAt(0), 0) 
 
 /* ---------- the shelf ---------- */
 const OPEN = [
+  { title: "घर की बिजली", sub: "खेलो और पढ़ो", art: "coil", color: "#6b3f1d", href: "read.html?chapter=electricity", tall: .9 },
   { title: "घर्षण", sub: "Sample, हिंदी से", art: "slide", color: "#1f4a3f", href: "read.html?chapter=gharshan" },
-  { title: "तार गर्म क्यों होता है?", sub: "Sample, English से", art: "coil", color: "#a8324f", href: "read.html?chapter=resistance", lean: -1.5 },
+  { title: "तार गर्म क्यों होता है?", sub: "Sample, English से", art: "atom", color: "#a8324f", href: "read.html?chapter=resistance", lean: -1.5 },
   { title: "न्यूटन के गति के नियम", sub: "Sample, Wikibooks", art: "apple", color: "#1b3fb5", href: "read.html?chapter=newton", tall: .7 },
 ];
 const SCHOOL = [
