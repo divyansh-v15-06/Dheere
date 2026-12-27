@@ -18,12 +18,15 @@ def numbers(text: str) -> set[str]:
     return {n.replace(",", "") for n in re.findall(r"\d[\d,]*(?:\.\d+)?", text)}
 
 
-_WORDS = {str(n): re.compile(rf"(?<![\\w\u0900-\u097F])(?:{w})(?![\\w\u0900-\u097F])", re.I) for n, w in enumerate(
-    "one|एक two|दो three|तीन four|चार five|पाँच|पांच six|छह|छः seven|सात eight|आठ nine|नौ ten|दस".split(), 1)}
+_COUNT = {i: w for i, w in enumerate("""one|first|एक|पहला|पहली two|दो|दूसरा|दूसरी|दूसरे three|third|तीन|तीसरा|तीसरी|तीसरे four|fourth|चार|चौथा|चौथी|चौथे
+    five|fifth|पाँच|पांच six|sixth|छह|छः|छठा|छठी|छठे|छठवीं seven|seventh|सात eight|eighth|आठ nine|ninth|नौ|नौवीं|नवीं ten|tenth|दस eleven|eleventh|ग्यारह twelve|twelfth|बारह
+    thirteen|thirteenth|तेरह fourteen|fourteenth|चौदह fifteen|fifteenth|पंद्रह|पन्द्रह sixteen|sixteenth|सोलह seventeen|seventeenth|सत्रह eighteen|eighteenth|अठारह
+    nineteen|nineteenth|उन्नीस twenty|twentieth|बीस""".split(), 1)} | {21: "इक्कीस", 30: "thirty|तीस", 40: "forty|चालीस", 50: "fifty|पचास", 100: "hundred|सौ", 1000: "thousand|हज़ार|हजार"}
+_WORDS = {str(n): re.compile(rf"(?<![\w\u0900-\u097F])(?:{w})(?:वाँ|वां|वीं|वी|वें)?(?![\w\u0900-\u097F])", re.I) for n, w in _COUNT.items()}
 
 
 def numbers_changed(a: str, b: str) -> bool:
-    """"four cells" and "4 cells" are the same number."""
+    """"four cells" and "4 cells" are the same number, and so are "सोलहवीं शताब्दी" and "16th century"."""
     x, y = numbers(a), numbers(b)
     return any(not (n in _WORDS and _WORDS[n].search(b if n in x else a)) for n in x ^ y)
 
@@ -60,7 +63,7 @@ NO_GLOSS = set("a an the of and or to in on at is are was it its by for from whe
                "not here there see give do don't things thing says some think try understand make get two "
                "first second only stop stops answer asked tells find begin forces "
                "force motion mass weight friction energy speed velocity acceleration momentum current resistance newton newtons block box".split())
-_EN_GRAMMAR = re.compile(r"\b(?:we|they|our|their|the|is|are|was|at|and|but|unless|if|when|because|with|an|in|or|do|does|this|these|say|gives?|ab)\b|(?-i:\ba\b(?= [a-z]{3})|^A(?= [a-z]))", re.I)
+_EN_GRAMMAR = re.compile(r"\b(?:we|they|our|their|the|is|are|was|at|and|but|unless|if|when|because|with|an|in|or|do|does|this|these|say|gives?|(?-i:ab|Ab))\b|(?-i:\ba\b(?= [a-z]{3})|^A(?= [a-z]))", re.I)
 
 
 # Words whose science meaning is not their everyday meaning. A model often picks the wrong one.

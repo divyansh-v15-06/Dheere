@@ -248,7 +248,10 @@ def from_bookmarks(pdf) -> list[dict]:
                     starts.append((title, page + 1))
     except Exception:
         return []
-    return ranges(starts, len(pdf.pages)) if len(starts) <= 80 else []
+    found, pages = ranges(starts, len(pdf.pages)) if len(starts) <= 80 else [], len(pdf.pages)
+    if pages > MAX_CHAPTER and any(c["to"] - c["from"] + 1 > pages / 2 for c in found):
+        return []  # the printer's own parts, such as "COVER" and "TEXT", with every chapter inside one of them
+    return found
 
 
 def weight(page) -> int:
@@ -290,6 +293,7 @@ def contents_text(here: Path, texts: list[str], spots: list[int], before: int, l
     """The PDF's own text is enough in English. Old Hindi fonts are unreadable, so those pages go to Document AI."""
     if lang == "en" and all(len(texts[i]) > 40 for i in spots):
         return "\n".join(texts[i] for i in spots)
+    spots = [i for i in spots if numbered_chapters(texts[i])] or spots  # pages of sums can look like contents; a clear list of chapters settles it
     return "\n".join(sarvam.read_pdf(cut(here, before + i + 1, before + i + 1), f"{lang}-IN") for i in spots)
 
 
@@ -408,6 +412,9 @@ NOT_CAPTION = re.compile(r"^\W*\d*$|#|^(?:similarly|now|next|let|plug)\b", re.I)
 CAPTION = re.compile(r"^\W*((?:Figure|Fig\.?|चित्र)\s*\d+\.\d+)[\s*:.–-]*(.*?)[\s*]*$", re.M)
 
 
+BARE_CAPTION = re.compile(r"(?m)^[ \t]*\*(\d+\.\d+ [^*\n]{3,90})\*[ \t]*$")  # "*1.4 An orbit*": some books leave out the word Figure
+
+
 def jpeg_size(data: bytes) -> tuple[int, int] | None:
     at = 2
     while at + 9 < len(data) and data[at] == 0xFF:
@@ -435,6 +442,10 @@ def take_figures(text: str, at: Path, page: int = 0) -> str:
         (at / f"fig{n}.jpg").write_bytes(data)
         meta[n] = {"w": size[0], "h": size[1], "caption": " ".join(filter(None, (cap[1], "" if NOT_CAPTION.search(cap[2]) else pipeline.plain_math(cap[2])))) if cap and len(cap[2]) < 200 else ""}
         out.append(f"![fig]({n})")
+    bare = [c for c in BARE_CAPTION.findall(text) if len(c) < 90]
+    if len(bare) == len(meta) and not any(f["caption"] for f in meta.values()):  # one each, so they can only belong in order
+        for f, c in zip(meta.values(), bare):
+            f["caption"] = c
     write(at / (f"figures{page}.json" if page else "figures.json"), meta)
     return "".join(out) + text[last:]
 
@@ -442,6 +453,7 @@ def take_figures(text: str, at: Path, page: int = 0) -> str:
 def without_pictures(text: str) -> str:
     """Document AI describes each picture in its own words, in *italics* that can run over many blocks. That is not the book."""
     text = re.sub(r"[ \t]*\b\d{4,5}CH\d{2}\b", "", text)  # the code NCERT prints beside a chapter's name
+    text = BARE_CAPTION.sub("", text) if "![fig]" in text else text
     out, state = [], ""
     for block in re.split(r"\n\s*\n", text):
         b = block.strip()

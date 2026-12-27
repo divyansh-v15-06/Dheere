@@ -39,6 +39,23 @@ def wait(get, good=lambda r: True):
     raise AssertionError(r)
 
 
+def test_the_printers_bookmarks_are_not_chapters():
+    from pypdf import PdfReader
+    marks = [("FINAL COVER", 1), ("PRE. PAGES", 3), ("TEXT", 11), ("COVER 2 - 3", 155)]
+    assert library.from_bookmarks(PdfReader(io.BytesIO(pdf(156, marks)))) == []
+
+
+def test_only_the_real_contents_page_is_sent_to_be_read(monkeypatch, tmp_path):
+    asked = []
+    monkeypatch.setattr(library, "cut", lambda here, a, b: a)
+    monkeypatch.setattr(library.sarvam, "read_pdf", lambda page, lang: asked.append(page) or "read")
+    contents, sums = "1. गुरुत्वाकर्षण ....... 1\n2. धारा ....... 16\n3. ऊष्मा ....... 30", "v = 3\ng = 9\nt = 12\ns = 20"
+    library.contents_text(tmp_path, [sums, contents, sums], [0, 1, 2], 0, "hi")
+    assert asked == [2]
+    library.contents_text(tmp_path, [sums, sums], [0, 1], 0, "hi")
+    assert asked == [2, 1, 2]  # nothing is clear, so every likely page is read
+
+
 def test_bookmarks_give_chapters_without_front_matter():
     from pypdf import PdfReader
     found = library.from_bookmarks(PdfReader(io.BytesIO(pdf(30, [("Contents", 1), ("Motion", 3), ("Force", 12), ("Answers", 28)]))))
@@ -618,3 +635,25 @@ def test_an_official_chapter_file_is_opened_without_searching_for_chapters(site,
     id = site.post("/api/books", files={"files": ("a.pdf", book)}, data={"title": "Light", "lang": "en"}).json()["id"]
     b = wait(lambda: site.get(f"/api/books/{id}").json(), lambda r: r["state"] == "ready")
     assert [(c["title"], c["from"], c["to"]) for c in b["chapters"]] == [("Light", 1, 3)] and b["sure"]
+
+
+def test_numbers_in_words_are_the_same_numbers():
+    from app import checks
+    for a, b in (("सोलहवीं शताब्दी तक", "By the 16th century"), ("कक्षा आठवीं में", "in Class 8"), ("दो पिंड", "2 bodies"), ("पाँचवीं बार", "the fifth time")):
+        assert not checks.numbers_changed(a, b), a
+    for a, b in (("सोलहवीं शताब्दी", "15th century"), ("एकसमान", "1 thing"), ("सौर", "100 suns")):
+        assert checks.numbers_changed(a, b), a
+
+
+def test_a_caption_without_the_word_figure_leaves_the_sentence(tmp_path):
+    import base64
+    size = b"\xff\xd8\xff\xc0\x00\x11\x08" + (300).to_bytes(2, "big") * 2 + b"\x03" + bytes(12)
+    pic = f"![x](data:image/jpeg;base64,{base64.b64encode(size).decode()})"
+    text = library.without_pictures(library.take_figures(f"AB तथा CD ग्रह के द्वारा\n\n{pic}\n\n*1.4 ग्रह की कक्षा*\n\nतय की गई दूरियाँ हैं।", tmp_path, 1))
+    assert "1.4" not in text and "तय की गई" in text
+    assert library.read(tmp_path / "figures1.json")["101"]["caption"] == "1.4 ग्रह की कक्षा"
+
+
+def test_a_line_named_ab_is_not_a_word():
+    from app import checks
+    assert not checks._EN_GRAMMAR.search("AB तथा CD planet की दूरियाँ हैं") and checks._EN_GRAMMAR.search("ab force लगाओ")
