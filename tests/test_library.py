@@ -654,6 +654,19 @@ def test_a_caption_without_the_word_figure_leaves_the_sentence(tmp_path):
     assert library.read(tmp_path / "figures1.json")["101"]["caption"] == "1.4 ग्रह की कक्षा"
 
 
-def test_a_line_named_ab_is_not_a_word():
-    from app import checks
-    assert not checks._EN_GRAMMAR.search("AB तथा CD planet की दूरियाँ हैं") and checks._EN_GRAMMAR.search("ab force लगाओ")
+def test_line_names_are_not_words_but_half_words_are_caught():
+    from app.checks import language_problems as say
+    assert not say("किरण AN और AB की दूरी देखो", False)
+    assert say("ab force लगाओ", False) and say("an object रखो", False)
+    assert say("light सरल रेखा में gमन करता है", False) and not say("दो planetों की दूरी", False)
+
+
+def test_the_page_offset_needs_few_pages_when_they_agree(monkeypatch, tmp_path):
+    asked = []
+    contents = "1. गति 1\n2. बल 16\n3. ऊष्मा 30"
+    pages = ["cover"] * 9 + [contents] + [f"lesson\n{n}" for n in range(1, 51)]
+    monkeypatch.setattr(library, "page_texts", lambda pdf, last: asked.append(last) or pages[:last])
+    monkeypatch.setattr(library.sarvam, "read_pdf", lambda *a: contents)
+    monkeypatch.setattr(library, "cut", lambda *a: b"")
+    found, sure = library.from_contents(type("P", (), {"pages": pages}), tmp_path, "hi")
+    assert [c["from"] for c in found] == [11, 26, 40] and sure and asked == [30]

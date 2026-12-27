@@ -303,7 +303,7 @@ def looks_like_contents(text: str) -> bool:
     return len(n) >= 4 and sum(a <= b for a, b in zip(n, n[1:])) >= .8 * (len(n) - 1)
 
 
-def printed_offset(texts: list[str]) -> int | None:
+def printed_offset(texts: list[str], least: int = 3) -> int | None:
     """PDF page minus the page number printed on it. Every page votes."""
     votes = Counter()
     for page, text in enumerate(texts, 1):
@@ -311,7 +311,7 @@ def printed_offset(texts: list[str]) -> int | None:
         near = {int(m[0]) for l in lines[:2] + lines[-2:] for m in re.finditer(r"^\d{1,3}(?!\S)|(?<!\S)\d{1,3}$", l)}
         votes.update({page - n for n in near})
     best = votes.most_common(1)
-    return best[0][0] if best and best[0][1] >= 3 else None
+    return best[0][0] if best and best[0][1] >= least else None
 
 
 def numbered_chapters(text: str) -> list[tuple[str, int]]:
@@ -349,9 +349,10 @@ def from_contents(pdf, here: Path, lang: str) -> tuple[list[dict], bool]:
         spots = list(range(min(10, pages)))  # a scanned book: its contents page is near the front
     if not spots:
         return [], True
-    texts = page_texts(pdf, 80)
-    text = contents_text(here, texts, spots, 0, lang) if len(spots) < 5 else sarvam.read_pdf(cut(here, 1, len(spots)), f"{lang}-IN")
-    offset = printed_offset(texts)
+    text = contents_text(here, front, spots, 0, lang) if len(spots) < 5 else sarvam.read_pdf(cut(here, 1, len(spots)), f"{lang}-IN")
+    offset = printed_offset(front, 8)  # enough pages agree, so a slow host need not read further
+    if offset is None:
+        offset = printed_offset(page_texts(pdf, 80))
     guess = offset if offset is not None else spots[-1] + 1
     starts = [(t, p + guess) for t, p in chapters_in(text) if 0 < p + guess <= pages]
     return ranges(starts, pages), offset is not None

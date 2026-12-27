@@ -159,8 +159,8 @@ def language_problems(version: str, english: bool) -> list[str]:
         return ["this level must be in Hindi"]
     if roman := _ROMAN.findall(version):
         return [f"write these Hindi words in Devanagari: {', '.join(roman)}"]
-    found = sorted(set(_EN_GRAMMAR.findall(version)))
-    if half := re.findall(r"[\u0900-\u097F]+[A-Za-z]+", version):
+    found = sorted({w for w in _EN_GRAMMAR.findall(version) if len(w) == 1 or not w.isupper()})  # AB and AN are lines in a drawing
+    if half := re.findall(r"[\u0900-\u0963]+[A-Za-z]+|\b[a-z]{1,2}[\u0904-\u0939][\u0900-\u0963]*", version):
         return [f"one word in two scripts: {', '.join(half)}"]
     return [f"English grammar words in a Hindi sentence: {', '.join(found)}"] if found else []
 
