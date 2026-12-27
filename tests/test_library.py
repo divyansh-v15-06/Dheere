@@ -606,3 +606,15 @@ def test_the_private_file_can_be_split_and_a_bad_piece_stops_nothing(monkeypatch
 def test_the_code_printed_beside_a_chapters_name_is_not_part_of_the_lesson():
     text = library.without_pictures("# जीव जनन कैसे करते हैं\n\n1065CH08\n\nजीव जनन क्यों करते हैं 1065CH08?")
     assert "1065CH08" not in text and "जीव जनन क्यों करते हैं?" in text
+
+
+def test_an_official_chapter_file_is_opened_without_searching_for_chapters(site, monkeypatch):
+    def search(*a):
+        raise AssertionError("searched")
+    book = pdf(3)
+    official(monkeypatch, book)
+    monkeypatch.setattr(library, "from_bookmarks", search)
+    monkeypatch.setattr(library, "from_contents", search)
+    id = site.post("/api/books", files={"files": ("a.pdf", book)}, data={"title": "Light", "lang": "en"}).json()["id"]
+    b = wait(lambda: site.get(f"/api/books/{id}").json(), lambda r: r["state"] == "ready")
+    assert [(c["title"], c["from"], c["to"]) for c in b["chapters"]] == [("Light", 1, 3)] and b["sure"]

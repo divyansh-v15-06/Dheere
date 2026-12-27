@@ -6,7 +6,7 @@
 
 Every book lives in its own folder, .library/<secret id>/, with its own cache, and is deleted after KEEP_DAYS.
 """
-import base64, io, json, logging, re, secrets, shutil, threading, time, zipfile
+import base64, hashlib, io, json, logging, re, secrets, shutil, threading, time, zipfile
 from collections import Counter
 from concurrent.futures import Future, ThreadPoolExecutor
 from pathlib import Path
@@ -203,19 +203,21 @@ def look(id: str) -> None:
         many = [p for p in book["files"] if p["role"] == "chapter"]
         if len(many) > 1:
             found, how, sure = from_files(here, book, many), "files", True
+        elif len(book["files"]) == 1 and shared.mark(hashlib.sha256((here / book["files"][0]["file"]).read_bytes()).hexdigest(), book["lang"]):
+            found, how, sure = [], "", True  # an official file is one chapter, so there is nothing to search
         else:
             pdf = PdfReader(here / (many or book["files"])[0]["file"])
             if pdf.is_encrypted:
                 pdf.decrypt("")
             found, how, sure = from_bookmarks(pdf), "bookmarks", True
-        if not found:
+        if not found and how:
             how = "contents"
             try:
                 found, sure = from_contents(pdf, here, book["lang"])
             except Exception:  # the book can still be opened; the student can type the chapters
                 logging.exception("contents page failed")
         if not found:
-            found, how, sure = [{"title": book["title"], "from": 1, "to": book["pages"]}], "whole", book["pages"] <= MAX_CHAPTER
+            found, how, sure = [{"title": book["title"], "from": 1, "to": book["pages"]}], "whole", not how or book["pages"] <= MAX_CHAPTER
         with _lock:
             write(here / "book.json", read(here / "book.json") | {"chapters": found, "how": how, "sure": sure})
     finally:
