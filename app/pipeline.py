@@ -175,7 +175,15 @@ def fixed(s: str) -> dict | None:
         return {"heading": s[2:]}
     if s.startswith("⟦"):
         return {"figure": int(s[1:-1])}
+    if is_reaction(s):
+        return {"formula": re.sub(r"\\?(?:long)?rightarrow|-{1,}>|—+>", "→", s).rstrip(" ,.*")}
     return {"formula": s.rstrip(" ,.")} if is_formula(s) else None
+
+
+def is_reaction(s: str) -> bool:
+    """A chemical equation on its own line: only formulas, with a plus or an arrow between them."""
+    t = re.sub(r"\\?(?:long)?rightarrow", "→", s)
+    return bool(re.search(r"\s\+\s*\S|\+\s|→|->|—>", t) and re.search(r"[A-Z][a-z]?[₀-₉\d(]", t)) and not re.search(r"[\u0900-\u097F]|\b[A-Za-z]?[a-z]{3,}\b", t)
 
 
 def rewrite_paragraph(book: list[str]) -> list[dict]:
@@ -252,21 +260,54 @@ def rewrite_paragraph(book: list[str]) -> list[dict]:
     return out
 
 
-def rewrite_hindi(original: str, before: str = "") -> dict:
+LETTER = re.compile(r"[\u0900-\u097F]{1,2}\s*[.)]")  # "अ." left alone by the reader
+TITLED = re.compile(r"(\d{1,2}\.\s+)?([\u0900-\u097F][\u0900-\u097F\s,–-]{2,60}?)\s*\(([A-Z][A-Za-z ,'–-]{3,60})\)\s*[:।]?")  # "प्रकाश के अपवर्तन (Refraction of light)"
+SEE = re.compile(r"\(?\s*(समीकरण|आकृति|चित्र|सारणी|तालिका)\s*(\d+(?:\.\d+)*)\s*(?:देखिए|देखिये|देखें|देखो)\s*\)?\s*[।.]?")  # "(समीकरण 1 देखिए)"
+SEEN = {"समीकरण": "equation", "आकृति": "figure", "चित्र": "figure", "सारणी": "table", "तालिका": "table"}
+WHY = re.compile(r"(?:ऐसा|यह) (क्यों|कैसे) होता हैं?\s*[?।]?")
+
+
+def known_line(s: str) -> dict | None:
+    """Lines that need no model: a title the book has already named in English, and the short question every activity ends with."""
+    if (m := TITLED.fullmatch(s.strip())) and not re.search(r"(?:है|हैं|हो|करो|कीजिए)$", m[2].strip()):
+        en = (m[1] or "") + m[3]
+        return {"levels": [s, s, en, en, en], "words": [], "terms": []}
+    if LETTER.fullmatch(s.strip()):
+        return {"levels": [s] * 5, "words": [], "terms": []}
+    if m := SEE.fullmatch(s.strip()):
+        en = SEEN[m[1]]
+        return {"levels": [s, f"({m[1]} {m[2]} देखो)", f"({en} {m[2]} देखो)", f"(See {en} {m[2]}.)", f"(See {en} {m[2]}.)"], "words": [], "terms": []}
+    if m := WHY.fullmatch(s.strip()):
+        ask = {"क्यों": "Why", "कैसे": "How"}[m[1]]
+        return {"levels": [s, f"ऐसा {m[1]} होता है?", f"ऐसा {m[1]} happen होता है?", f"{ask} does this {{happen|होता है}}?", f"{ask} does this happen?"], "words": [], "terms": []}
+    return None
+
+
+def rewrite_hindi(original: str, before: str = "", about: str = "") -> dict:
     """Hindi book: its own sentence, two steps with more English, simple English, then textbook English."""
     if f := fixed(original):
         return f
+    if f := known_line(original):
+        return f
+    if checks.is_label(original) and (m := re.fullmatch(r"(.*\S)\s*\([\u0900-\u097F\s]+\)", original.strip())):  # a second Hindi name for the same thing
+        r = rewrite_hindi(m[1], before, about)
+        return r | {"levels": [original, *r["levels"][1:]]}
     keys = ("l1", "l2", "l3", "en")
     # The sentence comes first: given the other way round, the line before it was often rewritten instead.
     first = ask = f"Sentence:\n{original}" + (f"\n\n(The line before it on the page was: {before} Keep words like यह, वे and इसे as they are. Put nothing from that line into your reply.)" if before else "")
-    if names := checks.names_in(original):
-        first = ask = f"In this book: {', '.join(f'{hi} = {en}' for hi, en in names.items())}.\n\n{ask}"
+    if names := [f"{hi} = {en}" for hi, en in checks.names_in(original).items()] + checks.notes_in(original):
+        first = ask = f"In this book: {', '.join(names)}.\n\n{ask}"
+    if checks.is_label(original):
+        first = ask = f"{ask}\n\nThis is a label under a picture, not a sentence. Keep every level a short name of the same thing: no verb, nothing explained."
+    if about:
+        first = ask = f"Chapter: {about}\n{ask}"
     good, stiff, scores, bad, extra = {}, {}, {}, {}, {}
     for turn in range(3):
         try:
             r = sarvam.chat_json(prompts.FROM_HINDI, ask, room=900 + 6 * len(original))
             v = {k: r[k] for k in keys if k not in good and isinstance(r.get(k), str)}  # part of a reply is still worth keeping
             v |= {k: checks.tidy_gloss(v[k]) for k in ("l3", "en") if k in v} | {k: checks.plain(v[k]) for k in ("l1", "l2") if k in v}
+            v = {k: checks.counted(original, t) for k, t in v.items()}
         except (AttributeError, ValueError, TypeError):
             v = {}
         if not v:
@@ -291,9 +332,11 @@ def rewrite_hindi(original: str, before: str = "") -> dict:
     good = stiff | good
     bad = {k: p for k, p in bad.items() if k not in good}
     if not good:
-        return {"levels": [original] * 5, "words": [], "flags": bad or {"all": ["no usable reply"]}}
+        easy = checks.mix(original, checks.names_in(original))
+        return {"levels": [original, easy, easy, original, original], "words": [], "flags": bad or {"all": ["no usable reply"]}}
     en = good.get("en") or checks.strip_gloss(good.get("l3", original))
-    l1 = good.get("l1", original)
+    known = {t["hi"]: str(t["en"]) for t in pairs(extra.get("terms"), "hi", original, "en") if str(t["en"]).isascii() and str(t["en"]).lower() in en.lower()}
+    l1 = good.get("l1") or checks.mix(original, checks.names_in(original) | known)
     out = {"levels": [original, l1, good.get("l2", l1), good.get("l3", en), en], "scores": scores,
            "words": pairs(extra.get("words"), "word", en),
            "terms": [t for t in pairs(extra.get("terms"), "hi", original, "en") if re.search(r"[\u0900-\u097F]", t["hi"])
@@ -444,7 +487,7 @@ def _build(paras, id, title, hindi, title_hi, credit, cache, tell) -> dict:
     with ThreadPoolExecutor(12, initializer=sarvam.join, initargs=sarvam.using()) as pool:
         if hindi:
             flat = [s for p in paras for s in p]
-            done = iter(list(pool.map(lambda s, b: counted(rewrite_hindi, s, "" if fixed(b) else b), flat, ["# ", *flat])))
+            done = iter(list(pool.map(lambda s, b: counted(rewrite_hindi, s, "" if fixed(b) else b, title), flat, ["# ", *flat])))
         else:
             parts = groups(paras)
             done = (s for part in list(pool.map(lambda p: counted(rewrite_paragraph, p), parts)) for s in part)

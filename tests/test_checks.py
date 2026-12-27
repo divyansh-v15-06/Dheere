@@ -316,3 +316,72 @@ def test_part_of_a_hindi_reply_is_kept(monkeypatch):
     r = pipeline.rewrite_hindi("यह उष्ण है।", "तार में धारा है।")
     assert len(asked) == 2 and r["levels"] == ["यह उष्ण है।", "यह गर्म है।", "यह hot है।", "It is hot.", "It is hot."] and "flags" not in r
     assert asked[0].startswith("Sentence:\nयह उष्ण है।")
+
+
+def test_stiff_hindi_is_made_plain_without_asking_again():
+    for book, plain in (("बिंदु M तथा N को मिलाइए ।", "बिंदु M और N को मिलाओ ।"), ("आपके मित्र को पानी डालने के लिए कहिए", "तुम्हारे मित्र को पानी डालने के लिए कहो"),
+                        ("वस्तु की छाया निर्मित होती है", "वस्तु की छाया बनती है"), ("किरण का अवलोकन कीजिए", "किरण को ध्यान से देखो"),
+                        ("गाड़ी के पहिए चाहिए, इसलिए रुकिए", "गाड़ी के पहिए चाहिए, इसलिए रुको"), ("आप जानते हैं", "आप जानते हैं")):
+        assert checks.plain(book) == plain
+
+
+def test_a_level_that_failed_still_gets_the_english_names():
+    assert checks.mix("आपतित किरण AN व निर्गत किरण MD का अवलोकन कीजिए ।", {"आपतित किरण": "incident ray", "निर्गत किरण": "emergent ray"}) == "incident ray AN और emergent ray MD को ध्यान से देखो ।"
+
+
+def test_words_that_mislead_are_explained_and_enforced():
+    assert checks.notes_in("साहित्य : काँच की पट्टी") == ["साहित्य = materials needed"] and not checks.notes_in("हिंदी साहित्य")
+    assert not any("light" in n for n in checks.notes_in("प्रकाश संश्लेषण"))
+    assert checks.wrong_names("निर्गत किरण MD", "the refracted ray MD") and not checks.wrong_names("निर्गत किरण MD", "the emergent ray MD")
+    assert checks.wrong_names("सरल रेखा में", "simple line में") and not checks.wrong_names("सरल रेखा में", "सीधी line में")
+
+
+def test_titles_and_short_questions_need_no_model(monkeypatch):
+    monkeypatch.setattr(pipeline.sarvam, "chat_json", lambda *a, **k: 1 / 0)
+    assert pipeline.rewrite_hindi("प्रकाश के अपवर्तन (Refraction of light)")["levels"][2:] == ["Refraction of light"] * 3
+    assert pipeline.rewrite_hindi("ऐसा क्यों होता हैं ?")["levels"][4] == "Why does this happen?"
+    assert pipeline.known_line("इसे गुप्त ऊष्मा (Latent heat) कहते हैं।") is None
+
+
+def test_a_list_of_topics_is_left_out():
+    from app import library
+    text = "6. प्रकाश का अपवर्तन\n\n- प्रकाश का अपवर्तन अपवर्तन के नियम\nअपवर्तनांक\n\n## थोड़ा याद कीजिए\n\nप्रकाश सीधा चलता है।"
+    assert "अपवर्तनांक" not in library.clean(text) and "प्रकाश सीधा चलता है।" in library.clean(text)
+    assert library.clean(text).startswith("## 6. प्रकाश का अपवर्तन")
+    assert "काँच" in library.clean("करो\n\n- काँच को पानी में रखो और देखो क्या होता है।\n\nफिर हटाओ।")
+
+
+def test_a_picture_label_is_not_taken_for_a_sentence():
+    assert checks.is_label("हीटर की कुंड़ली (कुंतल)") and checks.is_label("नाल कुंतल के प्रकार का बल्ब का तंतु (तारतंतु)")
+    assert not checks.is_label("यह एक कुंडली है") and not checks.is_label("तार को गर्म कीजिए") and not checks.is_label("ऐसा क्यों होता है?")
+
+
+def test_a_pointer_to_an_equation_needs_no_model():
+    assert pipeline.known_line("(समीकरण 1 देखिए)")["levels"][1:] == ["(समीकरण 1 देखो)", "(equation 1 देखो)", "(See equation 1.)", "(See equation 1.)"]
+    assert pipeline.known_line("आकृति 7.2 देखिए और बताइए।") is None
+
+
+def test_a_labels_second_hindi_name_is_left_out(monkeypatch):
+    asked = []
+    monkeypatch.setattr(pipeline.sarvam, "chat_json", lambda system, ask, **k: asked.append(ask) or {"l1": "Heater की coil", "l2": "Heater की coil", "l3": "Coil of a heater", "en": "Coil of a heater"})
+    monkeypatch.setattr(pipeline.sarvam, "same_meaning", lambda original, versions: dict.fromkeys(versions, .9))
+    r = pipeline.rewrite_hindi("हीटर की कुंड़ली (कुंतल)")
+    assert r["levels"] == ["हीटर की कुंड़ली (कुंतल)", "Heater की coil", "Heater की coil", "Coil of a heater", "Coil of a heater"] and "flags" not in r
+    assert "कुंतल" not in asked[0]
+
+
+def test_balancing_counts_atoms_and_not_the_atomic_number():
+    book = "हाइड्रोजन की परमाणु संख्या का संतुलन करें"
+    assert checks.counted(book, "Balance the atomic number of hydrogen.") == "Balance the number of atoms of hydrogen."
+    assert checks.counted("कार्बन की परमाणु संख्या 6 है", "The atomic number of carbon is 6.") == "The atomic number of carbon is 6."
+
+
+def test_a_reaction_is_shown_as_it_is():
+    assert pipeline.fixed("2NaOH+ H₂SO₄ longrightarrow Na₂SO₄+2H₂O ....(10)") == {"formula": "2NaOH+ H₂SO₄ → Na₂SO₄+2H₂O ....(10)"}
+    for s in ("N₂ (g) + H₂ (g) NH₃ (g) यह समीकरण संतुलित कीजिए ।", "Zinc + H₂SO₄ gives hydrogen.", "CaCO₃ is a base."):
+        assert not pipeline.is_reaction(s)
+
+
+def test_numbered_titles_and_loose_marks_need_no_model():
+    assert pipeline.known_line("1. संयोग अभिक्रिया (Combination reaction)")["levels"][4] == "1. Combination reaction"
+    assert pipeline.known_line("आ.")["levels"] == ["आ."] * 5

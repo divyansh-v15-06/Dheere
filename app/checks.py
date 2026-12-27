@@ -96,7 +96,9 @@ NAMES = {"असमान गति": "non-uniform motion", "एकसमान"
          "गुरुत्वाकर्षण": "gravitation", "ऊर्जा": "energy", "ऊष्मा": "heat", "ताप": "temperature", "दाब": "pressure", "घनत्व": "density", "आयतन": "volume",
          "तरंगदैर्घ्य": "wavelength", "आवृत्ति": "frequency", "प्रतिरोध": "resistance", "विभव": "potential", "आवेश": "charge", "कोणीय": "angular", "त्रिज्या": "radius",
          "क्षैतिज": "horizontal", "ऊर्ध्वाधर": "vertical", "गुणांक": "coefficient", "विरामावस्था": "rest", "पिण्ड": "body", "पिंड": "body", "कण": "particle",
-         "परमाणु": "atom", "अणु": "molecule", "अम्ल": "acid", "क्षारक": "base", "लवण": "salt", "विलयन": "solution", "कोशिका": "cell", "ऊतक": "tissue"}
+         "परमाणु": "atom", "अणु": "molecule", "अम्ल": "acid", "क्षारक": "base", "लवण": "salt", "विलयन": "solution", "कोशिका": "cell", "ऊतक": "tissue",
+         "सरल रेखा": "straight line", "आपतित": "incident", "निर्गत": "emergent", "प्रतिबिंब": "image", "प्रतिबिम्ब": "image", "द्रवणांक": "melting point", "क्वथनांक": "boiling point", "गुप्त ऊष्मा": "latent heat",
+         "संगलक तार": "fuse wire", "कुंडली": "coil", "कुंड़ली": "coil", "कुण्डली": "coil", "कुंतल": "coil", "परिनालिका": "solenoid", "तंतु": "filament"}
 # These are enforced both ways: "Refraction" once became विवर्तन, which is diffraction.
 TITLES = {"परावर्तन": "reflection", "अपवर्तन": "refraction", "अपवर्तनांक": "refractive index", "विवर्तन": "diffraction", "प्रकीर्णन": "scattering", "विक्षेपण": "dispersion",
           "उत्तल": "convex", "अवतल": "concave", "आवर्धन": "magnification", "चुंबकीय": "magnetic", "चुम्बकीय": "magnetic", "उपचयन": "oxidation", "ऑक्सीकरण": "oxidation",
@@ -106,7 +108,32 @@ NAMES |= TITLES
 _SAME = {"reflection": "reflect", "refraction": "refract", "diffraction": "diffract", "scattering": "scatter", "dispersion": "dispers", "magnification": "magnif", "magnetic": "magnet", "oxidation": "oxid",
          "reduction": "reduc", "neutralisation": "neutrali", "corrosion": "corro", "photosynthesis": "photosynth", "respiration": "respir", "excretion": "excret|emi", "reproduction": "reproduc", "heredity": "hered",
          "force": "force|friction|gravity|tension|thrust", "body": "bod|object", "friction": "friction", "gravitation": "gravit", "deceleration": "decelerat|retard", "acceleration": "accelerat", "vector": "vector", "angular": "angular|angle",
-         "equilibrium": "equilib", "radius": "radi", "speed": "speed|fast|slow", "vertical": "vertical|upright", "heat": "heat|hot"}
+         "equilibrium": "equilib", "radius": "radi", "speed": "speed|fast|slow", "vertical": "vertical|upright", "heat": "heat|hot", "straight line": "straight|सीधी|सीधे", "emergent": "emerg", "melting point": "melt", "boiling point": "boil", "latent heat": "latent"}
+
+
+# Words of a book that mean something else in everyday Hindi. साहित्य once became "Literature" in a list of things to collect.
+NOTES = {r"साहित्य\s*[:：]": "साहित्य = materials needed", r"कृति(?:यों|याँ)?": "कृति = activity", r"कोर": "कोर = edge", r"गुटक[ाे]": "गुटका = block or slab", r"प्रतल": "प्रतल = plane", r"आकृति": "आकृति = figure",
+         r"पृष्ठभाग": "पृष्ठभाग = surface", r"काँच का (?:एक )?गिलास": "काँच का गिलास = a glass tumbler", r"प्रकाश(?! संश्लेषण)": "प्रकाश = light", r"परिभ्रमण": "परिभ्रमण = revolution", r"उत्पाद(?:ों)?": "उत्पाद = product",
+         r"अवक्षेप": "अवक्षेप = precipitate", r"अभिक्रिया(?:ओं|एँ)?": "अभिक्रिया = reaction", r"ऑलपिन(?:ें|ों)?": "ऑलपिन = pin", r"गतिविषयक": "गतिविषयक = about motion", r"अरबी के पत्त(?:े|ों)": "अरबी के पत्ते = taro leaves", r"फेन उत्प्लावन": "फेन उत्प्लावन = froth flotation", r"उत्प्लावक टंकी": "उत्प्लावक टंकी = flotation tank",
+         r"निक्षालन": "निक्षालन = leaching", r"सांद्रीकरण": "सांद्रीकरण = concentration", r"सिगड़?ड?ी": "सिगड़ी = electric stove"}
+
+
+def notes_in(text: str) -> list[str]:
+    return [n for word, n in NOTES.items() if re.search(rf"(?<![\u0900-\u0963]){word}(?![\u0900-\u0963])", text)]
+
+
+def counted(original: str, version: str) -> str:
+    """While an equation is balanced, "परमाणु संख्या" is how many atoms there are. "Atomic number" is a different thing."""
+    if not re.search(r"परमाणु(?:ओं)?(?: की)? संख्या", original) or not re.search(r"संतुल|समीकरण|असमान|दोनों पक्ष", original):
+        return version
+    out = re.sub(r"\b(a)tomic number(s?)\b", lambda m: f"{'N' if m[1] == 'A' else 'n'}umber{m[2]} of atoms", version, flags=re.I)
+    return re.sub(r"\b(numbers? of atoms of )(?:numbers? of atoms of )+", r"\1", out, flags=re.I)
+
+
+def is_label(text: str) -> bool:
+    """A short name such as "हीटर की कुंडली (कुंतल)": asked for as a sentence, it came back with an invented one."""
+    t = text.strip()
+    return len(t.split()) <= 10 and not re.search(r"[।?!.:]\s*$", t) and not re.search(r"(?<![\u0900-\u0963])(?:है|हैं|हो|था|थी|थे|हूँ|नहीं|करो|दो|लो|देखो|\S+(?:िए|िये|ेगा|ेगी|ेंगे))(?![\u0900-\u0963])", t)
 
 
 def names_in(text: str) -> dict[str, str]:
@@ -165,14 +192,46 @@ def language_problems(version: str, english: bool) -> list[str]:
     return [f"English grammar words in a Hindi sentence: {', '.join(found)}"] if found else []
 
 
-_PLAIN = {"तथा": "और", "एवं": "और", "अतः": "इसलिए", "सदैव": "हमेशा", "यदि": "अगर", "अथवा": "या", "परंतु": "लेकिन", "परन्तु": "लेकिन", "किंतु": "लेकिन", "किन्तु": "लेकिन", "समानुपाती": "proportional"}
+_PLAIN = {"तथा": "और", "एवं": "और", "अतः": "इसलिए", "सदैव": "हमेशा", "यदि": "अगर", "अथवा": "या", "परंतु": "लेकिन", "परन्तु": "लेकिन", "किंतु": "लेकिन", "किन्तु": "लेकिन", "समानुपाती": "proportional",
+          "अपितु": "बल्कि", "पश्चात": "बाद", "पश्चात्": "बाद", "इत्यादि": "वगैरह", "इत्यादी": "वगैरह", "अर्थात": "यानी", "अर्थात्": "यानी", "अत्यंत": "बहुत", "केवल": "सिर्फ़", "परंतू": "लेकिन", "पूर्णतः": "पूरी तरह", "भिन्न-भिन्न": "अलग-अलग", "वृद्धि": "बढ़ोतरी",
+          "साधारणतः": "आम तौर पर", "सामान्यतः": "आम तौर पर", "पुनः": "फिर से", "विभिन्न": "अलग-अलग", "प्रत्येक": "हर", "व": "और", "प्राचीन": "पुराने", "मनुष्य": "इंसान"}
+_VERBS = [(r"(?:निर्मित|तैयार) हो(ता|ती|ते|ने)", r"बन\1"), (r"परिवर्तित हो(ता|ती|ते|ने)", r"बदल\1"), (r"परिवर्तित हो जा", "बदल जा"), (r"परिवर्तित कर(ता|ती|ते|ने)", r"बदल\1"),
+          (r"गमन कर(ता|ती|ते|ने)", r"चल\1"), (r"प्रदर्शित कर(ता|ती|ते|ने)", r"दिखा\1"), (r"उत्पन्न हो", "पैदा हो"), (r"प्राप्त हो(ता|ती|ते|ने)", r"मिल\1"), (r"का (?:अवलोकन|निरीक्षण|प्रेक्षण) करो", "को ध्यान से देखो")]
+_ORDERS = {"कीजिए": "करो", "लीजिए": "लो", "दीजिए": "दो", "पीजिए": "पियो"}
+_NOT_ORDERS = {"लिए", "इसलिए", "चाहिए", "किए", "दिए", "पिए", "सिए", "जिए", "पहिए", "तकिए", "हाशिए", "रुपिए", "डिबिए"}
+_YOU = {"आप": "तुम", "आपको": "तुम्हें", "आपने": "तुमने", "आपका": "तुम्हारा", "आपकी": "तुम्हारी", "आपके": "तुम्हारे"}
+
+
+def _order(m) -> str:
+    """देखिए -> देखो, मिलाइए -> मिलाओ. चाहिए and पहिए only look like orders."""
+    w = m[0].replace("िये", "िए").replace("इये", "इए")
+    if w in _NOT_ORDERS:
+        return m[0]
+    return _ORDERS.get(w) or (w[:-2] + "ओ" if w.endswith("इए") else w[:-2] + "ो")
+
+
 _PLAIN_AT = re.compile(rf"(?<![\u0900-\u0963])(?:{'|'.join(_PLAIN)})(?![\u0900-\u0963])")
 
 
 def plain(version: str) -> str:
     """A textbook's joining words, said the way people speak. No need to ask Sarvam again for these."""
     version = re.sub(r"(?<= )(and|or)(?= )", lambda m: {"and": "और", "or": "या"}[m[0]], version)
-    return _PLAIN_AT.sub(lambda m: _PLAIN[m[0]], version)
+    version = _PLAIN_AT.sub(lambda m: _PLAIN[m[0]], version)
+    version = re.sub(r"(?<![\u0900-\u0963])[\u0900-\u0963]+(?:िए|इए|िये|इये)(?![\u0900-\u0963])", _order, version)
+    for stiff, easy in _VERBS:
+        version = re.sub(rf"(?<![\u0900-\u0963]){stiff}", easy, version)
+    if not re.search(r"(?:हैं|हों|होंगे|चाहें|करें|देखें)(?![\u0900-\u0963])", version):  # "आप जानते हैं" needs its verb changed too
+        version = re.sub(r"(?<![\u0900-\u0963])आप(?:को|ने|का|की|के)?(?![\u0900-\u0963])", lambda m: _YOU[m[0]], version)
+    return version
+
+
+def mix(original: str, terms: dict[str, str]) -> str:
+    """When Sarvam's Hindi cannot be trusted: the book's own sentence, with its science names in English and its stiff words made plain."""
+    out = original
+    for hi in sorted(terms, key=len, reverse=True):
+        out = re.sub(rf"(?<![\u0900-\u0963]){re.escape(hi)}(?:ों|ें|ं)?(?![\u0900-\u0963])", terms[hi], out)
+    out = plain(out)
+    return plain(original) if problems(original, out) or language_problems(out, False) else out
 
 
 def bookish(version: str) -> list[str]:

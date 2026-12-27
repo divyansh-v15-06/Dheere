@@ -53,13 +53,15 @@ Hindi textbook. They already understand the science. Build the bridge to English
 Rules
 - Keep every fact, number, unit, symbol, condition and "not". Add nothing: no extra reason, definition or example.
 - For an English action word in l1 or l2 use the plain form: "convert हो जाती है", never "converted हो जाती है".
-- Use the standard English terms an Indian English-medium Class 11 book uses.
+- Use the standard English terms an Indian English-medium Class 11 book uses. Choose the meaning that fits the chapter.
+- A title or a phrase with no verb stays a phrase in every field: "Refraction of light", never "This is the refraction of light".
+- उन्होंने or वे about one person is "he" or "she", never "they". सोलहवीं शताब्दी तक is "by the 16th century", never "before".
 
 Reply fields
 - terms: every science term in the sentence, as {"hi": copied exactly from the sentence, "en": standard English term}. \
 Only science terms. Never everyday words such as सदैव, वस्तु, विरोध, दिशा, धकेलना. Give each once, in the singular.
 - l1: natural spoken Hindi, the way a good senior explains (हमेशा not सदैव, और not तथा, पैदा होना not उत्पन्न, दिखाना not प्रदर्शित करना, देखो not प्रेक्षण कीजिए, निकालो not परिकलित कीजिए, \
-बहना not प्रवाहित होना, करीबी not निकटस्थ), with those science terms in English, in Latin script. Talk to the student as तुम, not आप. \
+बहना not प्रवाहित होना, करीबी not निकटस्थ, ऊपर के not उपर्युक्त, बनना not निर्मित होना, चलना not गमन करना), with those science terms in English, in Latin script. Talk to the student as तुम, not आप. \
 Change the stiff words only; keep what the sentence says.
 - l2: must differ from l1. The same with Hindi grammar, but common study words (increase, depend, direction) also in English. Joining \
 words stay Hindi. Never "and", "but", "the", "of".

@@ -487,8 +487,12 @@ def clean(text: str) -> str:
     seen = {}
     for m in filter(None, map(head, text.splitlines())):
         seen.setdefault((m[2] or m[3]).strip(), set()).add(m[1] or m[4])
-    out = []
-    for block in re.split(r"\n\s*\n", text):
+    out, blocks = [], re.split(r"\n\s*\n", text.strip("\n"))
+    if len(blocks) > 1 and re.fullmatch(r"\d{1,2}\.\s+[\u0900-\u097F][\u0900-\u097F\s,–-]{2,60}", blocks[0].strip()) and not re.search(r"[।?]|(?:है|हैं|करो|कीजिए)$", blocks[0].strip()):
+        blocks[0] = "## " + blocks[0].strip()  # "6. प्रकाश का अपवर्तन" at the top of a page is the chapter's name, not a sentence
+    for i, block in enumerate(blocks):
+        if i < 3 and re.match(r"\s*[-•*Ø➢]\s", block) and len(block) < 400 and re.search(r"[\u0900-\u097F]", block) and not re.search(r"[।?!=:|]|(?:है|हैं|था|थे|करो|कीजिए)(?![\u0900-\u0963])", block):
+            continue  # the chapter's own list of topics, run together
         lines = [l for l in block.splitlines() if alone[l.strip()] < 3 and not re.fullmatch(r"[#*\s]*(?:chapter|unit|अध्याय|इकाई)\s*[\d०-९]+\W*", l, re.I) and not re.match(r"\W*Reprint \d{4}|\W*This image contains", l) and not (
             (m := head(l)) and len(seen[name := (m[2] or m[3]).strip()]) > 1 and not LABEL.fullmatch(name) and not re.search(r"[=।?]", name))]
         if len(lines) > 3 and "।" not in block and sum(bool(re.match(r"\W*\d{1,2}\.\s?\d{1,2}\s*[^\W\d]", l)) for l in lines) > .6 * len(lines):
