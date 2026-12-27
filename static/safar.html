@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="same-origin">
+<title>Dheere: मेरा सफ़र</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%274%27 fill=%27%23f3c83b%27/%3E%3Crect x=%2712%27 width=%278%27 height=%2732%27 fill=%27%231b3fb5%27/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="safar.css">
+</head>
+<body class="safar">
+<header class="top">
+  <a class="brand" href="./">Dheere</a>
+  <p class="promise">वही किताब। पहले हिंदी में, फिर धीरे-धीरे English में।</p>
+  <a class="btn quiet link" href="library.html">किताबों की shelf</a>
+</header>
+<main>
+  <section class="head">
+    <h1>मेरा सफ़र</h1>
+    <p id="say"></p>
+    <a class="btn link" id="start" href="read.html?chapter=acids" hidden>पहला lesson खोलो</a>
+  </section>
+  <section class="way" aria-labelledby="wayT">
+    <h2 id="wayT">हिंदी से English तक</h2>
+    <div id="road"></div>
+  </section>
+  <section class="sofar" id="tally" aria-label="अब तक" hidden></section>
+  <section id="chaptersBox" aria-labelledby="chaptersT" hidden>
+    <h2 id="chaptersT">जो chapters खोले</h2>
+    <ol id="chapters"></ol>
+  </section>
+  <section id="wordsBox" aria-labelledby="wordsT" hidden>
+    <h2 id="wordsT">तुम्हारे words</h2>
+    <p id="wordsSay"></p>
+    <div id="words"></div>
+  </section>
+  <p class="private">यह सब सिर्फ़ तुम्हारे इसी phone या computer में रहता है। किसी को दिखता नहीं, और browser का data मिटाओगे तो यह भी मिट जाएगा।</p>
+</main>
+<script src="safar.js"></script>
+</body>
+</html>

@@ -52,6 +52,8 @@ Seven Class 10 Science lessons are open to everyone. We wrote them in our own wo
 - **Answer aloud:** explain in Hindi or Hinglish and see your own answer in exam English.
 - **याद है?:** five quick questions on words from the chapter. Words you tapped or missed return
   the next day, then after 3 and 7 days, inside the book's own line. They are kept in your browser only.
+- **मेरा सफ़र:** a page that shows where you started, how far towards English you read now, and
+  which words you know. It is kept only in your own browser.
 - **Progress:** counts the original lines a student says they read without help.
 
 ## Sarvam products used

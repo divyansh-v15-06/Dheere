@@ -84,3 +84,8 @@ def test_every_published_line_passes_the_checks():
     for s in (s for p in c["paragraphs"] for s in p if "levels" in s):
         for i, level in enumerate(s["levels"][:3]):
             assert not checks.problems(s["levels"][4], level) + checks.language_problems(level, i == 2), level
+
+
+def test_my_journey_page_is_served(monkeypatch):
+    c = setup(monkeypatch)
+    assert "मेरा सफ़र" in c.get("/safar.html").text and all(c.get(f"/safar.{x}").status_code == 200 for x in ("css", "js"))

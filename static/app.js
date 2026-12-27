@@ -261,6 +261,19 @@ $("rec").onclick = async () => {
 $("typed").onsubmit = e => { e.preventDefault(); const text = $("typedText").value.trim(); text ? send({ text }) : $("typedText").focus(); };
 $("sample").onclick = () => { $("answerStatus").textContent = ""; result(chapter.question.sample, true); };
 
+/* ---------- the student's own road (safar.html): where each chapter began and where it is now, kept in this browser only ---------- */
+const STOP = { en: [0, 1, 2, 3, 4], hi: [0, 0, 1, 2, 4] }; // a Hindi book has one more Hindi level and no "easy English without meanings"
+let settled, stayed = 0;
+setInterval(() => { // a level counts after 20 seconds of reading, so sliding past it does not
+  if (document.hidden || !sentences.length || asks) return;
+  const lv = Math.min(...paras.map(p => p.done ? 4 : paraLevel(p)));
+  stayed = lv === settled ? stayed + 1 : 0; settled = lv;
+  if (stayed !== 4) return;
+  const all = store.get("safar", {}), id = chapter.id, stop = STOP[chapter.source === "hi" ? "hi" : "en"][lv], u = new URLSearchParams(location.search); u.delete("lv");
+  all[id] = { first: all[id]?.first || Date.now(), from: all[id]?.from ?? stop, at: stop, last: Date.now(), t: $("title").textContent, b: chapter.book ? `${chapter.book}${chapter.page ? `, पन्ना ${chapter.page}` : ""}` : "", u: "read.html" + (String(u) ? "?" + u : "") };
+  store.set("safar", all);
+}, 5000);
+
 /* ---------- words come back: next day, then after 3 and 7 days ---------- */
 const today = () => Math.floor((Date.now() - new Date().getTimezoneOffset() * 6e4) / 864e5);
 const GAPS = [1, 3, 7];
@@ -281,7 +294,7 @@ function dueQuestions() {
 function reviewed(q, ok) {
   const w = saved[base(q.word)]; if (!w) return;
   w.step = ok ? w.step + 1 : 0;
-  if (w.step >= GAPS.length) return forget(q.word);
+  if (w.step >= GAPS.length) { store.set("won", { ...store.get("won", {}), [base(q.word)]: { word: w.word, hi: w.hi } }); return forget(q.word); }
   w.due = today() + GAPS[w.step]; store.set("words", saved);
 }
 
@@ -430,11 +443,11 @@ function around() { // where the student is in the chapter, and the next step
     return;
   }
   if (chapter.ours) { // our own lesson, so no level is "the book's"
-    names = [...LEVELS.slice(0, 4), FROM_HINDI[4]]; $("endName").textContent = names[4]; $("finish").textContent = "यह पूरा पन्ना तुमने exam वाली English में, बिना मदद के पढ़ा।";
+    names = [...LEVELS.slice(0, 4), FROM_HINDI[4]]; $("endName").textContent = names[4]; $("finish").firstElementChild.textContent = "यह पूरा पन्ना तुमने exam वाली English में, बिना मदद के पढ़ा।";
   }
   if (chapter.source === "hi") {
     names = FROM_HINDI; hindiLevels = 3; $("endName").textContent = names[4]; $("written").hidden = false;
-    $("finish").textContent = "यह पूरा पन्ना तुमने exam वाली English में, बिना मदद के पढ़ा।";
+    $("finish").firstElementChild.textContent = "यह पूरा पन्ना तुमने exam वाली English में, बिना मदद के पढ़ा।";
     for (const t of chapter.terms) chapter.glossary[t.en] ??= t.hi;
   }
   glossary = new Map(Object.entries(chapter.glossary).map(([k, v]) => [base(k), v]));
