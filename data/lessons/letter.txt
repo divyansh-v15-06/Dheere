@@ -1,0 +1,80 @@
+id: letter
+title: Read It Before You Sign It
+title_hi: Sign करने से पहले पढ़ लो
+subject: काम की English
+ours: yes
+work: yes
+
+# The letter arrives | Letter आ गया | Letter आ गया | The letter arrives
+
+Farida has got the job, and now a two-page letter in English is waiting for her signature.
+फ़रीदा को नौकरी मिल गई है, और अब English में लिखा दो पन्नों का letter उसके sign का इंतज़ार कर रहा है।
+फ़रीदा को job मिल गई है, और अब English का two-page letter उसके signature का wait कर रहा है।
+Farida has got the job. Now a two-page letter in English is {waiting for|का इंतज़ार कर रहा} her {signature|हस्ताक्षर}.
+
+:: ask
+Should she sign it without understanding it?
+क्या उसे बिना समझे sign कर देना चाहिए?
+क्या उसे बिना understand किए sign करना चाहिए?
+Should she sign it {without|के बिना} understanding it?
+
+:: text
+No. Four or five words decide what the letter means, and you can learn them today.
+नहीं। चार-पाँच शब्दों से ही तय होता है कि letter क्या कह रहा है, और वे तुम आज ही सीख सकते हो।
+नहीं। Four या five words ही decide करते हैं कि letter का मतलब क्या है, और उन्हें तुम today learn कर सकते हो।
+No. Four or five words {decide|तय करते हैं} what the letter means. You can learn them today.
+
+# The words that matter | काम के शब्द | Important words | The words that matter
+
+:: draw letterwords
+:: idea
+You will be on probation for the first six months.
+पहले छह महीने तुम probation पर रहोगे, यानी company तुम्हारा काम देखेगी, फिर नौकरी पक्की करेगी।
+First six months तुम probation पर रहोगे, यानी company पहले तुम्हारा work देखेगी, फिर job confirm करेगी।
+You will be on {probation|नौकरी पक्की होने से पहले का समय} for the first six months.
+
+:: idea
+During this period, either side may end the agreement with fifteen days of written notice.
+इस दौरान तुम या company, कोई भी पंद्रह दिन पहले लिखकर बता दे, तो नौकरी ख़त्म कर सकता है।
+इस period में तुम या company, कोई भी fifteen days का written notice देकर agreement end कर सकता है।
+In this time, {either side|दोनों में से कोई भी} may end the {agreement|समझौता}. They must tell the other side in writing fifteen days before.
+
+You are entitled to one day of paid leave every month.
+हर महीने एक दिन की छुट्टी तुम्हारा हक़ है, और उस दिन का पैसा नहीं कटेगा।
+Every month one day की paid leave पर तुम्हारा हक़ है, यानी पैसा नहीं कटेगा।
+You have a right to one day of {paid leave|पैसे कटे बिना छुट्टी} every month.
+
+Unused leave cannot be carried forward to the next year.
+जो छुट्टी तुमने नहीं ली, वह अगले साल में नहीं जुड़ेगी।
+Unused leave next year में carry forward नहीं होगी।
+{Unused|जो ली नहीं गई} leave cannot be {carried forward|आगे जोड़ना} to the next year.
+
+Your salary will be credited to your bank account by the seventh day of each month.
+हर महीने की सात तारीख़ तक तुम्हारी तनख़्वाह bank खाते में आ जाएगी।
+Each month की seventh तारीख़ तक तुम्हारी salary bank account में credit हो जाएगी।
+Your salary will be {credited to|में जमा} your bank account by the seventh day of each month.
+
+Overtime must be approved in advance by your manager.
+तय समय से ज़्यादा काम करना हो, तो पहले manager से मंज़ूरी लेनी होगी।
+Overtime करना हो, तो उसे पहले manager से approve करवाना होगा।
+Your manager must {approve|मंज़ूर करना} {overtime|तय समय से ज़्यादा काम} before you do it.
+
+# Ask before you sign | Sign से पहले पूछो | Sign से पहले पूछो | Ask before you sign
+
+:: text
+If a line is not clear, you can ask: "Could you please explain it?"
+कोई line समझ न आए, तो पूछ सकते हो: "Could you please explain it?"
+कोई line clear न हो, तो ask कर सकते हो: "Could you please explain it?"
+If a line is not {clear|साफ़}, you can ask: "Could you please {explain|समझाना} it?"
+
+:: text
+Asking is not a weakness; signing without reading is the real risk.
+पूछना कमज़ोरी नहीं है। असली ख़तरा तो बिना पढ़े sign करने में है।
+Ask करना weakness नहीं है। Real risk तो बिना read किए sign करने में है।
+Asking is not a {weakness|कमज़ोरी}. Signing without reading is the real {risk|ख़तरा}.
+
+W: period=समय; written=लिखा हुआ; entitled=हक़दार; in advance=पहले से
+Q: What does it mean to be on probation for six months? | छह महीने probation पर होने का मतलब क्या है?
+S: मतलब company पहले छह महीने मेरा काम देखेगी, उसके बाद नौकरी पक्की करेगी।
+A: It means that the company will look at my work for the first six months. After that, it will confirm my job.
+G: company पहले छह महीने काम देखेगी; उसके बाद नौकरी पक्की होगी

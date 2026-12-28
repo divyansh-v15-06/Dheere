@@ -38,6 +38,15 @@ Seven Class 10 Science lessons are open to everyone. We wrote them in our own wo
 | [घर की बिजली](https://dheere.onrender.com/read.html?chapter=electricity) | Electricity |
 | [पंखा घूमता कैसे है?](https://dheere.onrender.com/read.html?chapter=magnet) | Magnetic effects of current |
 
+The same bridge also works for people who already know their job but not the English around it. The **काम की English**
+shelf has three short pages, also in our own words:
+
+| Page | For |
+|---|---|
+| [Machine के पास लगा notice](https://dheere.onrender.com/read.html?chapter=safety) | A safety notice in a workshop |
+| [Sign करने से पहले पढ़ लो](https://dheere.onrender.com/read.html?chapter=letter) | A job letter: probation, notice period, leave |
+| [वो message, जो तुम लिखकर मिटा देते हो](https://dheere.onrender.com/read.html?chapter=message) | Asking a manager for leave, reporting a problem |
+
 <br clear="right">
 
 ## What it does

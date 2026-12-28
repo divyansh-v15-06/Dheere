@@ -21,6 +21,9 @@ const ART = {
   shirt: '<path d="M36 6L14 20l8 16 10-5v33h36V31l10 5 8-16L64 6q-14 12-28 0zM44 36q6-8 12 0t-2 12-10-2 0-10"/>',
   heart: '<path d="M50 62C20 42 16 28 20 18c6-14 24-12 30 2 6-14 24-16 30-2 4 10 0 24-30 44zM10 38h22l6-10 8 20 6-10h38"/>',
   leaf: '<path d="M20 58C16 26 40 6 80 8c2 38-20 58-52 46M14 66c10-20 26-34 46-42M36 42l2-16M48 32l18 0"/>',
+  helmet: '<path d="M18 46C18 8 82 8 82 46M8 46h84v8H8zM42 18v-6h16v6M42 18v18M58 18v18"/>',
+  letter: '<path d="M24 0h40l14 14v52H24zM64 0v14h14M34 24h32M34 34h32M34 44h18"/><path d="M50 58c6-10 8 4 12-2s6 2 8-2"/>',
+  message: '<path d="M14 6h72v42H46L30 62V48H14zM28 20h44M28 32h28"/>',
   maths: '<path d="M10 60h80M14 64V6M14 56C34 56 40 12 84 10M60 60V22M52 60a10 10 0 0 1 8-8"/>',
 };
 const CLOTH = ["#1b3fb5", "#1f4a3f", "#a8324f", "#6b3f1d", "#4a3b8f"];
@@ -42,6 +45,11 @@ const LESSONS = [ // our own lessons: no PDF needed
   { title: "मीना को board नहीं दिखता", sub: "Human Eye", art: "eye", color: "#1f4a3f", href: "read.html?chapter=eye", tall: .7 },
   { title: "घर की बिजली", sub: "Electricity", art: "coil", color: "#6b3f1d", href: "read.html?chapter=electricity", tall: .3 },
   { title: "पंखा घूमता कैसे है?", sub: "Magnetic Effects", art: "fan", color: "#4a3b8f", href: "read.html?chapter=magnet" },
+];
+const WORK = [ // the same bridge, for people who already know their job
+  { title: "Machine के पास लगा notice", sub: "Safety notice", art: "helmet", color: "#8a5a12", href: "read.html?chapter=safety", tall: .4 },
+  { title: "Sign करने से पहले पढ़ लो", sub: "Job letter", art: "letter", color: "#1f4a6b", href: "read.html?chapter=letter", tall: .6 },
+  { title: "वो message, जो तुम लिखकर मिटा देते हो", sub: "Message to a manager", art: "message", color: "#7a2f5a", href: "read.html?chapter=message", tall: .5 },
 ];
 const OPEN = [
   { title: "घर्षण", sub: "Sample, हिंदी से", art: "slide", color: "#1f4a3f", href: "read.html?chapter=gharshan" },
@@ -100,6 +108,7 @@ function drawShelf() {
   });
   slot = pencil("अपनी किताब", "PDF या photo", null, () => ask({})); slot.classList.add("slot"); $("mine").append(slot);
   for (const b of LESSONS) { const c = cover(b); c.href = b.href; $("lessons").append(c); }
+  for (const b of WORK) { const c = cover(b); c.href = b.href; $("work").append(c); }
   for (const b of OPEN) { const c = cover(b); c.href = b.href; $("mine").append(c); }
   drawLibrary();
   SCHOOL.forEach(([t, s, art, lang]) => $("school").append(pencil(t, s, art, e => ask({ title: `${t}, ${s}`, lang, art, from: e.currentTarget }))));

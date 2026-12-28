@@ -1,7 +1,7 @@
 "use strict";
 const $ = id => document.getElementById(id);
-const LEVELS = ["हिंदी, science के words English में", "हिंदी, आधे words English में", "आसान English, ऊपर हिंदी मतलब", "आसान English", "किताब की असली English"];
-const FROM_HINDI = ["तुम्हारी हिंदी किताब", "हिंदी, science के words English में", "हिंदी, आधे words English में", "आसान English, ऊपर हिंदी मतलब", "Exam वाली English"];
+const LEVELS = ["हिंदी, ख़ास words English में", "हिंदी, आधे words English में", "आसान English, ऊपर हिंदी मतलब", "आसान English", "किताब की असली English"];
+const FROM_HINDI = ["तुम्हारी हिंदी किताब", "हिंदी, ख़ास words English में", "हिंदी, आधे words English में", "आसान English, ऊपर हिंदी मतलब", "Exam वाली English"];
 let names = LEVELS, hindiLevels = 2; // a Hindi book starts one level earlier
 const store = {
   get(k, d) { try { return JSON.parse(localStorage.getItem("dheere:" + k)) ?? d; } catch { return d; } },
@@ -226,7 +226,7 @@ function list(title, items) { const d = el("div"); d.append(el("h3", "", title))
 function result(r, sample) {
   const box = $("result"); box.textContent = ""; box.hidden = false;
   const a = el("div"); a.append(el("h3", "", sample ? "Sample: एक student ने यह बोला" : "तुमने यह कहा"), el("p", "", r.said));
-  const b = el("div"); b.append(el("h3", "", "Exam में ऐसे लिखो")); const p = el("p", "en", r.exam_english); p.lang = "en"; b.append(p);
+  const b = el("div"); b.append(el("h3", "", chapter?.work ? "English में ऐसे लिखो" : "Exam में ऐसे लिखो")); const p = el("p", "en", r.exam_english); p.lang = "en"; b.append(p);
   if (!r.exam_english) b.replaceChildren(el("p", "", "कोई बात नहीं। नीचे का point देखो, ऊपर वह line फिर से पढ़ो, और अपने शब्दों में बोलो।"));
   box.append(a, b);
   if (r.fix) { const f = el("div"); f.append(el("h3", "", "यह ठीक करो"), el("p", "", r.fix)); box.append(f); }
@@ -444,6 +444,10 @@ function around() { // where the student is in the chapter, and the next step
   }
   if (chapter.ours) { // our own lesson, so no level is "the book's"
     names = [...LEVELS.slice(0, 4), FROM_HINDI[4]]; $("endName").textContent = names[4]; $("finish").firstElementChild.textContent = "यह पूरा पन्ना तुमने exam वाली English में, बिना मदद के पढ़ा।";
+  }
+  if (chapter.work) { // a page from someone's job, not from a school book
+    names = [...LEVELS.slice(0, 4), "काम वाली English"]; $("endName").textContent = names[4]; $("finish").firstElementChild.textContent = "यह पूरा पन्ना तुमने काम वाली English में, बिना मदद के पढ़ा।";
+    document.querySelector("#answer .how").textContent = "जैसे साथी को समझाते हो, वैसे बोलो। हम उसे साफ़ English में लिखना दिखाएँगे।";
   }
   if (chapter.source === "hi") {
     names = FROM_HINDI; hindiLevels = 3; $("endName").textContent = names[4]; $("written").hidden = false;

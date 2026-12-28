@@ -1,0 +1,285 @@
+{
+ "id": "safety",
+ "title": "The Notice Beside the Machine",
+ "title_hi": "Machine के पास लगा notice",
+ "subject": "काम की English",
+ "ours": "yes",
+ "work": "yes",
+ "paragraphs": [
+  [
+   {
+    "heading": "The first day at work",
+    "names": [
+     "काम का पहला दिन",
+     "काम का first day",
+     "The first day at work"
+    ]
+   }
+  ],
+  [
+   {
+    "levels": [
+     "सुरेश दस साल से मशीनें ठीक कर रहा है, लेकिन नई factory में लगा notice English में है।",
+     "सुरेश ten years से machines repair कर रहा है, लेकिन new factory का notice English में है।",
+     "Suresh has {repaired|ठीक किया} machines for ten years. But the {notice|सूचना} at his new factory is in English.",
+     "Suresh has repaired machines for ten years. But the notice at his new factory is in English.",
+     "Suresh has repaired machines for ten years, but the notice at his new factory is in English."
+    ]
+   }
+  ],
+  [
+   {
+    "block": "ask"
+   },
+   {
+    "levels": [
+     "काम तो उसे आता है, फिर वह अटका कहाँ है?",
+     "Work तो उसे आता है, फिर उसे क्या stop कर रहा है?",
+     "He knows the work. So what is {stopping|रोक रहा} him?",
+     "He knows the work. So what is stopping him?",
+     "He knows the work, so what is stopping him?"
+    ]
+   },
+   {
+    "levels": [
+     "बस थोड़े से शब्द नए हैं। चलो, notice को एक-एक line करके पढ़ते हैं।",
+     "बस few words new हैं। चलो, notice को line by line read करते हैं।",
+     "Only a few words are new. Let us read the notice {line by line|एक-एक line करके}.",
+     "Only a few words are new. Let us read the notice line by line.",
+     "Only a few words are new, so let us read the notice line by line."
+    ]
+   }
+  ],
+  [
+   {
+    "heading": "Before you start",
+    "names": [
+     "शुरू करने से पहले",
+     "Start करने से पहले",
+     "Before you start"
+    ]
+   }
+  ],
+  [
+   {
+    "block": "idea"
+   },
+   {
+    "levels": [
+     "मशीन चलाने वाले हर इंसान को शुरू करने से पहले दस्ताने और safety वाला चश्मा पहनना ज़रूरी है।",
+     "हर operator को machine start करने से पहले gloves और safety glasses पहनना ज़रूरी है।",
+     "Every {operator|मशीन चलाने वाला} must wear {gloves|दस्ताने} and safety glasses before they start the machine.",
+     "Every operator must wear gloves and safety glasses before they start the machine.",
+     "Every operator must wear gloves and safety glasses before starting the machine."
+    ]
+   },
+   {
+    "levels": [
+     "ढीले कपड़े घूमते हुए हिस्सों में फँस सकते हैं, इसलिए आस्तीन के बटन बंद रखो।",
+     "Loose कपड़े moving parts में फँस सकते हैं, इसलिए sleeves के buttons बंद रखो।",
+     "{Loose|ढीले} clothes can get {caught|फँसना} in the moving parts. So keep the buttons of your {sleeves|आस्तीन} closed.",
+     "Loose clothes can get caught in the moving parts. So keep the buttons of your sleeves closed.",
+     "Loose clothing can get caught in the moving parts, so keep your sleeves buttoned."
+    ]
+   }
+  ],
+  [
+   {
+    "drawing": "guard"
+   }
+  ],
+  [
+   {
+    "block": "idea"
+   },
+   {
+    "levels": [
+     "अगर guard टूटा हुआ है या लगा ही नहीं है, तो मशीन मत चलाना।",
+     "अगर guard damaged या missing है, तो machine operate मत करना।",
+     "Do not run the machine if the {guard|बचाने वाला ढक्कन} is {damaged|टूटा हुआ} or {missing|ग़ायब}.",
+     "Do not run the machine if the guard is damaged or missing.",
+     "Do not operate the machine if the guard is damaged or missing."
+    ]
+   },
+   {
+    "levels": [
+     "कोई भी ख़राबी दिखे, तो तुरंत अपने supervisor को बताओ।",
+     "कोई भी fault दिखे, तो immediately अपने supervisor को report करो।",
+     "Tell your {supervisor|देखरेख करने वाला} about any {fault|ख़राबी} at once.",
+     "Tell your supervisor about any fault at once.",
+     "Report any fault to your supervisor immediately."
+    ]
+   }
+  ],
+  [
+   {
+    "heading": "In an emergency",
+    "names": [
+     "अचानक ख़तरा हो, तो",
+     "Emergency में",
+     "In an emergency"
+    ]
+   }
+  ],
+  [
+   {
+    "block": "idea"
+   },
+   {
+    "levels": [
+     "मशीन रोकने के लिए लाल बटन दबाओ।",
+     "Machine stop करने के लिए red button press करो।",
+     "{Press|दबाओ} the red button to stop the machine.",
+     "Press the red button to stop the machine.",
+     "Press the red button to stop the machine."
+    ]
+   },
+   {
+    "levels": [
+     "फँसी हुई sheet निकालने से पहले main बिजली बंद कर दो।",
+     "Jammed sheet remove करने से पहले main power supply switch off करो।",
+     "Turn off the main power before you take out a {jammed|फँसी हुई} sheet.",
+     "Turn off the main power before you take out a jammed sheet.",
+     "Switch off the main power supply before you remove a jammed sheet."
+    ]
+   }
+  ],
+  [
+   {
+    "block": "idea"
+   },
+   {
+    "levels": [
+     "जब तक ब्लेड चल रहा है, अपना हाथ उसके पास कभी मत ले जाना।",
+     "जब तक blade moving है, अपना hand उसके near कभी मत रखना।",
+     "Never put your hand near the {blade|धार वाला हिस्सा} when it is moving.",
+     "Never put your hand near the blade when it is moving.",
+     "Never put your hand near the blade while it is moving."
+    ]
+   }
+  ],
+  [
+   {
+    "heading": "He could do it all along",
+    "names": [
+     "आता तो उसे पहले से था",
+     "आता तो उसे पहले से था",
+     "He could do it all along"
+    ]
+   }
+  ],
+  [
+   {
+    "levels": [
+     "सुरेश को पूरी भाषा नहीं सीखनी पड़ी। उसे बस सामने वाला पन्ना पढ़ना था।",
+     "सुरेश को whole language learn नहीं करनी पड़ी। उसे बस सामने वाला page read करना था।",
+     "Suresh did not have to learn the {whole|पूरी} language. He only had to read the page {in front of|के सामने} him.",
+     "Suresh did not have to learn the whole language. He only had to read the page in front of him.",
+     "Suresh did not have to learn the whole language; he only had to read the page in front of him."
+    ]
+   }
+  ]
+ ],
+ "glossary": {
+  "immediately": "तुरंत",
+  "remove": "निकालना",
+  "supply": "सप्लाई",
+  "repaired": "ठीक किया",
+  "notice": "सूचना",
+  "stopping": "रोक रहा",
+  "line by line": "एक-एक line करके",
+  "operator": "मशीन चलाने वाला",
+  "gloves": "दस्ताने",
+  "Loose": "ढीले",
+  "caught": "फँसना",
+  "sleeves": "आस्तीन",
+  "guard": "बचाने वाला ढक्कन",
+  "damaged": "टूटा हुआ",
+  "missing": "ग़ायब",
+  "supervisor": "देखरेख करने वाला",
+  "fault": "ख़राबी",
+  "Press": "दबाओ",
+  "jammed": "फँसी हुई",
+  "blade": "धार वाला हिस्सा",
+  "whole": "पूरी",
+  "in front of": "के सामने"
+ },
+ "check": [
+  "repaired",
+  "stopping",
+  "notice",
+  "sleeves",
+  "damaged",
+  "immediately",
+  "remove",
+  "blade"
+ ],
+ "recall": [
+  {
+   "text": "Suresh has ___ machines for ten years, but the notice at his new factory is in English.",
+   "word": "repaired",
+   "options": [
+    "ठीक किया",
+    "रोक रहा",
+    "सूचना"
+   ],
+   "answer": 0
+  },
+  {
+   "text": "Only a few words are new, so let us read the ___ line by line.",
+   "word": "notice",
+   "options": [
+    "मशीन चलाने वाला",
+    "सूचना",
+    "आस्तीन"
+   ],
+   "answer": 1
+  },
+  {
+   "text": "Loose clothing can get caught in the moving parts, so keep your ___ buttoned.",
+   "word": "sleeves",
+   "options": [
+    "टूटा हुआ",
+    "तुरंत",
+    "आस्तीन"
+   ],
+   "answer": 2
+  },
+  {
+   "text": "Report any fault to your supervisor ___.",
+   "word": "immediately",
+   "options": [
+    "तुरंत",
+    "दबाओ",
+    "निकालना"
+   ],
+   "answer": 0
+  },
+  {
+   "text": "Switch off the main power supply before you ___ a jammed sheet.",
+   "word": "remove",
+   "options": [
+    "धार वाला हिस्सा",
+    "निकालना",
+    "पूरी"
+   ],
+   "answer": 1
+  }
+ ],
+ "question": {
+  "en": "What should you do if the guard of the machine is missing?",
+  "hi": "अगर मशीन का guard लगा नहीं है, तो तुम क्या करोगे?",
+  "sample": {
+   "said": "मैं machine नहीं चलाऊँगा, और तुरंत अपने supervisor को बता दूँगा।",
+   "exam_english": "I will not operate the machine. I will report it to my supervisor immediately.",
+   "got": [
+    "machine नहीं चलाना",
+    "supervisor को तुरंत बताना"
+   ],
+   "missed": [],
+   "fix": ""
+  }
+ },
+ "ink": {},
+ "dressed": true
+}

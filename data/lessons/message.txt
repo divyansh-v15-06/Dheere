@@ -1,0 +1,67 @@
+id: message
+title: The Message You Keep Deleting
+title_hi: वो message, जो तुम लिखकर मिटा देते हो
+subject: काम की English
+ours: yes
+work: yes
+
+# Type, delete, type again | लिखो, मिटाओ, फिर लिखो | Type, delete, फिर type | Type, delete, type again
+
+Imran has a fever, and he has typed the same message to his manager four times.
+इमरान को बुख़ार है, और वह अपने manager के लिए एक ही message चार बार लिख चुका है।
+इमरान को fever है, और वह अपने manager को same message four times type कर चुका है।
+Imran has a {fever|बुख़ार}. He has typed the same message to his {manager|जिनके नीचे काम करते हो} four times.
+
+:: ask
+Is his English bad, or is he only unsure of the tone?
+क्या उसकी English ख़राब है, या उसे बस लहज़े का पक्का पता नहीं?
+क्या उसकी English bad है, या वह बस tone को लेकर unsure है?
+Is his English bad? Or is he only {unsure|पक्का नहीं} of the {tone|लहज़ा}?
+
+# Asking for leave | छुट्टी माँगना | Leave माँगना | Asking for leave
+
+:: draw tone
+:: idea
+A good message has three parts: what you need, the reason, and when you will be back.
+अच्छे message में तीन बातें होती हैं: क्या चाहिए, क्यों चाहिए, और कब लौटोगे।
+Good message के three parts होते हैं: क्या need है, reason क्या है, और back कब आओगे।
+A good message has three parts: what you need, the {reason|वजह}, and when you will come back.
+
+:: idea
+May I take leave today? I have a fever, and I will be back tomorrow.
+क्या मैं आज छुट्टी ले सकता हूँ? मुझे बुख़ार है, और मैं कल आ जाऊँगा।
+क्या मैं today leave ले सकता हूँ? मुझे fever है, और मैं tomorrow back आ जाऊँगा।
+May I take {leave|छुट्टी} today? I have a fever. I will be back tomorrow.
+
+# Reporting a problem | दिक़्क़त बताना | Problem report करना | Reporting a problem
+
+:: idea
+The delivery is delayed because the van has broken down.
+सामान देर से पहुँचेगा, क्योंकि van रास्ते में ख़राब हो गई है।
+Delivery delayed है, क्योंकि van break down हो गई है।
+The {delivery|सामान पहुँचाना} is late because the van has {broken down|ख़राब हो गई}.
+
+I have informed the customer, and it will reach by 6 pm.
+मैंने ग्राहक को बता दिया है, और सामान शाम 6 pm तक पहुँच जाएगा।
+मैंने customer को inform कर दिया है, और delivery 6 pm तक reach हो जाएगी।
+I have told the {customer|ग्राहक}. It will {reach|पहुँचना} by 6 pm.
+
+:: text
+Say the problem first and then what you have already done about it.
+पहले दिक़्क़त बताओ, फिर यह कि तुम उसके लिए क्या कर चुके हो।
+First problem बताओ, फिर यह कि तुम उसके लिए already क्या कर चुके हो।
+Say the {problem|दिक़्क़त} first. Then say what you have {already|पहले ही} done about it.
+
+# Press send | अब भेज दो | अब send करो | Press send
+
+:: text
+Your manager does not need perfect English, only a clear message.
+तुम्हारे manager को एकदम सही English नहीं चाहिए, बस साफ़ message चाहिए।
+तुम्हारे manager को perfect English नहीं चाहिए, बस clear message चाहिए।
+Your manager does not need {perfect|एकदम सही} English. They only need a {clear|साफ़} message.
+
+W: delayed=देर से; informed=बता दिया; typed=लिखा
+Q: You are ill today. What will you write to your manager? | आज तुम बीमार हो। अपने manager को क्या लिखोगे?
+S: मुझे आज बुख़ार है, इसलिए मुझे एक दिन की छुट्टी चाहिए। मैं कल आ जाऊँगा।
+A: I have a fever today. May I please take leave for one day? I will be back tomorrow.
+G: छुट्टी चाहिए; वजह बुख़ार है; कल लौटना है
