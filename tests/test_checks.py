@@ -385,3 +385,8 @@ def test_a_reaction_is_shown_as_it_is():
 def test_numbered_titles_and_loose_marks_need_no_model():
     assert pipeline.known_line("1. संयोग अभिक्रिया (Combination reaction)")["levels"][4] == "1. Combination reaction"
     assert pipeline.known_line("आ.")["levels"] == ["आ."] * 5
+
+
+def test_a_one_word_order_is_put_into_english_without_a_model():
+    assert pipeline.known_line("लिखिए ।")["levels"] == ["लिखिए ।", "लिखो।", "लिखो।", "{Write|लिखो}.", "Write."]
+    assert pipeline.known_line("कारण लिखिए ।") is None

@@ -264,6 +264,8 @@ LETTER = re.compile(r"[\u0900-\u097F]{1,2}\s*[.)]")  # "अ." left alone by the 
 TITLED = re.compile(r"(\d{1,2}\.\s+)?([\u0900-\u097F][\u0900-\u097F\s,–-]{2,60}?)\s*\(([A-Z][A-Za-z ,'–-]{3,60})\)\s*[:।]?")  # "प्रकाश के अपवर्तन (Refraction of light)"
 SEE = re.compile(r"\(?\s*(समीकरण|आकृति|चित्र|सारणी|तालिका)\s*(\d+(?:\.\d+)*)\s*(?:देखिए|देखिये|देखें|देखो)\s*\)?\s*[।.]?")  # "(समीकरण 1 देखिए)"
 SEEN = {"समीकरण": "equation", "आकृति": "figure", "चित्र": "figure", "सारणी": "table", "तालिका": "table"}
+ORDERS = {"लिखिए": ("लिखो", "Write"), "बताइए": ("बताओ", "Tell"), "समझाइए": ("समझाओ", "Explain"), "चर्चा कीजिए": ("चर्चा करो", "Discuss"), "वर्णन कीजिए": ("वर्णन करो", "Describe")}  # a one-word order the reader cut off from its question
+ORDER = re.compile(rf"({'|'.join(ORDERS)})\s*[।.]?")
 WHY = re.compile(r"(?:ऐसा|यह) (क्यों|कैसे) होता हैं?\s*[?।]?")
 
 
@@ -277,6 +279,9 @@ def known_line(s: str) -> dict | None:
     if m := SEE.fullmatch(s.strip()):
         en = SEEN[m[1]]
         return {"levels": [s, f"({m[1]} {m[2]} देखो)", f"({en} {m[2]} देखो)", f"(See {en} {m[2]}.)", f"(See {en} {m[2]}.)"], "words": [], "terms": []}
+    if m := ORDER.fullmatch(s.strip()):
+        hi, en = ORDERS[m[1]]
+        return {"levels": [s, f"{hi}।", f"{hi}।", f"{{{en}|{hi}}}.", f"{en}."], "words": [], "terms": []}
     if m := WHY.fullmatch(s.strip()):
         ask = {"क्यों": "Why", "कैसे": "How"}[m[1]]
         return {"levels": [s, f"ऐसा {m[1]} होता है?", f"ऐसा {m[1]} happen होता है?", f"{ask} does this {{happen|होता है}}?", f"{ask} does this happen?"], "words": [], "terms": []}
