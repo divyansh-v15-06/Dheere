@@ -222,7 +222,7 @@ def rewrite_paragraph(book: list[str]) -> list[dict]:
         ready = {}
         for n, v in fresh.items():
             bad[n] = {k: ["no reply for this line"] for k in ("l1", "l2", "l3") if k not in good[n] and k not in v}
-            bad[n] |= {k: p for k, s in v.items() if (p := checks.problems(lines[n], s) + checks.language_problems(s, k == "l3"))}
+            bad[n] |= {k: p for k, s in v.items() if (p := checks.problems(lines[n], s) + checks.language_problems(s, k == "l3") + (checks.lost_words(lines[n], s) if k == "l3" else []))}
             ready[n] = {k: checks.strip_gloss(s) for k, s in v.items() if k not in bad[n]}
         with ThreadPoolExecutor(4, initializer=sarvam.join, initargs=sarvam.using()) as pool:  # Prism judges the lines side by side
             marks = dict(zip(ready, pool.map(lambda n: sarvam.same_meaning(lines[n], ready[n]) if ready[n] else {}, ready)))

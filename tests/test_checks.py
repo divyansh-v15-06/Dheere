@@ -390,3 +390,20 @@ def test_numbered_titles_and_loose_marks_need_no_model():
 def test_a_one_word_order_is_put_into_english_without_a_model():
     assert pipeline.known_line("लिखिए ।")["levels"] == ["लिखिए ।", "लिखो।", "लिखो।", "{Write|लिखो}.", "Write."]
     assert pipeline.known_line("कारण लिखिए ।") is None
+
+
+def test_words_of_a_job_letter_are_kept():
+    line = "You will be on probation for the first six months."
+    assert checks.lost_words(line, "You will be on test for the first six months.")
+    assert not checks.lost_words(line, "You will be on {probation|परख} for the first six months.")
+    assert tidy_gloss("In this time, {either|या तो} side may end it.") == "In this time, {either side|दोनों में से कोई भी} may end it."
+    assert "छुट्टी" not in tidy_gloss("Electrons {leave|छोड़ते हैं} the atom.")
+
+
+def test_every_work_page_line_passes_the_checks():
+    for name in ("safety", "letter", "message"):
+        page = json.load(open(f"data/chapters/{name}.json", encoding="utf-8"))
+        assert page["work"] and page["question"]["sample"]["exam_english"]
+        for s in (s for p in page["paragraphs"] for s in p if "levels" in s):
+            for i, level in enumerate(s["levels"][:3]):
+                assert not problems(s["levels"][4], level) + language_problems(level, i == 2), level

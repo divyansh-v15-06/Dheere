@@ -73,7 +73,18 @@ MEANINGS = {"potential difference": "विभवांतर", "potential": "�
             "net": "कुल", "resultant": "कुल", "product": "गुणनफल", "direction": "दिशा", "acting on": "पर लग रहा",
             "acts on": "पर लगता है", "acting": "लग रहा", "independent of": "पर निर्भर नहीं", "form": "रूप", "version": "रूप", "uniform": "एक समान",
             "body": "वस्तु", "work": "कार्य", "power": "शक्ति", "field": "क्षेत्र", "charge": "आवेश", "medium": "माध्यम", "relationship": "संबंध",
+            "either side": "दोनों में से कोई भी", "probation": "नौकरी पक्की होने से पहले का समय", "notice period": "जाने से पहले बताने का समय", "entitled to": "का हक़", "entitled": "हक़दार", "credited": "जमा", "salary": "तनख़्वाह", "paid leave": "पैसे कटे बिना छुट्टी", "overtime": "तय समय से ज़्यादा काम",
             "accelerates": "की रफ़्तार बदलती है", "accelerating": "रफ़्तार बदल रहा", "represented": "दिखाया गया", "resulting": "इससे मिला"}
+
+
+# Words of a job letter or notice that decide what it means. "Probation" once became "test", so simple English keeps them.
+KEEP = ["probation", "notice period", "written notice", "paid leave", "overtime", "supervisor", "salary", "warranty", "deposit", "deadline", "penalty", "resignation", "appraisal", "reimbursement"]
+
+
+def lost_words(original: str, version: str) -> list[str]:
+    """Which of those words the simple version dropped, said so the next try puts them back."""
+    a, b = original.lower(), strip_gloss(version).lower()
+    return [f'keep the exact words "{w}" and put the Hindi meaning in braces after them' for w in KEEP if w in a and w not in b]
 
 
 def tidy_words(words) -> list[dict]:
@@ -161,6 +172,7 @@ def tidy_gloss(text: str) -> str:
         hi = hi.strip("।. ")
         hi = MEANINGS.get(word.lower(), hi)
         return (word if word.split()[0].lower() in NO_GLOSS or len(word) < 3 or not hi or re.search(r"\d", word) or re.search(r"[A-Za-z.{}]", hi) else f"{{{word}|{hi}}}") + end
+    text = re.sub(r"\{either\|[^{}]*\} (side|party)\b", r"{either \1|दोनों में से कोई भी}", text)  # not या तो
     return re.sub(r"(\{[^{}]*\})\}+", r"\1", GLOSS.sub(fix, re.sub(r"\}{2,}", "}", text))).replace("।", ".").replace("..", ".")
 
 
