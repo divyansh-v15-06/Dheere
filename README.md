@@ -1,10 +1,22 @@
 ![धीरे, Dheere: one sentence climbs five steps from Hindi to English, with a student and his dog walking up](docs/banner.png)
 
-# Dheere
+# Dheere (धीरे)
 
-**Live: https://dheere.onrender.com** (after a quiet spell, the first page can take a minute to wake)
+**The same textbook page, first in Hindi, then slowly in English.**
 
-**The same textbook, first in Hindi, then slowly in English.**
+**[Watch the demo (2½ min)](https://youtu.be/xHk0QasLcUA)** · **[Try it live](https://dheere.onrender.com)**, free and with no login (after a quiet spell, the first page can take a minute to wake)
+
+Built for the Sarvam Year-End Hackathon 2026, *Read More Books* track.
+
+| | |
+|---|---|
+| **For** | Students who learned science in Hindi and now have to read it in English |
+| **What it does** | Moves one page from Hindi to the original English in five levels, and brings back the words they got stuck on |
+| **Input** | A ready lesson, or the student's own PDF or photos |
+| **Sarvam** | Document AI, Sarvam 105B, Prism, Saaras, Bulbul |
+| **Stack** | Python, FastAPI, SQLite, plain HTML, CSS and JavaScript with no build step |
+
+## The problem
 
 **They know the science. The page stopped speaking their language.** A student learns प्रतिरोध for years,
 then a new book says *resistance*, and an idea they already understand looks new.
@@ -14,23 +26,19 @@ what they meant: about 4 in 10 could do both ([ASER 2023](https://asercentre.org
 page 10; the last figure is our multiplication). A Class 11 science book asks for much more.
 
 A translation keeps them dependent, and a dictionary stops them at every line. Dheere keeps
-their own textbook page and moves it from Hindi to English in five steps, as they are ready.
+the page and moves it from Hindi to English in five steps, as they are ready.
 
-## Why not just use a translator or ChatGPT?
+## One sentence, five levels
 
-Both are useful, and for a quick translation they are the better choice. Dheere has a different goal: needing it less over time.
+From the open lesson on [acids and bases](https://dheere.onrender.com/read.html?chapter=acids):
 
-| | A translator | Dheere |
-|---|---|---|
-| **Goal** | Understand this page | Read the next page with less help |
-| **What you see** | One language or the other | Five levels in between, on one ruler |
-| **Science words** | Often translated too | In English from the first level, as in the exam |
-| **One hard line** | Translate it separately | Tap it: only that line gets easier |
-| **Next time** | Translate again | Words you got stuck on come back after 1, 3 and 7 days |
-| **Meaning** | You trust the result | On uploaded pages, Prism scores each rewritten line, and weak ones are redone or replaced |
-
-ChatGPT can simplify a page too, if a student knows what to ask each time. Here the levels, checks and word practice are built in.
-Dheere only goes from Hindi to English today, and we have not measured learning.
+| Level | What the student reads |
+|---|---|
+| **1** Hindi, technical terms in English | इसकी जगह हम indicator काम में लेते हैं, यानी ऐसा पदार्थ जो acid या base में अपना रंग बदल ले। |
+| **2** Hindi, study words in English too | इसकी जगह हम indicator use करते हैं, यानी ऐसा substance जो acid या base में colour change करता है। |
+| **3** Simple English, Hindi above hard words | We use an indicator (सूचक) instead. It is a substance (पदार्थ) that changes colour in an acid or a base. |
+| **4** Simple English | We use an indicator instead. It is a substance that changes colour in an acid or a base. |
+| **5** The original | Instead, we use an indicator, a substance that changes colour in an acid or a base. |
 
 ## Try it in two minutes
 
@@ -81,36 +89,82 @@ shelf has three short pages, also in our own words:
   which words you know. It is kept only in your own browser.
 - **Progress:** counts the original lines a student says they read without help.
 
-## Sarvam products used
+## Why not just use a translator or ChatGPT?
 
-| Product | Job |
-|---|---|
-| Document AI | Reads each page of the student's PDF or photo |
-| Sarvam 105B | Writes the levels of an uploaded page; turns a spoken answer into exam English |
-| Sarvam Prism | Gives the probability that each level keeps the original meaning; picks a drawing that fits the page |
-| Saaras | Hears the student's mixed Hindi-English answer |
-| Bulbul | Reads any line or word aloud |
+Both are useful, and for a quick translation they are the better choice. Dheere has a different goal: needing it less over time.
 
-A level is retried, then replaced, if a number, symbol or "not" is lost, if it is in the wrong language, or if
-Prism finds the meaning changed or a claim added (score under 0.8).
+| | A translator | Dheere |
+|---|---|---|
+| **Goal** | Understand this page | Read the next page with less help |
+| **What you see** | One language or the other | Five levels in between, on one ruler |
+| **Science words** | Often translated too | In English from the first level, as in the exam |
+| **One hard line** | Translate it separately | Tap it: only that line gets easier |
+| **Next time** | Translate again | Words you got stuck on come back after 1, 3 and 7 days |
+| **Meaning** | You trust the result | On uploaded pages, Prism scores each rewritten line, and weak ones are redone or replaced |
 
-## How a page is made
+ChatGPT can simplify a page too, if a student knows what to ask each time. Here the levels, checks and word practice are built in.
+Dheere only goes from Hindi to English today, and we have not measured learning.
 
-1. **Document AI (Parse)** turns one PDF page into Markdown. The next page is prepared while the student reads.
+## Sarvam products used, and where
+
+Every call to Sarvam is in [`app/sarvam.py`](app/sarvam.py).
+
+| Product | Job | Function |
+|---|---|---|
+| **Document AI** (Parse) | Reads each page of the student's PDF or photo into Markdown | `read_pdf` |
+| **Sarvam 105B** | Writes the levels of an uploaded page; turns a spoken answer into exam English | `chat_json` |
+| **Sarvam Prism** | Scores whether a rewritten line kept its meaning; picks a drawing that fits the page | `same_meaning`, `choose` |
+| **Saaras** | Hears the student's mixed Hindi-English answer | `listen` |
+| **Bulbul** | Reads any line or word aloud | `speak` |
+
+The ready lessons were prepared in advance. Pages a student uploads are written live by Sarvam, except official pages that are already prepared.
+
+## How an uploaded page is made
+
+```mermaid
+flowchart LR
+  A[One page of a PDF] --> B[Document AI<br>Markdown]
+  B --> C[Sarvam 105B<br>levels as JSON]
+  C --> D[Rules<br>numbers, symbols, not, script]
+  D --> E[Prism<br>is the meaning the same?]
+  E -->|0.8 or more| F[The student reads it]
+  E -->|lower| G[Written again,<br>or replaced]
+  G --> F
+```
+
+1. **Document AI** reads one page. The next page is prepared while the student reads.
 2. **Sarvam 105B** writes the levels line by line as JSON.
-3. **Rules** in `app/checks.py` look for lost numbers, symbols, "not" and science terms, and for mixed scripts.
-4. **Prism (Decisions API)** answers three yes/no questions about each version: same facts, nothing added, good grammar.
+3. **Rules** in [`app/checks.py`](app/checks.py) look for lost numbers, symbols, "not" and science terms, and for mixed scripts.
+4. **Prism** answers three yes/no questions about each version: same facts, nothing added, good grammar.
    A line that scores below 0.8, or has poor grammar, is written again or replaced.
 
 To stay fast and spend little:
 
 - **One queue for Sarvam calls:** a token bucket keeps to the rate limit, and the page on screen goes before background pages.
-- **No request is paid for twice:** replies are cached under a SHA-256 of the request. Voice recordings are never cached.
+- **No repeat payments:** replies are cached under a SHA-256 of the request. Voice recordings are never cached.
 - **Same official PDF, same pages:** a file's fingerprint finds pages that are already written.
+
+## Find your way around the code
+
+| To check | Look at |
+|---|---|
+| Every Sarvam call, the cache and the rate limit | `app/sarvam.py` |
+| How levels are written, checked and replaced | `app/pipeline.py`, `app/prompts.py`, `app/checks.py` |
+| Uploads: chapters, pages and exercises | `app/library.py` |
+| Sharing pages of the same official PDF | `app/shared.py`, `app/store.py` |
+| Choosing cards and drawings for a page | `app/dress.py` |
+| The web API and daily limits | `app/main.py` |
+| The reader, shelf and मेरा सफ़र | `static/app.js`, `static/library.js`, `static/safar.js` |
+| The interactive drawings | `static/drawings*.js` |
+| The ready lessons, as text and as data | `data/lessons/`, `data/chapters/` |
+| Tests | `tests/` |
 
 ## Run it
 
+Tested with Python 3.14.
+
 ```bash
+git clone https://github.com/divyansh-v15-06/Dheere.git && cd Dheere
 python -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
 cp .env.example .env        # put your Sarvam key in .env, never in the code
@@ -119,7 +173,10 @@ uvicorn app.main:app --reload
 
 Open http://localhost:8000. The open lessons work without a key; sound, answers and uploads need one.
 
-Make a chapter from your own page:
+Run the tests with `python -m pytest`. They need no key and use no Sarvam credits.
+
+<details>
+<summary><b>Make a chapter from your own page</b></summary>
 
 ```bash
 python -m app.pipeline page.txt --id heat --title "Heat"
@@ -135,33 +192,12 @@ A lesson in your own words, with cards and interactive drawings, is one text fil
 Add `--extract page.md` to save the text read from a PDF, correct it, and run the pipeline on that file. Corrections
 to the Hindi or English go in `data/corrections/<id>.json` and are kept every time the chapter is made again.
 
-Tests: `python -m pytest`
-
-## Put it online
-
-The `Dockerfile` runs anywhere that gives a container about 512 MB of memory. A disk that survives a restart is better, but not
-required. Run **one** copy only, and set:
-
-| Variable | Example | Why |
-|---|---|---|
-| `SARVAM_API_KEY` | your key | Set it in the host's own settings, never in the repo |
-| `DATA_DIR` | `/data` | Where the disk is mounted. Without it, uploaded books vanish on a restart |
-| `MAX_UPLOAD_MB` | `40` | Biggest upload. 40 suits 512 MB of memory |
-| `MAX_STORE_MB` | `400` | Stops visitors from filling a 500 MB disk |
-| `KEEPS_FILES` | `no` | Only on a host without a lasting disk: the pages then tell students that a book can go at any time |
-| `VISITOR_HEADER` | `x-real-ip` | The header in which the host puts the visitor's address. Without it, all visitors may share one limit |
-| `DAILY_LIMIT`, `DAILY_TOTAL` | `40`, `600` | Paid requests a day, for one visitor and for everyone |
-
-Chapters prepared in advance can go along privately. `python -m tools.pack` writes them to `private/prepared.txt` and
-`private/prepared-2.txt`, which git ignores; give both to the host as secret files with the same names. They open only for a student who uploads the same PDF.
-`python -m tools.stock <folder>` has Sarvam prepare the first pages of official books in advance, and `tools.pack` adds those pages too (it needs ffmpeg).
-
-Try it on your computer first: `docker build -t dheere . && docker run --rm -p 8000:8000 --env-file .env dheere`
+</details>
 
 ## Bring your own book
 
 `library.html` is a shelf. A student adds a PDF, a zip or several PDFs of one
-book (the way NCERT books download, up to 120 MB), or photos of up to 12 pages, and Dheere works on one small piece at a time:
+book (the way NCERT books download, up to 120 MB on your own computer, 20 MB on the live site), or photos of up to 12 pages, and Dheere works on one small piece at a time:
 
 | Step | What happens | Sarvam calls |
 |---|---|---|
@@ -182,6 +218,30 @@ open the same page together, it is written once and both get it. Any other PDF i
 
 Some chapters are prepared in advance and kept in a private database. A student who adds the same PDF gets those parts at
 once; everything else is processed live by Sarvam. The database and the textbooks are not in this repo, and the site never lists their text.
+
+<details>
+<summary><b>Put it online</b></summary>
+
+The `Dockerfile` runs anywhere that gives a container about 512 MB of memory. A disk that survives a restart is better, but not
+required. Run **one** copy only, and set:
+
+| Variable | Example | Why |
+|---|---|---|
+| `SARVAM_API_KEY` | your key | Set it in the host's own settings, never in the repo |
+| `DATA_DIR` | `/data` | Where the disk is mounted. Without it, uploaded books vanish on a restart |
+| `MAX_UPLOAD_MB` | `40` | Biggest upload. 40 suits 512 MB of memory |
+| `MAX_STORE_MB` | `400` | Stops visitors from filling a 500 MB disk |
+| `KEEPS_FILES` | `no` | Only on a host without a lasting disk: the pages then tell students that a book can go at any time |
+| `VISITOR_HEADER` | `x-real-ip` | The header in which the host puts the visitor's address. Without it, all visitors may share one limit |
+| `DAILY_LIMIT`, `DAILY_TOTAL` | `40`, `600` | Paid requests a day, for one visitor and for everyone |
+
+Chapters prepared in advance can go along privately. `python -m tools.pack` writes them to `private/prepared.txt` and
+`private/prepared-2.txt`, which git ignores; give both to the host as secret files with the same names. They open only for a student who uploads the same PDF.
+`python -m tools.stock <folder>` has Sarvam prepare the first pages of official books in advance, and `tools.pack` adds those pages too (it needs ffmpeg).
+
+Try it on your computer first: `docker build -t dheere . && docker run --rm -p 8000:8000 --env-file .env dheere`
+
+</details>
 
 ## Limits today
 
