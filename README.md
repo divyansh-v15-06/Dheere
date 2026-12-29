@@ -16,6 +16,22 @@ page 10; the last figure is our multiplication). A Class 11 science book asks fo
 A translation keeps them dependent, and a dictionary stops them at every line. Dheere keeps
 their own textbook page and moves it from Hindi to English in five steps, as they are ready.
 
+## Why not just use a translator or ChatGPT?
+
+Both are useful, and for a quick translation they are the better choice. Dheere has a different goal: needing it less over time.
+
+| | A translator | Dheere |
+|---|---|---|
+| **Goal** | Understand this page | Read the next page with less help |
+| **What you see** | One language or the other | Five levels in between, on one ruler |
+| **Science words** | Often translated too | In English from the first level, as in the exam |
+| **One hard line** | Translate it separately | Tap it: only that line gets easier |
+| **Next time** | Translate again | Words you got stuck on come back after 1, 3 and 7 days |
+| **Meaning** | You trust the result | On uploaded pages, Prism scores each rewritten line, and weak ones are redone or replaced |
+
+ChatGPT can simplify a page too, if a student knows what to ask each time. Here the levels, checks and word practice are built in.
+Dheere only goes from Hindi to English today, and we have not measured learning.
+
 ## Try it in two minutes
 
 <img src="docs/demo.gif" alt="Soap turns a turmeric stain red, then the ruler moves the same page from Hindi to English" width="300" align="right">
