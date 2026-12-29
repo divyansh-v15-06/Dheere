@@ -78,6 +78,20 @@ shelf has three short pages, also in our own words:
 A level is retried, then replaced, if a number, symbol or "not" is lost, if it is in the wrong language, or if
 Prism finds the meaning changed or a claim added (score under 0.8).
 
+## How a page is made
+
+1. **Document AI (Parse)** turns one PDF page into Markdown. The next page is prepared while the student reads.
+2. **Sarvam 105B** writes the levels line by line as JSON.
+3. **Rules** in `app/checks.py` look for lost numbers, symbols, "not" and science terms, and for mixed scripts.
+4. **Prism (Decisions API)** answers three yes/no questions about each version: same facts, nothing added, good grammar.
+   A line that scores below 0.8, or has poor grammar, is written again or replaced.
+
+To stay fast and spend little:
+
+- **One queue for Sarvam calls:** a token bucket keeps to the rate limit, and the page on screen goes before background pages.
+- **No request is paid for twice:** replies are cached under a SHA-256 of the request. Voice recordings are never cached.
+- **Same official PDF, same pages:** a file's fingerprint finds pages that are already written.
+
 ## Run it
 
 ```bash
